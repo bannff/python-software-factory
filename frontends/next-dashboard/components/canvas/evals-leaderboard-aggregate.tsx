@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useToolData } from "@companion-x/shared-renderer";
-import { AlertCircle, ArrowDown, ArrowUp, Inbox, Loader2, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Inbox, Loader2, Search, TriangleAlert } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { readableReason } from "@/lib/error-reason";
 import { cn } from "@/lib/utils";
 import {
   deriveStatusCounts, filterExperiments, matchesEvalsSearch, sortExperiments,
@@ -32,14 +33,14 @@ export function EvalsLeaderboardAggregate({ onRunSelect }: { onRunSelect: (runId
   }, [dashboard, filterMode, searchQuery, sortMode]);
 
   if (loading) return <div className="flex h-full items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
-  if (error) return <div className="flex h-full flex-col items-center justify-center gap-2 px-6"><AlertCircle className="h-5 w-5 text-destructive/60" /><p className="max-w-sm text-sm text-muted-foreground">{error}</p></div>;
+  if (error) return <EmptyState icon={TriangleAlert} title="Evals are unavailable right now" hint={readableReason(error) ?? "Use the refresh icon to try again."} />;
   if (!dashboard?.experiments?.length) return <EmptyState icon={Inbox} title="No experiments yet" hint="Use Run an eval above to start one." />;
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 flex-col gap-1.5 border-b border-border/20 px-3 py-2">
         <div className="flex items-center gap-3 text-[11px]"><span className="text-muted-foreground"><b className="text-foreground/80">{dashboard.overview.experiments}</b> experiments · <b className="text-foreground/80">{dashboard.overview.saved_configs}</b> configs</span><div className="flex-1" />{counts.improved > 0 && <span className="inline-flex items-center text-[10px] font-medium text-emerald-400"><ArrowUp className="h-2.5 w-2.5" />{counts.improved} improved</span>}{counts.regressed > 0 && <span className="inline-flex items-center text-[10px] font-medium text-red-400"><ArrowDown className="h-2.5 w-2.5" />{counts.regressed} regressed</span>}</div>
-        <div className="text-[10px] text-muted-foreground/60">Persisted terminal results only. Live evaluator activity appears in Timeline.</div>
+        <div className="text-[10px] text-muted-foreground/60">Finished runs only. Runs still in progress show in Timeline.</div>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xs flex-1"><Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /><Input type="search" aria-label="Search experiments" placeholder="Search model, technique, experiment…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-7 border-border/30 bg-background/50 pl-7 pr-2 text-[11px]" /></div>
           <div className="flex overflow-hidden rounded border border-border/30" role="group" aria-label="Sort order">{SORT_OPTIONS.map((option) => <button key={option.value} onClick={() => setSortMode(option.value)} aria-pressed={sortMode === option.value} className={cn("px-2 py-1 text-[10px] transition-colors", sortMode === option.value ? "bg-sky-500/15 font-medium text-sky-300" : "text-muted-foreground hover:bg-accent/20 hover:text-foreground")}>{option.label}</button>)}</div>
