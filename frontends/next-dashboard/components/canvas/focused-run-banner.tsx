@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { RunLinks } from "./run-links";
 
 export function FocusedRunBanner({
   runId,
@@ -17,6 +18,7 @@ export function FocusedRunBanner({
         <p className="text-[10px] font-medium uppercase tracking-wider text-sky-300/80">{label}</p>
         <p className="truncate font-mono text-xs text-sky-100" title={runId}>{runId}</p>
       </div>
+      <RunLinks runId={runId} />
       <button
         onClick={onClear}
         className="inline-flex items-center gap-1 rounded-md border border-border/40 px-2 py-1 text-[10px] text-muted-foreground transition-colors hover:bg-accent/20 hover:text-foreground"

@@ -7,7 +7,7 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { cn } from "@/lib/utils";
 import type { Finding } from "@/lib/types";
-import { FindingLinks } from "./finding-links";
+import { RunLinks } from "./run-links";
 import { FindingState } from "./finding-state";
 
 interface FindingDetailProps {
@@ -125,7 +125,7 @@ export function FindingDetail({ finding }: FindingDetailProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           {finding.source === "graph" ? <FindingState findingId={finding.id} state={finding.state} /> : <span />}
-          <FindingLinks runId={finding.run_id} />
+          <RunLinks runId={finding.run_id} />
         </div>
         {finding.taxonomy && (
           <div className="flex flex-wrap gap-1">

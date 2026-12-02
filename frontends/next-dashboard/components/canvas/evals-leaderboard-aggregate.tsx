@@ -19,7 +19,7 @@ const SORT_OPTIONS: Array<{ value: EvalsSortMode; label: string }> = [
 ];
 const FILTER_OPTIONS: EvalsFilterMode[] = ["all", "improved", "regressed", "baseline"];
 
-export function EvalsLeaderboardAggregate({ onRunSelect }: { onRunSelect: (runId: string) => void }) {
+export function EvalsLeaderboardAggregate() {
   const { data, loading, error } = useToolData("evals_get_dashboard_summary");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortMode, setSortMode] = useState<EvalsSortMode>("top_score");
@@ -47,7 +47,7 @@ export function EvalsLeaderboardAggregate({ onRunSelect }: { onRunSelect: (runId
         </div>
         <div className="flex items-center gap-1">{FILTER_OPTIONS.map((filter) => <button key={filter} onClick={() => setFilterMode(filter)} aria-pressed={filterMode === filter} className={cn("rounded px-2 py-0.5 text-[10px] capitalize transition-colors", filterMode === filter ? "border border-border/30 bg-white/8 text-foreground/80" : "text-muted-foreground hover:bg-accent/30 hover:text-foreground")}>{filter}</button>)}</div>
       </div>
-      <div className="flex-1 overflow-y-auto px-1 py-2"><div className="mx-auto max-w-2xl">{experiments.length ? experiments.map((experiment) => <EvalsLeaderboardRow key={experiment.experiment_name} exp={experiment} onRunSelect={onRunSelect} />) : <div className="py-8 text-center text-sm text-muted-foreground">No experiments match your filters.</div>}</div></div>
+      <div className="flex-1 overflow-y-auto px-1 py-2"><div className="mx-auto max-w-2xl">{experiments.length ? experiments.map((experiment) => <EvalsLeaderboardRow key={experiment.experiment_name} exp={experiment} />) : <div className="py-8 text-center text-sm text-muted-foreground">No experiments match your filters.</div>}</div></div>
     </div>
   );
 }

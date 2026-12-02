@@ -59,7 +59,7 @@ describe("EvalsLeaderboardView - no nested buttons (hydration guard)", () => {
   it("does not nest button inside button when rows are rendered", () => {
     mockUseToolData.mockReturnValue({ data: MOCK_DASHBOARD, loading: false, error: null, refetch: vi.fn() });
 
-    const { container } = render(<EvalsLeaderboardAggregate onRunSelect={vi.fn()} />);
+    const { container } = render(<EvalsLeaderboardAggregate />);
     const nestedButtons = container.querySelectorAll("button button");
     expect(nestedButtons.length).toBe(0);
   });
@@ -67,7 +67,7 @@ describe("EvalsLeaderboardView - no nested buttons (hydration guard)", () => {
   it("renders multiple experiment rows", () => {
     mockUseToolData.mockReturnValue({ data: MOCK_DASHBOARD, loading: false, error: null, refetch: vi.fn() });
 
-    const { container } = render(<EvalsLeaderboardAggregate onRunSelect={vi.fn()} />);
+    const { container } = render(<EvalsLeaderboardAggregate />);
     // 2 experiments → 2 Collapsible triggers + sort buttons (4) + filter buttons (4) + cross-link chips (2) = many buttons, none nested
     const allButtons = container.querySelectorAll("button");
     expect(allButtons.length).toBeGreaterThan(4);
@@ -76,13 +76,13 @@ describe("EvalsLeaderboardView - no nested buttons (hydration guard)", () => {
 
   it("shows loading state", () => {
     mockUseToolData.mockReturnValue({ data: null, loading: true, error: null, refetch: vi.fn() });
-    const { container } = render(<EvalsLeaderboardAggregate onRunSelect={vi.fn()} />);
+    const { container } = render(<EvalsLeaderboardAggregate />);
     expect(container.querySelector(".animate-spin")).not.toBeNull();
   });
 
   it("shows empty state when no experiments", () => {
     mockUseToolData.mockReturnValue({ data: { overview: {}, experiments: [] }, loading: false, error: null, refetch: vi.fn() });
-    const { container } = render(<EvalsLeaderboardAggregate onRunSelect={vi.fn()} />);
+    const { container } = render(<EvalsLeaderboardAggregate />);
     expect(container.textContent).toContain("No experiments yet");
     expect(container.textContent).toContain("Run an eval");
   });

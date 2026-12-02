@@ -14,6 +14,7 @@ vi.mock("@/lib/hooks/use-health", () => ({ useHealth: () => ({ timeline: { histo
 vi.mock("@/lib/hooks/use-timeline-focus", () => ({ setTimelineFocus: vi.fn() }));
 vi.mock("@/lib/workbench-context", () => ({
   useWorkbenchContext: () => ({ focusedRunId: "run-a", clearRunFocus: vi.fn(), navigationRef: null }),
+  useOptionalWorkbenchContext: () => null,
 }));
 vi.mock("../metrics-navigation-actions", () => ({ MetricsNavigationActions: () => null }));
 
