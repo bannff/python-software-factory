@@ -175,4 +175,4 @@ The api base validates the new entry as a `FrontendToolSpec` (any object schema)
 
 ## MCP Tools
 
-This round-trip is FE-side and chat-port-side; it does not add any tools to the brick aggregator. The chat agent continues to see the curated semantic subset (`companion/tools.py`) plus the FE stubs registered for the turn. FE stubs are scoped to the per-thread `Agent.tool_registry.dynamic_tools` and never appear in `list_bricks` / `get_brick_tools`.
+This round-trip is FE-side and chat-port-side; it does not add any tools to the brick aggregator. The chat agent continues to see its persona-scoped MCP tools plus the FE stubs registered for the turn. FE stubs are scoped to the per-thread `Agent.tool_registry.dynamic_tools` and never appear in `list_bricks` / `get_brick_tools`.

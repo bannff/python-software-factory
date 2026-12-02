@@ -47,7 +47,7 @@ This section records current routing, subordinate to the normative ownership spl
 
 The `agent_reason` MCP tool is the primary entry point for agent reasoning:
 
-- **Default path → persistent chat agent**: Simple messages route to a singleton `ChatAgentPort` (Strands or memory mock). The chat agent retains conversation history per `thread_id` and has access to a curated subset of MCP tools (filtered from 300+ to ~50 relevant tools via `companion/tools.py` using per-query semantic vector search (Neo4j HNSW) with static prefix-based fallback). The `StrandsMCPChatAgent` adapter (`runtime/adapters/strands_mcp_chat.py`) connects to the MCP aggregator via native Strands `MCPClient` over Streamable HTTP. A `tool_filters` callback (based on the same prefix allowlist from `companion/tools.py`) controls which tools the LLM sees. The LLM calls tools directly by name (e.g. `memory_store`, `graph_find_entities`) — there is no `call_mcp_tool` wrapper.
+- **Default path → persistent chat agent**: Simple messages route to a singleton `ChatAgentPort` (Strands or memory mock). The chat agent retains conversation history per `thread_id` and sees the MCP tools its persona scope allows (`effective_persona_scope`). The `StrandsMCPChatAgent` adapter (`runtime/adapters/strands_mcp_chat.py`) connects to the MCP aggregator via native Strands `MCPClient` over Streamable HTTP. The LLM calls tools directly by name (e.g. `memory_store`, `graph_find_entities`) — there is no `call_mcp_tool` wrapper.
 - **Explicit swarm/graph → current within-attempt Agent executors**: When `context.hints` contains `swarm_id` or `graph_id`, `agent_reason` currently dispatches directly to `SwarmExecutor` or `GraphExecutor` for bounded multi-agent execution inside one attempt. The `GraphExecutor` → `WorkflowExecutor` branch for legacy `kind: workflow` registrations is current-state migration debt, not durable orchestration ownership: the Workflow brick remains responsible for attempt state, cross-brick budgets, retries, cancellation, recovery, stopping, and terminal reasons.
 
 ### Chat-Turn Scoring → Recursive Learning Loop (bd:python-factory-pfvo9)
@@ -68,9 +68,7 @@ The FE chat thumbs are now a real reward path, not a dead-end memory write. `per
 
 ### Swarm Tool Injection
 
-`create_mcp_client()` from `runtime/adapters/strands_mcp_graph.py` creates a native Strands `MCPClient` connected to the aggregator via in-memory transport (`mcp.shared.memory.create_client_server_memory_streams()`). Swarm and graph agents receive this MCPClient as their tool source — no HTTP round-trip, no subprocess, no port binding.
-
-The MCPClient uses `tool_filters={"allowed": [predicate]}` to scope which tools the LLM sees. The predicate checks tool names against `SWARM_TOOL_ALLOWLIST` from `runtime/swarm_tools.py`. A cached variant `get_graph_mcp_client()` reuses clients by allowlist frozenset.
+Swarm members and exact-tools personas get their MCP tool scope from `partition_tools` + `effective_persona_scope` (`runtime/adapters/capability_policy.py`); swarm members carry it inline as `GraphNode.member` (see #416, #442).
 
 The Llama-4 Maverick parameter normalization workaround (`_normalize_params`) now lives in `plugins/maverick_normalizer.py` as a `BeforeToolCallEvent` Strands plugin (`MaverickInputNormalizer`). It unwraps `{"type": "string", "value": "actual"}` wrappers before tool execution. Attach only when the model contains "maverick".
 
@@ -78,7 +76,7 @@ The duplicate-parallel-tool clamp (`ParallelToolDedupPlugin`, `plugins/parallel_
 
 > **Note — `call_mcp_tool` is fully retired.** Both the chat agent (native MCPClient over Streamable HTTP) and swarm/graph agents (native MCPClient over in-memory transport) expose individual typed tools to the LLM. The old `call_mcp_tool` meta-tool wrapper no longer exists anywhere in the agent component, including all `registry/defaults_*.py` files.
 
-Tool name matching in `companion/tools.py` (`_static_select`) and `aggregator._parse_tool_name` both handle two naming conventions:
+`aggregator._parse_tool_name` handles two naming conventions:
 - Underscore-style: `sandbox_provision`, `graph_find_entities`
 - Dot-style: `sandbox.provision`, `sandbox.execute`
 

@@ -17,7 +17,7 @@ description: Response style, spawn routing, and UI decision rules for the Compan
 - **`agent_spawn_subagent(agent_id, task)`** — one registered specialist in a bounded invocation. Use for single-agent work.
 - **`agent_spawn_swarm(agent_ids, task)`** — 2+ specialists collaborating freely. Use only when multi-agent is genuinely needed.
 - **`agent_spawn_graph(agent_ids, edges, task)`** — directed pipeline. Use for fixed stage order.
-- **`agent_launch_swarm` is NOT available** on this agent's tool list. It launches ad-hoc unregistered swarms and was excluded from the chat surface (`EXCLUDED_TOOLS`) because it bypasses the registry, skips persona validation, and cannot be audited. Do not attempt it.
+- **`agent_launch_swarm` is NOT available** on this agent's tool list. It launches ad-hoc unregistered swarms and is not exposed on the chat surface because it bypasses the registry, skips persona validation, and cannot be audited. Do not attempt it.
 
 ## UI Decision Rules
 
