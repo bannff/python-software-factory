@@ -11,3 +11,10 @@ export function errorReason(error: unknown): string | undefined {
 export function withReason(prose: string, reason: string | undefined): string {
   return reason ? `${prose} (${reason})` : prose;
 }
+
+/** A server reason worth showing a person: machine codes (snake_case, SHOUTY) and empties are dropped. */
+export function readableReason(reason: string | null | undefined): string | undefined {
+  const text = reason?.trim();
+  if (!text || /^[A-Za-z0-9_.:-]+$/.test(text) && /[_A-Z]/.test(text) && !/\s/.test(text)) return undefined;
+  return text;
+}

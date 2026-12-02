@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toolFailure } from "@/lib/api";
-import { errorReason, withReason } from "@/lib/error-reason";
+import { errorReason, readableReason, withReason } from "@/lib/error-reason";
 import { unwrapToolData } from "@/lib/tool-result-data";
 
 describe("tool failures keep the server's reason", () => {
@@ -29,5 +29,16 @@ describe("tool failures keep the server's reason", () => {
     })();
     expect(withReason("Secret could not be saved.", errorReason(thrown)))
       .toBe("Secret could not be saved. (owner_secret_unavailable)");
+  });
+});
+
+describe("readableReason", () => {
+  it("keeps a sentence a person can read", () => {
+    expect(readableReason("eval store offline")).toBe("eval store offline");
+  });
+  it("drops machine codes and empties", () => {
+    for (const code of ["tool_execution_failed", "eval_model_unavailable", "ERR_TIMEOUT", "", null, undefined]) {
+      expect(readableReason(code)).toBeUndefined();
+    }
   });
 });
