@@ -6,7 +6,7 @@ import { useToolData } from "@companion-x/shared-renderer";
 import { ArrowDown, ArrowUp, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { completionLabel, decomposeExperimentName, type ExperimentSummary } from "@/lib/evals-leaderboard-helpers";
-import { EntityChip } from "./entity-chip";
+import { RunLinks } from "./run-links";
 
 function Sparkline({ points }: { points: number[] }) {
   if (points.length < 2) return null;
@@ -42,7 +42,7 @@ function DrillDownPanel({ runId }: { runId: string }) {
   );
 }
 
-export function EvalsLeaderboardRow({ exp, onRunSelect }: { exp: ExperimentSummary; onRunSelect: (runId: string) => void }) {
+export function EvalsLeaderboardRow({ exp }: { exp: ExperimentSummary }) {
   const [open, setOpen] = useState(false);
   const chips = decomposeExperimentName(exp.experiment_name);
   const delta = exp.pass_rate_delta;
@@ -65,7 +65,7 @@ export function EvalsLeaderboardRow({ exp, onRunSelect }: { exp: ExperimentSumma
       <Collapsible.Content className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up">
         {insight && <div className={cn("ml-[34px] px-3 py-1 text-[10px] font-medium", exp.regression_state === "improved" ? "text-emerald-400" : "text-red-400")}>{insight}</div>}
         {open && exp.latest_run_id && <DrillDownPanel runId={exp.latest_run_id} />}
-        {exp.latest_run_id && <div className="ml-[34px] px-3 pb-1"><EntityChip kind="run" value={exp.latest_run_id.slice(0, 8)} onClick={(event) => { event.stopPropagation(); onRunSelect(exp.latest_run_id); }} /></div>}
+        {exp.latest_run_id && <div className="ml-[34px] px-3 pb-1"><RunLinks runId={exp.latest_run_id} /></div>}
       </Collapsible.Content>
     </Collapsible.Root>
   );

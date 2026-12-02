@@ -7,13 +7,15 @@ vi.mock("@/lib/hooks/use-findings", () => ({
   useFindingsLoad: () => ({ findings: state.findings, error: state.error }),
   notifyFindingsChanged: () => notify(),
 }));
+const workbench = { focusedRunId: null as string | null, clearRunFocus: vi.fn() };
+vi.mock("@/lib/workbench-context", () => ({ useWorkbenchContext: () => workbench, useOptionalWorkbenchContext: () => null }));
 vi.mock("@/lib/copilotkit/a2ui-canvas-slots", () => ({ usePaintedComponents: () => [] }));
 
 import FindingsView from "../findings-view";
 
 const view = () => render(<FindingsView steps={[]} toolCalls={[]} agentState={{}} />);
 
-beforeEach(() => { state.findings = []; state.error = null; notify.mockReset(); });
+beforeEach(() => { state.findings = []; state.error = null; notify.mockReset(); workbench.focusedRunId = null; });
 
 describe("FindingsView when the read fails", () => {
   it("says findings are unavailable instead of claiming there are none", () => {
@@ -39,5 +41,12 @@ describe("FindingsView when the read fails", () => {
   it("still says 'No findings yet' when the read worked and nothing is there", () => {
     view();
     expect(screen.getByText("No findings yet")).toBeTruthy();
+  });
+
+  it("names the focused run so the narrowed list is never mistaken for all findings", () => {
+    workbench.focusedRunId = "run-42";
+    view();
+    expect(screen.getByText("Findings for this run")).toBeTruthy();
+    expect(screen.getByText("run-42")).toBeTruthy();
   });
 });

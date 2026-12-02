@@ -23,14 +23,12 @@ beforeEach(() => {
 
 describe("Evals run navigation", () => {
   it("sets central full-ID focus then navigates to Timeline", () => {
-    const onNavigate = vi.fn();
     mockUseToolData.mockReturnValue({ data: DASHBOARD, loading: false, error: null, refetch: vi.fn() });
-    const { container } = render(<WorkbenchProvider><EvalsLeaderboardView onNavigate={onNavigate} /></WorkbenchProvider>);
+    const { container } = render(<WorkbenchProvider><EvalsLeaderboardView /></WorkbenchProvider>);
     fireEvent.click(container.querySelector("button[aria-label^='Toggle details']") as HTMLElement);
-    const chip = container.querySelector("button[aria-label^='Filter by run']") as HTMLElement;
+    const chip = container.querySelector("button[aria-label='Open run in Timeline']") as HTMLElement;
     fireEvent.click(chip);
     expect(new URL(window.location.href).searchParams.get("run")).toBe(RUN_ID);
     expect(new URL(window.location.href).searchParams.get("keep")).toBe("1");
-    expect(onNavigate).toHaveBeenCalledWith("timeline-v2");
   });
 });

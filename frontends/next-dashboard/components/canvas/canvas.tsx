@@ -116,7 +116,7 @@ export function Canvas(props: CanvasProps) {
           {props.activeView === "graph" && <GraphView {...canvasState} />}
           {props.activeView === "timeline-v2" && <TimelineViewV2 {...canvasState} />}
           {props.activeView === "findings" && <FindingsView {...canvasState} />}
-          {props.activeView === "evals" && <Refreshable label="evals"><><EvalsRunPanel /><EvalsLeaderboardView onNavigate={props.onNavigate} /></></Refreshable>}
+          {props.activeView === "evals" && <Refreshable label="evals"><><EvalsRunPanel /><EvalsLeaderboardView /></></Refreshable>}
           {props.activeView === "metrics" && <RuntimeMetricsView onNavigate={props.onNavigate} />}
           {props.activeView === "ml" && <Refreshable label="ml"><BrickViewRenderer viewTool="ml_get_views" /><MlControls /></Refreshable>}
           {props.activeView === "games" && <Refreshable label="games"><><GamesPanel /><GraphBrickView viewTool="games_get_views" defaultEntityType="GameSession" onNavigate={props.onNavigate} /></></Refreshable>}

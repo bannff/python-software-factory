@@ -6,7 +6,9 @@ import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { notifyFindingsChanged, useFindingsLoad } from "@/lib/hooks/use-findings";
 import { ComponentTree } from "@companion-x/shared-renderer";
+import { useWorkbenchContext } from "@/lib/workbench-context";
 import { FindingDetail } from "./finding-detail";
+import { FocusedRunBanner } from "./focused-run-banner";
 import { FindingRow } from "./finding-row";
 import { FindingForm } from "./finding-form";
 import { EmptyFindings, FindingsUnavailable } from "./findings-empty";
@@ -29,7 +31,9 @@ interface FindingsViewProps {
 }
 
 export default function FindingsView({ toolCalls, agentState }: FindingsViewProps) {
-  const { findings, error } = useFindingsLoad(toolCalls);
+  const workbench = useWorkbenchContext();
+  const runId = workbench.focusedRunId;
+  const { findings, error } = useFindingsLoad(toolCalls, runId);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [filterSev, setFilterSev] = useState<FindingSeverity | "all">("all");
   const [filterKind, setFilterKind] = useState<string | null>(null);
@@ -72,6 +76,7 @@ export default function FindingsView({ toolCalls, agentState }: FindingsViewProp
 
   return (
     <div className="flex h-full flex-col">
+      {runId && <FocusedRunBanner runId={runId} label="Findings for this run" onClear={workbench.clearRunFocus} />}
       {/* Header: stacked bar + filter pills */}
       <div className="border-b border-border/50 bg-card/10 px-4 py-2 space-y-2">
         {/* Row 1: severity distribution bar */}

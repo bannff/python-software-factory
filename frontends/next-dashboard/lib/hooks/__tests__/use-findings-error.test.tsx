@@ -38,6 +38,13 @@ describe("useFindingsLoad", () => {
     await waitFor(() => expect(result.current.error).toBeNull());
   });
 
+  it("reads only the focused run's findings when a run is given", async () => {
+    callTool.mockResolvedValue({ result: { rows: [] } });
+    renderHook(() => useFindingsLoad([], "run-42"));
+    await waitFor(() => expect(callTool).toHaveBeenCalled());
+    expect(callTool.mock.calls[0][1]).toMatchObject({ run_id: "run-42" });
+  });
+
   it("keeps useFindings returning the plain list", async () => {
     callTool.mockResolvedValue({ result: { rows: [{ id: "g1", title: "A", severity: "low" }] } });
     const { result } = renderHook(() => useFindings([]));

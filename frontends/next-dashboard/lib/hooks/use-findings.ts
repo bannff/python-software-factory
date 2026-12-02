@@ -111,7 +111,8 @@ export function useFindings(toolCalls: ActiveToolCall[]): Finding[] {
   return useFindingsLoad(toolCalls).findings;
 }
 
-export function useFindingsLoad(toolCalls: ActiveToolCall[]): FindingsLoad {
+/** With `runId`, only that run's findings; chat results carry no run, so they are left out. */
+export function useFindingsLoad(toolCalls: ActiveToolCall[], runId?: string | null): FindingsLoad {
   const [mcpFindings, setMcpFindings] = useState<Finding[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -125,7 +126,7 @@ export function useFindingsLoad(toolCalls: ActiveToolCall[]): FindingsLoad {
   useEffect(() => {
     let live = true;
     callTool("graph_get_recent_findings", {
-      severity: "", app: "", run_id: "", limit: 50,
+      severity: "", app: "", run_id: runId ?? "", limit: 50,
     })
       .then((raw) => {
         const rows = unwrapTypedRows(raw);
@@ -135,11 +136,12 @@ export function useFindingsLoad(toolCalls: ActiveToolCall[]): FindingsLoad {
       })
       .catch((cause) => { if (live) setError(errorReason(cause) ?? "Findings could not be read"); });
     return () => { live = false; };
-  }, [version]);
+  }, [version, runId]);
 
   // Parse findings from chat tool call results
   const chatFindings = useMemo(() => {
     const findings: Finding[] = [];
+    if (runId) return findings;
     for (const tc of toolCalls) {
       if (tc.active || !tc.result || !tc.name) continue;
 
@@ -151,7 +153,7 @@ export function useFindingsLoad(toolCalls: ActiveToolCall[]): FindingsLoad {
       }
     }
     return findings;
-  }, [toolCalls]);
+  }, [toolCalls, runId]);
 
   // Merge MCP findings + chat findings, dedup by id
   const findings = useMemo(() => {
