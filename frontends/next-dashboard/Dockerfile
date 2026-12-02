@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1.7
-FROM node:20-alpine AS deps
+# Keep in step with the repo-root .nvmrc, which CI reads.
+ARG NODE_VERSION=24
+FROM node:${NODE_VERSION}-alpine AS deps
 WORKDIR /app
 
 # Install the renderer's own dependencies first so the layer survives source
@@ -24,7 +26,7 @@ COPY --from=deps /app/shared-renderer /app/shared-renderer
 ENV NEXT_TELEMETRY_DISABLED=1
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
-FROM node:20-alpine AS builder
+FROM node:${NODE_VERSION}-alpine AS builder
 WORKDIR /app/next-dashboard
 COPY --from=deps /app/next-dashboard/node_modules ./node_modules
 COPY next-dashboard ./
@@ -32,7 +34,7 @@ COPY --from=deps /app/shared-renderer /app/shared-renderer
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM node:20-alpine AS runner
+FROM node:${NODE_VERSION}-alpine AS runner
 WORKDIR /app/next-dashboard
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
