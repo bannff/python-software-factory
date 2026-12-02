@@ -110,7 +110,7 @@ describe("ArtifactsView", () => {
     await screen.findByText("Reports");
     expect(screen.getByText("Release notes")).toBeTruthy();
     expect(screen.queryByText("Folder doc")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Reports 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reports (1)" }));
     await waitFor(() => expect(screen.getByText("Folder doc")).toBeTruthy());
     expect(screen.queryByText("Release notes")).toBeNull();
   });

@@ -76,6 +76,7 @@ export function FolderSidebar({ folders, activeFolderId, onSelect, onCreate, onR
               className="w-full rounded-md border border-border/60 bg-background/50 px-2 py-1 text-xs text-foreground" />
           ) : (
             <button type="button" onClick={() => onSelect(folder.id)} aria-current={activeFolderId === folder.id}
+              aria-label={`${folder.name} (${folder.item_count})`}
               className={`flex flex-1 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm ${activeFolderId === folder.id ? "bg-violet-500/15" : "hover:bg-accent/30"}`}>
               <Folder className="h-3.5 w-3.5 shrink-0" />
               <span className="min-w-0 truncate">{folder.name}</span>
