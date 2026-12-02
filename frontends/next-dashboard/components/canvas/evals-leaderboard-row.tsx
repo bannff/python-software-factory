@@ -6,7 +6,6 @@ import { useToolData } from "@companion-x/shared-renderer";
 import { ArrowDown, ArrowUp, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { completionLabel, decomposeExperimentName, type ExperimentSummary } from "@/lib/evals-leaderboard-helpers";
-import { EntityChip } from "./entity-chip";
 import { RunLinks } from "./run-links";
 
 function Sparkline({ points }: { points: number[] }) {
