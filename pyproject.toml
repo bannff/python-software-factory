@@ -13,7 +13,7 @@ dependencies = [
     "croniter==6.2.4",
     "cryptography>=49.0.0",
     "fastapi>=0.128.0",
-    "mcp[cli]==2.1.1",
+    "mcp[cli]==2.2.0",
     "gql[httpx]>=3.5.0",
     "hypothesis>=6.0.0",
     "httpx>=0.27.0",
