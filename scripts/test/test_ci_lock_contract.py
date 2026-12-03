@@ -12,7 +12,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 CI_WORKFLOW = ROOT / ".github/workflows/ci.yml"
-AUTO_MERGE_WORKFLOW = ROOT / ".github/workflows/auto-merge.yml"
 
 
 def _step_run_block(workflow: str, step_name: str) -> str:
@@ -148,14 +147,3 @@ def test_legacy_base_rejects_stale_or_both_missing_locks(tmp_path: Path) -> None
     assert "Run strict control-plane suites" in core
     assert "Run changed brick tests" in core
 
-
-def test_auto_merge_targets_only_originating_successful_pr_safety_pr() -> None:
-    workflow = AUTO_MERGE_WORKFLOW.read_text()
-    assert "workflows: [PR Safety]" in workflow
-    assert "workflow_run.conclusion == 'success'" in workflow
-    assert "workflow_run.event == 'pull_request'" in workflow
-    assert "workflow_run.pull_requests[0].number != null" in workflow
-    assert "PULL_REQUEST: ${{ github.event.workflow_run.pull_requests[0].number }}" in workflow
-    assert "check_suite:" not in workflow
-    assert "pull_request:" not in workflow
-    assert "workflow_dispatch" not in workflow

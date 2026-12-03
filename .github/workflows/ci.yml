@@ -3,12 +3,9 @@ name: PR Safety
 on:
   pull_request:
     branches: [main]
-  # Post-merge smoke for main. NOTE: this trigger does NOT fire for the merges
-  # that matter — auto-merge.yml merges with the repository's automatic
-  # GITHUB_TOKEN, and a workflow run started that way does not create `push`
-  # events (GitHub docs, actions/concepts/security/github_token), so auto-merged
-  # PRs leave main unguarded. Only human pushes are covered; the daily cron that
-  # used to backstop this was removed deliberately.
+  # Post-merge smoke for main. Every merge must push with a user token: a
+  # push made with the automatic GITHUB_TOKEN does not trigger workflows, so a
+  # bot merge would skip this lane. `workflow_dispatch` on main re-runs it.
   push:
     branches: [main]
   workflow_dispatch:
@@ -217,14 +214,10 @@ jobs:
             components/blockchain/test/factory/blockchain/test_reward_escrow_release_neo4j.py
 
   post-merge:
-    # Post-merge smoke for `main` (see the trigger comment): the strict
-    # control-plane suites only, no selector — neither a push nor a scheduled
-    # run has a PR merge ref. On a `schedule` event the frontend and CAN lanes
-    # run as well (their gate is `event_name != 'push'`, and `schedule` is not
-    # `push`), so the nightly is a broader sweep than this job; that is
-    # deliberate, since nothing else exercises them after a merge. The
-    # sanitizer gate runs here too — `checks` is ungated.
-    if: github.event_name == 'push' || github.event_name == 'schedule'
+    # Post-merge smoke for `main` (see the trigger comment): every brick suite,
+    # no selector, since a push or dispatch has no PR merge ref. On dispatch the
+    # frontend lane runs too (its gate is `event_name != 'push'`).
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       MCP_LOCAL_AUTH: "true"
