@@ -51,3 +51,19 @@ def test_invalid_definition_returns_typed_reason(upsert, kwargs, expected) -> No
 def test_valid_definition_still_succeeds(upsert) -> None:
     result = upsert(id="ok", yaml_or_object={"name": "x", "version": 1, "steps": [_STEP]})
     assert result.ok is True
+
+
+@pytest.mark.parametrize(
+    ("name", "kwargs"),
+    [
+        (_TOOL, {"id": "ok", "yaml_or_object": "name: x", "dry_run": True}),
+        ("workflow.authoring.validate_workflows", {}),
+        ("workflow.authoring.delete_workflow_definition", {"id": "ok"}),
+    ],
+)
+def test_disabled_authoring_returns_typed_reason(tmp_path: Path, name, kwargs) -> None:
+    registry = _Registry()
+    register(registry, type("Runtime", (), {"config_dir": tmp_path})(), None)
+    result = registry.tools[name](**kwargs)
+    assert result.ok is False
+    assert result.error == "workflow_authoring_disabled"
