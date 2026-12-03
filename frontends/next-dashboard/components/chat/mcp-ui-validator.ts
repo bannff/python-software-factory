@@ -31,7 +31,6 @@ import { z } from "zod";
 
 /** Read-only tools the iframe is allowed to invoke directly. */
 export const ALLOWED_IFRAME_TOOLS: readonly string[] = [
-  "graph_get_app_topology",
   "kb_search",
   "memory_retrieve",
 ] as const;

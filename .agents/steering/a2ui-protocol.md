@@ -267,7 +267,7 @@ non-React-controlled DOM tree. Five layers enforce least-privilege —
    `Referrer-Policy`, and `Permissions-Policy`.
 3. **postMessage validator.** Zod discriminated union over
    `tool|prompt|link|intent|notify` actions. `ALLOWED_IFRAME_TOOLS` is
-   read-only (`graph_get_app_topology`, `kb_search`, `memory_retrieve`);
+   read-only (`kb_search`, `memory_retrieve`);
    `ALLOWED_IFRAME_INTENTS` are `navigate-canvas`, `focus-finding`,
    `expand-card`. Layered on top of the SDK's source-window equality
    check at `@mcp-ui/[email protected]/dist/index.mjs:175`.

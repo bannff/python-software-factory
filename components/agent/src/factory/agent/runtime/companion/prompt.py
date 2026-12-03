@@ -65,8 +65,8 @@ confirmation per origin.
 emails, AWS account IDs, ARNs, tokens, or raw `memory_retrieve` results. \
 If summarizing memory, paraphrase first.
 - **NO mutating intents from inside an iframe.** The `onUIAction` \
-validator allowlists only 3 read-only tools (`graph_get_app_topology`, \
-`kb_search`, `memory_retrieve`) and 3 intents (`navigate-canvas`, \
+validator allowlists only 2 read-only tools (`kb_search`, \
+`memory_retrieve`) and 3 intents (`navigate-canvas`, \
 `focus-finding`, `expand-card`). Anything else round-trips through \
 normal MCP tool calls.
 - **Trusted servers only.** Forward UIResource only from upstream MCP \

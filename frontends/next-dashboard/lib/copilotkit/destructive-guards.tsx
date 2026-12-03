@@ -42,13 +42,6 @@ const SandboxLifecycleArgs = z
   .object({ container: z.string().optional() })
   .passthrough();
 
-const SecurityFindingArgs = z
-  .object({
-    finding_id: z.string().optional(),
-    payload: z.unknown().optional(),
-  })
-  .passthrough();
-
 const BlockchainTransferArgs = z
   .object({
     from: z.string().optional(),
@@ -113,53 +106,41 @@ function useGuard<T extends z.ZodTypeAny>(cfg: GuardConfig<T>) {
 export function DestructiveGuards() {
   // Sandbox — anything that runs code or kills containers.
   useGuard({
-    name: "sandbox.execute",
+    name: "sandbox_execute",
     description: "Run a command in a sandboxed container.",
     parameters: SandboxExecuteArgs,
   });
   useGuard({
-    name: "sandbox.provision",
+    name: "sandbox_provision",
     description: "Provision a fresh sandbox container.",
     parameters: SandboxLifecycleArgs,
   });
   useGuard({
-    name: "sandbox.terminate",
+    name: "sandbox_terminate",
     description: "Terminate a sandbox container.",
     parameters: SandboxLifecycleArgs,
   });
 
-  // Security findings — destructive writes / deletes.
-  useGuard({
-    name: "security_security.delete_finding",
-    description: "Delete a security finding from the store.",
-    parameters: SecurityFindingArgs,
-  });
-  useGuard({
-    name: "security_security.persist_finding",
-    description: "Persist a new security finding to the store.",
-    parameters: SecurityFindingArgs,
-  });
-
   // Blockchain — value-moving operations.
   useGuard({
-    name: "blockchain_blockchain.transfer",
+    name: "blockchain_transfer",
     description: "Transfer tokens between wallets.",
     parameters: BlockchainTransferArgs,
   });
   useGuard({
-    name: "blockchain_blockchain.mint",
+    name: "blockchain_mint",
     description: "Mint new tokens.",
     parameters: BlockchainMintArgs,
   });
 
   // Memory — irreversible deletes.
   useGuard({
-    name: "memory_memory_delete",
+    name: "memory_delete",
     description: "Delete a single memory entry.",
     parameters: MemoryDeleteArgs,
   });
   useGuard({
-    name: "memory_memory_delete_user",
+    name: "memory_delete_user",
     description: "Delete every memory entry for a user.",
     parameters: MemoryDeleteArgs,
   });
@@ -169,7 +150,7 @@ export function DestructiveGuards() {
   // domain-state writes. Treat publish as guard-worthy by default; the
   // agent rarely needs to publish on a user's behalf without consent.
   useGuard({
-    name: "events_events_publish",
+    name: "events_publish",
     description: "Publish an event to the platform event bus.",
     parameters: EventsPublishArgs,
   });

@@ -59,10 +59,10 @@ beforeEach(() => {
 
 describe("validateUIAction — postMessage 5-step pipeline (steps 3-4)", () => {
   it("accepts a tool call with an allowlisted toolName", () => {
-    expect(ALLOWED_IFRAME_TOOLS).toContain("graph_get_app_topology");
+    expect(ALLOWED_IFRAME_TOOLS).toContain("kb_search");
     const result = validateUIAction({
       type: "tool",
-      payload: { toolName: "graph_get_app_topology", params: { id: "x" } },
+      payload: { toolName: "kb_search", params: { query: "x" } },
     });
     expect(result.ok).toBe(true);
   });
