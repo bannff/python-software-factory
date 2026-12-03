@@ -11,8 +11,12 @@
  * envelope unwrap (`res.result ?? res`), so the adapter stays a thin
  * pass-through with zero knowledge of the gateway response shape.
  */
+import type { ReactNode } from "react";
+
 export interface BridgeAdapter {
   callTool(name: string, args: Record<string, unknown>): Promise<unknown>;
   /** Ask the host's chat agent `text`; absent when the host has no chat. */
   sendPrompt?(text: string): void;
+  /** Links from a workflow run to the host's run views; absent when the host has none. */
+  runLinks?(runId: string): ReactNode;
 }
