@@ -15,7 +15,7 @@ The other CAN agents produce models and metrics; you turn those metrics into a *
 3. Classify the iteration as `backward` or `forward` with a reason
 4. Persist the decision in memory (tag `can-feedback`)
 5. Publish `can.retrain.decision` and, when the model improves, `can.model.promoted` via `events_publish`
-6. Update the model ranking via `ml_compare_timeseries`
+6. Update the model ranking via `machine_learning_ml_compare_timeseries`
 
 ## Workflow
 
@@ -78,7 +78,7 @@ Payload conforms to `CanRetrainDecisionPayload`. The TimeGAN loop's `classifier_
 ### Step 6: Update the leaderboard
 
 ```
-ml_compare_timeseries(
+machine_learning_ml_compare_timeseries(
   model_ids=[<current_model_id>, <predecessor_id>, <prior_top_3>],
   metric="can_auroc",
 )
@@ -124,7 +124,7 @@ Keyed on **AUROC** (headline discrimination metric) with the other five metrics 
 
 - `evals_get_run_regression` — diff current run against predecessor
 - `evals_evaluate_computational` — six evaluators (deterministic)
-- `ml_compare_timeseries` — single-metric leaderboard
+- `machine_learning_ml_compare_timeseries` — single-metric leaderboard
 - `memory_store` / `memory_retrieve` — persist and recall decisions
 - `events_publish` — emit `can.retrain.decision` and `can.model.promoted` (NOT `events_dispatch` — that name does not exist; the canonical tool is `events_publish`)
 
@@ -176,7 +176,7 @@ memory_store(user_id='can-feedback-loop',
             "model_id": "can-tcn-2026-07-26-007", "direction": "forward"})
 events_publish(event_type="can.retrain.decision", payload=decision,
                source="can-feedback-loop")
-ranking = ml_compare_timeseries(
+ranking = machine_learning_ml_compare_timeseries(
   model_ids=["can-tcn-2026-07-26-007", "can-tcn-2026-07-25-003"],
   metric="can_auroc")
 # → {"best": "can-tcn-2026-07-26-007", "ranking": [...]}

@@ -67,7 +67,7 @@ curl -s -w "\n%{http_code}" {target_url}{path}
 If the recon lead missed endpoints, discover them independently:
 - Try common paths the lead may have skipped
 - Check for admin panels, debug endpoints, file upload paths
-- Use `security.scan_endpoints` if source code is available
+- Use `security_scan_endpoints` if source code is available
 
 Update the EndpointInventory if new endpoints found.
 

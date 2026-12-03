@@ -28,12 +28,12 @@ await runtime.close(session.session_id)
 
 ## MCP Tools
 
-- `browser.launch` - Start a browser session
-- `browser.navigate` - Go to a URL
-- `browser.click` - Click an element
-- `browser.type_text` - Type into an input
-- `browser.screenshot` - Capture the page
-- `browser.evaluate` - Run JavaScript
+- `browser_launch` - Start a browser session
+- `browser_navigate` - Go to a URL
+- `browser_click` - Click an element
+- `browser_type_text` - Type into an input
+- `browser_screenshot` - Capture the page
+- `browser_evaluate` - Run JavaScript
 """,
 
     "adapters": """# Browser Adapters

@@ -18,12 +18,12 @@ Unified interface for LLM completions and embeddings across multiple providers.
 
 1. Text completion:
 ```
-llm_complete(prompt="What is 2+2?", backend="bedrock")
+llm_gateway_llm_complete(prompt="What is 2+2?", backend="bedrock")
 ```
 
 2. Chat completion:
 ```
-llm_chat(
+llm_gateway_llm_chat(
     messages=[
         {"role": "system", "content": "You are helpful."},
         {"role": "user", "content": "Hello!"}
@@ -34,7 +34,7 @@ llm_chat(
 
 3. Embeddings:
 ```
-llm_embed(texts=["Hello world"], backend="bedrock")
+llm_gateway_llm_embed(texts=["Hello world"], backend="bedrock")
 ```
 
 ## Backends
@@ -45,10 +45,10 @@ llm_embed(texts=["Hello world"], backend="bedrock")
 
 ## MCP Tools
 
-- `llm_complete` - Text completion
-- `llm_chat` - Chat completion
-- `llm_embed` - Generate embeddings
-- `llm_list_backends` - List available backends
+- `llm_gateway_llm_complete` - Text completion
+- `llm_gateway_llm_chat` - Chat completion
+- `llm_gateway_llm_embed` - Generate embeddings
+- `llm_gateway_llm_list_backends` - List available backends
 """,
     },
     "adapters": {

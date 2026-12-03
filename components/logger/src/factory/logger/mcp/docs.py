@@ -73,7 +73,7 @@ All sinks implement:
 - `write(record)` - Write a log entry
 - `flush()` - Flush buffered logs
 - `close()` - Release resources
-- `health_check()` - Check sink status
+- `logger_health_check()` - Check sink status
 """,
     },
     "formatters": {

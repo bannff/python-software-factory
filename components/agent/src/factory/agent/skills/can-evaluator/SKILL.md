@@ -58,7 +58,7 @@ Returns `{"evaluator": "<name>", "score": <float>}`.
 ### Compare models on a single metric
 
 ```
-ml_compare_timeseries(
+machine_learning_ml_compare_timeseries(
   model_ids=["can-tcn-2026-07-15-001", "can-lstm-2026-07-15-002",
              "can-patchtst-2026-07-15-003"],
   metric="can_auroc"
@@ -72,7 +72,7 @@ board.
 ### List trained models
 
 ```
-ml_list_timeseries_models()
+machine_learning_ml_list_timeseries_models()
 ```
 
 Returns `{"models": [{id, model_type, experiment_id, run_id, metrics,
@@ -101,11 +101,11 @@ interpretable.
 
 ## Chained Workflow
 
-1. **List** trained models → `ml_list_timeseries_models`
+1. **List** trained models → `machine_learning_ml_list_timeseries_models`
 2. **Score** each model on the holdout set → `evals_evaluate_computational`
    (one call per evaluator per model)
 3. **Aggregate** the six metric scores per model
-4. **Compare** via `ml_compare_timeseries` for the headline metric
+4. **Compare** via `machine_learning_ml_compare_timeseries` for the headline metric
 5. **Recommend** the model that passes the rubric; record the
    decision in memory
 

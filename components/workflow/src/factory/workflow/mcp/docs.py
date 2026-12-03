@@ -30,7 +30,7 @@ Pauses the workflow until a specific event is emitted.
   next: finalize
 ```
 
-Emit events via `workflow.emit_event(run_id, event_type, payload)`.
+Emit events via `workflow_emit_event(run_id, event_type, payload)`.
 
 ### task
 Executes a task via the configured executor backend.
@@ -92,7 +92,7 @@ All executors implement the `TaskExecutor` protocol:
 - `get_status(task_id)`
 - `cancel(task_id, reason)`
 - `list_tasks(status, task_type, limit)`
-- `health_check()`
+- `workflow_health_check()`
 """,
     },
     "overview": {
@@ -111,17 +111,17 @@ Manage long-running process lifecycles with pluggable task executors.
 ## Quick Start
 
 1. Create workflow in `config/workflows/my-workflow.yaml`
-2. Start: `workflow.start_run(workflow_name_or_id="my-workflow")`
-3. Step: `workflow.step_run(run_id="...")`
+2. Start: `workflow_start_run(workflow_name_or_id="my-workflow")`
+3. Step: `workflow_step_run(run_id="...")`
 
 ## MCP Tools
 
-- `workflow.start_run` - Start a new workflow run
-- `workflow.get_run` - Get run status
-- `workflow.list_runs` - List runs with filters
-- `workflow.cancel_run` - Cancel a running workflow
-- `workflow.step_run` - Execute next step(s)
-- `workflow.emit_event` - Emit event for wait_for_event steps
+- `workflow_start_run` - Start a new workflow run
+- `workflow_get_run` - Get run status
+- `workflow_list_runs` - List runs with filters
+- `workflow_cancel_run` - Cancel a running workflow
+- `workflow_step_run` - Execute next step(s)
+- `workflow_emit_event` - Emit event for wait_for_event steps
 
 ## Resources
 

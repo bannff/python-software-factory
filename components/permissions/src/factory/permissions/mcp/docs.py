@@ -16,22 +16,22 @@ Policy-based access control with YAML-defined rules and audit logging.
 ## Quick Start
 
 1. Define policies in `config/policies/*.yaml`
-2. Evaluate: `permissions.evaluate(action="read", resource={...})`
+2. Evaluate: `permissions_evaluate(action="read", resource={...})`
 3. Inspect the `ToolResult` envelope and its typed `data.decision` field.
 
 ## MCP Tools
 
 ### Deterministic (queries)
-- `permissions.get_capabilities` - Feature list and live tool catalog
-- `permissions.health_check` - Readiness probe
-- `permissions.describe_config_schema` - Settings schema
-- `permissions.get_role_registry` - List roles
-- `permissions.get_policy_registry` - List policies
+- `permissions_get_capabilities` - Feature list and live tool catalog
+- `permissions_health_check` - Readiness probe
+- `permissions_describe_config_schema` - Settings schema
+- `permissions_get_role_registry` - List roles
+- `permissions_get_policy_registry` - List policies
 
 ### Operational (evaluation)
-- `permissions.evaluate` - Single permission check
-- `permissions.batch_evaluate` - Multiple checks
-- `permissions.explain` - Detailed evaluation trace
+- `permissions_evaluate` - Single permission check
+- `permissions_batch_evaluate` - Multiple checks
+- `permissions_explain` - Detailed evaluation trace
 
 ### Authoring (config changes; gated and disabled by default)
 - `permissions.authoring.get_status` - Authoring gate status
@@ -129,7 +129,7 @@ INTEGRATION_PATTERNS = """
 ```python
 # After auth validates token, use principal for permissions
 envelope = {"principal_id": token.sub, "tenant_id": token.tenant}
-result = permissions.evaluate(
+result = permissions_evaluate(
     action="write",
     resource={"type": "document", "id": doc_id},
     envelope=envelope
@@ -140,8 +140,8 @@ result = permissions.evaluate(
 
 ```python
 # Gate workflow steps with permission checks
-if permissions.evaluate(action="approve", resource=workflow_resource):
-    workflow.step_run(run_id)
+if permissions_evaluate(action="approve", resource=workflow_resource):
+    workflow_step_run(run_id)
 ```
 
 ## Audit Integration

@@ -88,7 +88,7 @@ Use `integrations_get("my-api")` to check status.
 ## Diagnostic Steps
 1. `integrations_list()` - See all connectors
 2. `integrations_get(id)` - Check specific connector
-3. `health_check()` - Overall health
+3. `integrations_health_check()` - Overall health
 """
 
     @mcp.prompt()

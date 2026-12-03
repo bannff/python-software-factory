@@ -61,7 +61,7 @@ export KB_BACKEND=neo4j   # neo4j | graph | bedrock; anything else fails closed
 
 ```python
 # Search with vector similarity
-results = kb.search(
+results = kb_search(
     query="machine learning concepts",
     collection_id="docs",
     top_k=5,
@@ -100,7 +100,7 @@ kb.authoring_upsert_collection(
 ## Listing Collections
 
 ```python
-registry = kb.get_collection_registry()
+registry = kb_get_collection_registry()
 for collection in registry["collections"]:
     print(f"{collection['id']}: {collection['name']}")
 ```"""
@@ -113,7 +113,7 @@ The KB brick supports multiple search modes.
 Semantic similarity search using embeddings:
 
 ```python
-results = kb.search(
+results = kb_search(
     query="How do I configure authentication?",
     collection_id="docs",
     top_k=10
@@ -125,7 +125,7 @@ results = kb.search(
 Combine vector search with metadata filters:
 
 ```python
-results = kb.search(
+results = kb_search(
     query="deployment guide",
     collection_id="docs",
     filters={"type": "guide", "version": "2.0"}

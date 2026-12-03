@@ -27,12 +27,12 @@ def register(mcp: Any, runtime: "BrowserRuntime") -> None:
 Task: {task}
 
 Steps:
-1. Launch a browser session: browser.launch()
-2. Navigate to the URL: browser.navigate(session_id, "{url}")
-3. Wait for page to load: browser.wait_for_selector(session_id, "body")
+1. Launch a browser session: browser_launch()
+2. Navigate to the URL: browser_navigate(session_id, "{url}")
+3. Wait for page to load: browser_wait_for_selector(session_id, "body")
 4. Perform the required interactions (click, type, etc.)
 5. Capture results or screenshot if needed
-6. Close the session: browser.close(session_id)
+6. Close the session: browser_close(session_id)
 
 Remember to handle errors and timeouts appropriately."""
 
@@ -42,12 +42,12 @@ Remember to handle errors and timeouts appropriately."""
         return f"""Extract content from {url} using selector: {selector}
 
 Steps:
-1. Launch browser: browser.launch(headless=True)
-2. Navigate: browser.navigate(session_id, "{url}")
-3. Wait for content: browser.wait_for_selector(session_id, "{selector}")
-4. Extract via JS: browser.evaluate(session_id, "document.querySelector('{selector}').textContent")
-5. Or get full HTML: browser.get_content(session_id)
-6. Close: browser.close(session_id)"""
+1. Launch browser: browser_launch(headless=True)
+2. Navigate: browser_navigate(session_id, "{url}")
+3. Wait for content: browser_wait_for_selector(session_id, "{selector}")
+4. Extract via JS: browser_evaluate(session_id, "document.querySelector('{selector}').textContent")
+5. Or get full HTML: browser_get_content(session_id)
+6. Close: browser_close(session_id)"""
 
     @mcp.prompt()
     def debug_session(session_id: str) -> str:
@@ -67,10 +67,10 @@ Current Status:
 {status_info}
 
 Debugging Steps:
-1. Check session status: browser.get_session("{session_id}")
-2. Get current page content: browser.get_content("{session_id}")
-3. Take screenshot: browser.screenshot("{session_id}")
-4. Check for JS errors: browser.evaluate("{session_id}", "window.errors || []")
-5. List all sessions: browser.list_sessions()
+1. Check session status: browser_get_session("{session_id}")
+2. Get current page content: browser_get_content("{session_id}")
+3. Take screenshot: browser_screenshot("{session_id}")
+4. Check for JS errors: browser_evaluate("{session_id}", "window.errors || []")
+5. List all sessions: browser_list_sessions()
 
 If session not found, it may have been closed or timed out."""

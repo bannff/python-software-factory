@@ -30,22 +30,22 @@ Track notification delivery status:
 ## MCP Tools
 
 ### Deterministic
-- `get_capabilities` - Module capabilities
-- `health_check` - Backend connectivity
-- `get_channel_registry` - List channels
-- `get_template_registry` - List templates
-- `describe_config_schema` - Configuration schemas
+- `notification_get_capabilities` - Module capabilities
+- `notification_health_check` - Backend connectivity
+- `notification_get_channel_registry` - List channels
+- `notification_get_template_registry` - List templates
+- `notification_describe_config_schema` - Configuration schemas
 
 ### Operational
-- `send_notification` - Send notification
-- `get_delivery_status` - Check delivery status
-- `list_deliveries` - List delivery history
+- `notification_send_notification` - Send notification
+- `notification_get_delivery_status` - Check delivery status
+- `notification_list_deliveries` - List delivery history
 
 ### Authoring
-- `upsert_channel_config` - Create/update channel
-- `delete_channel_config` - Remove channel
-- `upsert_template_config` - Create/update template
-- `delete_template_config` - Remove template
+- `notification_upsert_channel_config` - Create/update channel
+- `notification_delete_channel_config` - Remove channel
+- `notification_upsert_template_config` - Create/update template
+- `notification_delete_template_config` - Remove template
 """
 
 CHANNELS_DOC = """# Notification Channels
@@ -118,7 +118,7 @@ with values from the `data` parameter when sending.
 
 ## Usage
 ```python
-send_notification(
+notification_send_notification(
     recipient="user@example.com",
     template_id="welcome",
     data={"app_name": "MyApp", "user_name": "John"}
@@ -139,7 +139,7 @@ Context envelope for tracking and multi-tenancy.
 
 ## Usage
 ```python
-send_notification(
+notification_send_notification(
     recipient="user@example.com",
     content="Hello!",
     envelope={

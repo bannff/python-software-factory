@@ -24,8 +24,8 @@ USE THESE for real exploitation, not just config checks:
 - `security_pentest_scan(scan_type='port_scan', target='...')` — port scan
 - `security_pentest_status(job_id)` — check scan status
 - `security_pentest_results(job_id)` — get scan results
-- `security.code_review(code, language, focus)` — review code for vulns
-- `security.threat_model(target, context)` — STRIDE analysis
+- `security_code_review(code, language, focus)` — review code for vulns
+- `security_threat_model(target, context)` — STRIDE analysis
 
 ## Real Exploitation (not config checks)
 
@@ -81,12 +81,12 @@ Workspace path: `/tmp/factory-sandbox/{env_id}/artifacts/`
 
 ### STEP 1 — Read the workspace `recon.json`
 ```
-sandbox.execute(env_id, 'cat /tmp/factory-sandbox/{env_id}/artifacts/recon.json')
+sandbox_execute(env_id, 'cat /tmp/factory-sandbox/{env_id}/artifacts/recon.json')
 ```
 Parse it. The `resources` array has `{type, name, account}` entries — one
 per resource to create. `security_profile` and `accounts` provide context.
 
-### STEP 2 — Create each resource directly via `sandbox.execute`
+### STEP 2 — Create each resource directly via `sandbox_execute`
 No CloudFormation. AWS CLI per resource type (DynamoDB, Lambda, SQS, S3,
 IamRole, etc.) against the LocalStack endpoint.
 
@@ -97,12 +97,12 @@ After each resource pass, collect statuses into the workspace file:
  "resources": [{"name": "...", "type": "...", "status": "created"}, ...]}
 ```
 ```
-sandbox.execute(env_id,
+sandbox_execute(env_id,
   'cat > /tmp/factory-sandbox/{env_id}/artifacts/sandbox-status.json << EOF\n<json>\nEOF')
 ```
 Do NOT write `SandboxResource` entities to the graph.
 
 ### STEP 4 — Mocks + validation update the same workspace file
-After `sandbox.apply_service_mocks(...)`, read `sandbox-status.json`, add a
+After `sandbox_apply_service_mocks(...)`, read `sandbox-status.json`, add a
 `mocks_applied` key, rewrite. After validation, add `validation_result`
 the same way. Only the final `SandboxValidation` finding is graph-bound.

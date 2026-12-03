@@ -20,12 +20,12 @@ Swarm ID: {swarm_id}
 Task: {task}
 
 Please:
-1. Check the swarm exists (get_swarm_registry)
+1. Check the swarm exists (agent_get_swarm_registry)
 2. Review the swarm configuration
 3. Invoke the swarm with appropriate context
 4. Monitor and report results
 
-Use invoke_swarm tool when ready."""
+Use agent_invoke_swarm tool when ready."""
 
     @mcp.prompt()
     def agent_create_swarm(
@@ -57,12 +57,12 @@ Graph ID: {graph_id}
 Task: {task}
 
 Please:
-1. Check the graph exists (get_graph_registry)
+1. Check the graph exists (agent_get_graph_registry)
 2. Review the graph structure
 3. Invoke the graph with context
 4. Track execution through nodes
 
-Use invoke_graph tool when ready."""
+Use agent_invoke_graph tool when ready."""
 
     @mcp.prompt()
     def agent_reason(
@@ -87,13 +87,13 @@ Use the reason tool for automatic orchestration."""
         return """Help me check the agent system health.
 
 Please:
-1. Run health_check for overall status
+1. Run agent_health_check for overall status
 2. Check agent registry
 3. Check swarm registry
 4. Check graph registry
 5. Review any active workflows
 
-Start with health_check tool."""
+Start with agent_health_check tool."""
 
     @mcp.prompt()
     def agent_workflow_status(
@@ -105,12 +105,12 @@ Start with health_check tool."""
 Workflow ID: {workflow_id}
 
 Please:
-1. Get workflow status (get_workflow_status)
+1. Get workflow status (agent_get_workflow_status)
 2. Check progress and state
 3. Report any errors
 4. Suggest next steps if incomplete
 
-Use get_workflow_status tool."""
+Use agent_get_workflow_status tool."""
 
     @mcp.prompt()
     def agent_langchain_setup() -> str:
