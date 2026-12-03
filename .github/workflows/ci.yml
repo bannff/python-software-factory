@@ -24,7 +24,7 @@ env:
     components/blockchain/test
     components/events/test
     components/workflow/test
-    scripts/test/test_ci_lock_contract.py
+    scripts/test/test_ci_select_suites.py
 
 concurrency:
   group: pr-safety-${{ github.event.pull_request.number || github.ref }}
@@ -91,11 +91,20 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}
+      - name: Select suites this PR can affect
+        # Diff-based selection (#470): broad or unknown paths run everything,
+        # frontend/docs-only PRs skip the Python lanes, otherwise the changed
+        # bricks plus every brick that imports them (transitively) plus
+        # CORE_SUITES. The job still reports, so required checks don't change.
+        id: select
+        run: python3 scripts/ci_select_suites.py
       - name: Install uv
+        if: steps.select.outputs.python != 'none'
         uses: astral-sh/setup-uv@v7
         with:
           version: "0.12.0"
       - name: Install candidate dependencies
+        if: steps.select.outputs.python != 'none'
         # langgraph-legacy group: the dormant LangChain adapter's deps —
         # components/agent's strict suite includes LangChain-backed contract
         # tests, and CI must keep the rollback route green (#89).
@@ -105,12 +114,15 @@ jobs:
           uv pip install --python .venv/bin/python --no-deps \
             -r config/core-test-requirements.txt
       - name: Prove complete core collection
+        if: steps.select.outputs.python != 'none'
         run: |
           uv run pytest --collect-only -q \
             --ignore-glob='components/dataset/test/**' \
             --ignore-glob='components/machine_learning/test/**'
-      - name: Run every brick suite (mock adapters; known failures deselected)
-        # One lane, every brick: each suite builds its runtime with in-memory /
+      - name: Run the selected brick suites (mock adapters; known failures deselected)
+        if: steps.select.outputs.python != 'none'
+        # One lane for the selected bricks (every brick when the selector says
+        # `full`): each suite builds its runtime with in-memory /
         # mock adapters, so no external service is needed. `config/ci-known-failures.txt`
         # is a ratchet baseline -- entries may only be deleted, never added
         # without a fix; any NEW failure fails this job.
@@ -127,11 +139,17 @@ jobs:
           # (set_service / set_envelope), so parallel scheduling surfaces
           # order-dependent failures that pass in file order. Determinism wins
           # over the ~10 minutes xdist saved.
-          uv run pytest $(ls -d components/*/test bases/*/test) -q \
+          if [ "${{ steps.select.outputs.python }}" = full ]; then
+            suites="$(ls -d components/*/test bases/*/test) $CORE_SUITES"
+          else
+            suites="${{ steps.select.outputs.suites }}"
+          fi
+          uv run pytest $suites -q \
             --ignore-glob='components/machine_learning/*' \
             --ignore-glob='components/dataset/*' \
             "${args[@]}"
       - name: Run the machine_learning property/contract subset
+        if: steps.select.outputs.ml == 'true'
         # Heavy deps (lightgbm/ncps/torch) are not in the core venv; these four
         # modules spawn real subprocesses and are excluded by design. Everything
         # else heavy self-skips; a new heavy module in the selector fails
@@ -248,7 +266,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # HEAD^1 of the PR merge commit is the base the selector diffs against.
+          fetch-depth: 2
+      - name: Select whether the frontend lane runs
+        id: select
+        run: python3 scripts/ci_select_suites.py
       - uses: actions/setup-node@v7
+        if: steps.select.outputs.frontend == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -259,21 +284,25 @@ jobs:
       # renderer's `prepare` build; the `clean` build after it proves the
       # committed sources are enough on their own (`lib/` is not tracked).
       - name: shared-renderer — install
+        if: steps.select.outputs.frontend == 'true'
         working-directory: frontends/shared-renderer
         run: npm ci
       - name: shared-renderer — clean build and tests
+        if: steps.select.outputs.frontend == 'true'
         working-directory: frontends/shared-renderer
         run: |
           npm run clean
           npm run build
           npm test
       - name: shared-renderer — tsc output stays untracked
+        if: steps.select.outputs.frontend == 'true'
         run: |
           tracked="$(git ls-files frontends/shared-renderer/lib frontends/shared-renderer/tsconfig.tsbuildinfo)"
           test -z "$tracked" || { echo "::error::compiled output is tracked again: $tracked"; exit 1; }
       # The dashboard links the renderer with `file:../shared-renderer`, so it
       # builds against the `lib/` the step above produced.
       - name: next-dashboard — install, build and tests
+        if: steps.select.outputs.frontend == 'true'
         working-directory: frontends/next-dashboard
         run: |
           npm ci
