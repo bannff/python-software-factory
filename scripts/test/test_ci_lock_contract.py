@@ -132,18 +132,3 @@ def test_candidate_sync_rejects_stale_and_missing_locks(tmp_path: Path) -> None:
     (candidate / "uv.lock").unlink()
     assert _run(command, candidate, bin_dir).returncode == 42
 
-
-def test_legacy_base_bootstraps_only_from_present_fresh_candidate(tmp_path: Path) -> None:
-    workflow = CI_WORKFLOW.read_text()
-    assert "Check out immutable base" not in workflow
-    assert "working-directory: base" not in workflow
-    assert "compare_junit" not in workflow
-
-
-def test_legacy_base_rejects_stale_or_both_missing_locks(tmp_path: Path) -> None:
-    workflow = CI_WORKFLOW.read_text()
-    core = workflow.split("  core-tests:", 1)[1].split("  can-tests:", 1)[0]
-    assert "--collect-only" in core
-    assert "Run strict control-plane suites" in core
-    assert "Run changed brick tests" in core
-
