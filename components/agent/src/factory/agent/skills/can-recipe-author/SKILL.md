@@ -8,7 +8,7 @@ You are composing dataset generation recipes for CAN bus telemetry. A
 CAN recipe chains five data stages: **ingest → profile → synthesize →
 window → augment**. Each stage consumes a typed artifact from the
 previous stage and emits a new typed artifact with a content-addressed
-digest. The ML training step (`ml_train_timeseries`) is a separate
+digest. The ML training step (`machine_learning_ml_train_timeseries`) is a separate
 post-pipeline invocation, not a dataset stage.
 
 ## Recipe Structure
@@ -66,7 +66,7 @@ Use `recipe://local/can-pipeline-aug@1` for the full 5-stage pipeline
 augment (ablation runs).
 
 Use `requested_views: ["default", "sft"]` so the train stage has a
-supervised-fine-tuning view ready for `ml_train_timeseries`.
+supervised-fine-tuning view ready for `machine_learning_ml_train_timeseries`.
 
 ### Train a time-series model
 
@@ -74,7 +74,7 @@ After `dataset_get_artifact` returns, pull the `X_uri` and `y_uri` from
 the resolved manifest, then submit training:
 
 ```
-ml_train_timeseries(
+machine_learning_ml_train_timeseries(
   model_type="tcn",  # or lightgbm | lstm | patchtst
   X_uri="<manifest.X_uri>",
   y_uri="<manifest.y_uri>",
@@ -106,7 +106,7 @@ penalizes spurious alerts.
 2. **Submit** to `dataset_submit_generation` with `requested_views`
 3. **Poll** `dataset_get_job` until `completed`
 4. **Resolve** the manifest and extract `X_uri`, `y_uri`
-5. **Train** via `ml_train_timeseries` with the resolved URIs
+5. **Train** via `machine_learning_ml_train_timeseries` with the resolved URIs
 6. **Score** via `evals_evaluate_computational(can_auroc)`
 
 ## Key Rules

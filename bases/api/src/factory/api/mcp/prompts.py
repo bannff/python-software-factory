@@ -110,7 +110,7 @@ as GraphQL resolvers when switching.
 
 ```python
 # Check health
-health_check()
+api_health_check()
 
 # List routes
 list_routes()

@@ -26,7 +26,7 @@ call_brick_tool(brick_name="memory", tool_name="memory_retrieve",
 ### Step 1 — List Available Profiles
 Verify the requested profile exists before provisioning:
 ```
-call_brick_tool(brick_name="sandbox", tool_name="sandbox.list_profiles",
+call_brick_tool(brick_name="sandbox", tool_name="sandbox_list_profiles",
   arguments='{}')
 ```
 If the profile is not in the returned list, STOP and report the error.
@@ -34,7 +34,7 @@ If the profile is not in the returned list, STOP and report the error.
 ### Step 2 — Provision the Target
 Provision the sandbox using the profile. This auto-terminates any existing sandbox:
 ```
-call_brick_tool(brick_name="sandbox", tool_name="sandbox.provision",
+call_brick_tool(brick_name="sandbox", tool_name="sandbox_provision",
   arguments='{"profile": "{profile}"}')
 ```
 Capture `env_id` from the response. If provisioning fails, STOP and report.
@@ -43,7 +43,7 @@ Capture `env_id` from the response. If provisioning fails, STOP and report.
 The profile defines a `health_check_url`. Poll it up to 5 times with 10s sleep:
 ```
 for attempt in 1..5:
-  call_brick_tool(brick_name="sandbox", tool_name="sandbox.execute",
+  call_brick_tool(brick_name="sandbox", tool_name="sandbox_execute",
     arguments='{"env_id": "{env_id}", "command": "curl -sf http://localhost:{port}{health_path} || echo HEALTH_FAIL"}')
   if stdout does NOT contain "HEALTH_FAIL" → health OK, break
   sleep 10s
@@ -62,7 +62,7 @@ If all 5 attempts fail, STOP and report health check failure with last stdout/st
 ### Step 4 — API Discovery
 Verify the app is responding and discover available endpoints:
 ```
-call_brick_tool(brick_name="sandbox", tool_name="sandbox.execute",
+call_brick_tool(brick_name="sandbox", tool_name="sandbox_execute",
   arguments='{"env_id": "{env_id}", "command": "curl -sf http://localhost:{port}/openapi.json || curl -sf http://localhost:{port}/swagger.json || curl -sf http://localhost:{port}/api-docs || echo NO_DOCS"}')
 ```
 Also try the root path and any profile-specific discovery paths.
@@ -112,4 +112,4 @@ Return to orchestrator:
 - NEVER report health as OK unless you received a successful curl response
 - NEVER fabricate endpoint lists — only report what curl actually returned
 - If provisioning or health fails, report the failure clearly with raw output
-- The env_id MUST come from the sandbox.provision response, not invented
+- The env_id MUST come from the sandbox_provision response, not invented

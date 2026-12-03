@@ -5,17 +5,7 @@ import pytest
 
 from factory.agent.registry.defaults import AGENTS_TYPED, GRAPHS_TYPED, SWARMS_TYPED
 from factory.agent.runtime.execution_manifest.preparation_support import partition_tools
-from factory.mcp_server.core import get_config
-from factory.mcp_server.runtime.aggregator import MCPAggregator
-from factory.mcp_server.runtime.brick_selection import resolve_brick_names
 from factory.mcp_server.runtime.scoped_surface import resolve_public_names
-
-
-@pytest.fixture(scope="module")
-def aggregator() -> MCPAggregator:
-    agg = MCPAggregator()
-    agg.set_available_bricks(resolve_brick_names(get_config()))
-    return agg
 
 
 def _persona_refs() -> list[tuple[str, str]]:

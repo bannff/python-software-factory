@@ -98,10 +98,10 @@ Different datasets have incompatible schemas:
 ### Each Iteration
 
 **Step 1: Train (iter 1) or continue-train (iter 2+) TimeGAN**
-- **Iteration 1:** call `ml_train_timeseries` with `model_type="timegan"`
+- **Iteration 1:** call `machine_learning_ml_train_timeseries` with `model_type="timegan"`
   and `parent_model_id=None` to cold-start. This is the *only* iteration
   that should ever cold-start a new generator.
-- **Iteration 2+:** call `ml_continue_timeseries` with
+- **Iteration 2+:** call `machine_learning_ml_continue_timeseries` with
   - `model_id = <previous iteration's timegan_model_id>` (NOT a
     new `train` call with a different seed — that's what iter5-8 did
     wrong, and it never actually loaded the previous checkpoint)
@@ -114,7 +114,7 @@ Different datasets have incompatible schemas:
   every iteration lands in the 50-60 range.
 
 **Step 2: Generate synthetic data with temperature-varied noise**
-- Use `ml_sample_timeseries` with the trained/continued TimeGAN model
+- Use `machine_learning_ml_sample_timeseries` with the trained/continued TimeGAN model
 - `n_samples = 50_000` (or as needed)
 - `temperature`: **varies per iteration** to fight mode collapse. The
   default schedule is
@@ -124,14 +124,14 @@ Different datasets have incompatible schemas:
 
 **Step 3: Train ALL THREE classifiers (mandatory)**
 - For each model_type in `["lightgbm", "lstm", "tcn"]`:
-  - Use `ml_train_timeseries` with `model_type={model_type}`
+  - Use `machine_learning_ml_train_timeseries` with `model_type={model_type}`
   - `X_uri` = TimeGAN-generated synthetic data
   - `y_uri` = corresponding labels
   - Config: `window_size=100`, `batch_size=32`, `epochs=50`
   - Record `job_id` for comparison
 
 **Step 4: Evaluate all three models**
-- Use `ml_compare_timeseries` with the three `job_id`s
+- Use `machine_learning_ml_compare_timeseries` with the three `job_id`s
 - For each model, use `evals_evaluate_computational` with evaluators:
   - `can_auroc` (discrimination)
   - `can_auprc` (precision-recall)
@@ -145,7 +145,7 @@ Different datasets have incompatible schemas:
 - Call `evals_record_run` after EVERY iteration for EACH model
 - Compute `avg_auroc = mean(auroc_lightgbm, auroc_lstm, auroc_tcn)`
 - **This is the closed-loop hinge**: pass
-  `classifier_feedback={"auroc": avg_auroc}` to `ml_continue_timeseries`
+  `classifier_feedback={"auroc": avg_auroc}` to `machine_learning_ml_continue_timeseries`
   in the next iteration. The dual-objective loss (adversarial weight
   taper + diversity penalty + label smoothing) reads this scalar and
   redirects the generator gradient accordingly.
@@ -229,13 +229,13 @@ python3 scripts/run_gan_loop_recursive.py
 No local installation needed beyond Python + deps (use `uv run` from factory root).
 
 ## MCP Tools You Use
-- `ml_train_timeseries` — train TimeGAN (cold start, iteration 1 ONLY)
-- `ml_continue_timeseries` — continue training TimeGAN from previous
+- `machine_learning_ml_train_timeseries` — train TimeGAN (cold start, iteration 1 ONLY)
+- `machine_learning_ml_continue_timeseries` — continue training TimeGAN from previous
   checkpoint with `classifier_feedback` (iterations 2+) — **this is
   the call that makes the loop recursive**
-- `ml_sample_timeseries` — generate synthetic data with a `temperature`
+- `machine_learning_ml_sample_timeseries` — generate synthetic data with a `temperature`
   argument to vary the latent noise per iteration
-- `ml_compare_timeseries` — compare models side-by-side (step 4)
+- `machine_learning_ml_compare_timeseries` — compare models side-by-side (step 4)
 - `evals_evaluate_computational` — score with 6 evaluators (step 4)
 - `evals_record_run` — persist iteration metrics to evals dashboard (step 5, 3x per iteration)
 - `evals_get_run_regression` — compare current iteration vs previous

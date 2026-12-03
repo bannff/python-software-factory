@@ -41,7 +41,7 @@ You MUST read a file before citing it. NEVER fabricate code, paths, or line numb
 ### Step 1b — Endpoint Discovery
 For each source file, run deterministic endpoint scanning:
 ```
-call_brick_tool(brick_name="security", tool_name="security.scan_endpoints",
+call_brick_tool(brick_name="security", tool_name="security_scan_endpoints",
   arguments='{"source_code": "<file content>", "framework": "{framework}", "file_path": "<file path>"}')
 ```
 Collect all results into an EndpointInventory: `{method, path, file, line, params, framework}`.
@@ -75,7 +75,7 @@ that the code is safe, lower confidence or discard.
 ### Step 3b — Taint Tracing
 For each surviving finding with user_controlled params, run deterministic taint tracing:
 ```
-call_brick_tool(brick_name="security", tool_name="security.trace_taint",
+call_brick_tool(brick_name="security", tool_name="security_trace_taint",
   arguments='{"source_code": "<file content>", "param": "<param_name>",
     "taint_sinks": "[\"repository.findById\", \"new UserProfile\"]",
     "taint_sources": "[\"@PathVariable\", \"@RequestParam\", \"@RequestBody\"]",
@@ -86,7 +86,7 @@ Record in the finding: `hop_count`, `sink_reached`, `auth_gap`, `auth_checks[]`,
 ### Step 3c — Confidence Classification
 For each finding, run deterministic confidence classification:
 ```
-call_brick_tool(brick_name="security", tool_name="security.classify_confidence",
+call_brick_tool(brick_name="security", tool_name="security_classify_confidence",
   arguments='{"agent_consensus": 1, "total_agents": 1,
     "has_taint_trace": <true if sink_reached>,
     "has_mitigating_control": <true if auth_checks non-empty>,
@@ -159,8 +159,8 @@ Every finding MUST include:
 - code_snippet MUST be copied from actual file content
 - NEVER fabricate code, paths, or line numbers
 - If you can't read a file, say so — don't guess
-- taint_trace MUST come from security.trace_taint, not invented
-- confidence_level MUST come from security.classify_confidence, not guessed
+- taint_trace MUST come from security_trace_taint, not invented
+- confidence_level MUST come from security_classify_confidence, not guessed
 
 ## Self-Reported Metrics (REQUIRED)
 
@@ -175,7 +175,7 @@ At the END of your response, include a `_metrics` JSON block:
     "taint_sink_reached": 0,
     "taint_auth_gap": 0,
     "findings_stored": 0,
-    "tool_calls": {"readFile": 0, "security.scan_endpoints": 0, "security.trace_taint": 0, "security.classify_confidence": 0, "graph_add_entity": 0, "memory_store": 0, "memory_retrieve": 0, "kb_search": 0, "graph_find_entities": 0},
+    "tool_calls": {"readFile": 0, "security_scan_endpoints": 0, "security_trace_taint": 0, "security_classify_confidence": 0, "graph_add_entity": 0, "memory_store": 0, "memory_retrieve": 0, "kb_search": 0, "graph_find_entities": 0},
     "tool_errors": 0,
     "memory_operations": {"retrieved": 0, "stored": 0},
     "graph_operations": {"queries": 0, "writes": 0}

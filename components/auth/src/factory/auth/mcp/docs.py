@@ -23,24 +23,24 @@ Resolved from tokens, containing: subject, tenant_id, scopes, roles.
 ## MCP Tools
 
 ### Deterministic
-- `auth.get_capabilities` - Module capabilities
-- `auth.health_check` - Backend connectivity
-- `auth.describe_config_schema` - Configuration schemas
+- `auth_get_capabilities` - Module capabilities
+- `auth_health_check` - Backend connectivity
+- `auth_describe_config_schema` - Configuration schemas
 
 ### Operational
-- `auth.verify_access_token` - Verify JWT and extract claims
-- `auth.introspect_token` - Check token active status
-- `auth.resolve_principal` - Get principal from envelope
-- `auth.refresh_token` - Exchange refresh for access token
-- `auth.revoke_token` - Revoke access/refresh token
-- `auth.get_user_info` - Get user profile from IdP
-- `auth.exchange_token` - RFC 8693 token exchange
+- `auth_verify_access_token` - Verify JWT and extract claims
+- `auth_introspect_token` - Check token active status
+- `auth_resolve_principal` - Get principal from envelope
+- `auth_refresh_token` - Exchange refresh for access token
+- `auth_revoke_token` - Revoke access/refresh token
+- `auth_get_user_info` - Get user profile from IdP
+- `auth_exchange_token` - RFC 8693 token exchange
 
 ### Authoring
-- `auth.authoring.get_status` - Authoring status
-- `auth.authoring.validate_backend_config` - Validate configs
-- `auth.authoring.upsert_backend_config` - Create/update backend
-- `auth.authoring.delete_backend_config` - Remove backend
+- `auth_authoring_get_status` - Authoring status
+- `auth_authoring_validate_backend_config` - Validate configs
+- `auth_authoring_upsert_backend_config` - Create/update backend
+- `auth_authoring_delete_backend_config` - Remove backend
 """
 
 KEYCLOAK_DOC = """# Keycloak Backend
@@ -78,7 +78,7 @@ TOKENS_DOC = """# Token Operations
 
 ## Verify Access Token
 ```python
-result = auth.verify_access_token(
+result = auth_verify_access_token(
     token="eyJ...",
     required_audience="my-api",
     required_scopes=["read", "write"]
@@ -88,13 +88,13 @@ result = auth.verify_access_token(
 
 ## Introspect Token
 ```python
-result = auth.introspect_token(token="eyJ...")
+result = auth_introspect_token(token="eyJ...")
 # Returns: {active, exp, sub, tenant_id}
 ```
 
 ## Refresh Token
 ```python
-result = auth.refresh_token(
+result = auth_refresh_token(
     refresh_token="eyJ...",
     scope="openid profile"
 )
@@ -103,7 +103,7 @@ result = auth.refresh_token(
 
 ## Token Exchange (RFC 8693)
 ```python
-result = auth.exchange_token(
+result = auth_exchange_token(
     subject_token="eyJ...",
     subject_token_type="urn:ietf:params:oauth:token-type:access_token",
     audience="target-service"
@@ -130,7 +130,7 @@ envelope = {
     "request_id": "req-abc"
 }
 
-result = auth.verify_access_token(
+result = auth_verify_access_token(
     token="eyJ...",
     envelope=envelope
 )

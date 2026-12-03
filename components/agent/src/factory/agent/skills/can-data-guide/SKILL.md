@@ -59,10 +59,10 @@ python projects/companion_x/scripts/generate_realistic_failures.py
 ✅ **Use recursive GAN loop (not from scratch):**
 ```python
 # Iteration 1: cold start
-job = ml_train_timeseries(model_type="timegan", X_uri=...)
+job = machine_learning_ml_train_timeseries(model_type="timegan", X_uri=...)
 
 # Iteration 2+: continue with feedback
-job = ml_continue_timeseries(model_id=..., classifier_feedback={"auroc": 0.8})
+job = machine_learning_ml_continue_timeseries(model_id=..., classifier_feedback={"auroc": 0.8})
 ```
 
 ## Key Files

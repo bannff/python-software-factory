@@ -61,7 +61,7 @@ pip install cognee
 ```
 
 ## Step 7: Verify
-Use `health_check()` to verify the backend is working.
+Use `memory_health_check()` to verify the backend is working.
 """
 
     @mcp.prompt()
@@ -97,7 +97,7 @@ Use `health_check()` to verify the backend is working.
 ## Diagnostic Tools
 1. `memory_stats()` - Get statistics
 2. `memory_list(user_id)` - List all user memories
-3. `health_check()` - Check backend health
+3. `memory_health_check()` - Check backend health
 """
 
     @mcp.prompt()

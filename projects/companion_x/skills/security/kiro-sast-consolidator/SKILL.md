@@ -77,7 +77,7 @@ At the END of your response, include a `_metrics` JSON block:
     "findings_deduplicated": 0,
     "confirmed": 0,
     "needs_review": 0,
-    "tool_calls": {"graph_find_entities": 0, "graph_add_entity": 0, "security.classify_confidence": 0, "memory_store": 0},
+    "tool_calls": {"graph_find_entities": 0, "graph_add_entity": 0, "security_classify_confidence": 0, "memory_store": 0},
     "tool_errors": 0
   }
 }

@@ -19,23 +19,23 @@ def register(mcp: Any, get_runtime: Callable[[], TrackingRuntime]) -> None:
 
 ## Step 1: Create or Select Experiment
 ```
-tracking_create_experiment("my-experiment", "Description")
+machine_learning_tracking_create_experiment("my-experiment", "Description")
 ```
 
 ## Step 2: Start a Run
 ```
-tracking_start_run(experiment_id, "run-name")
+machine_learning_tracking_start_run(experiment_id, "run-name")
 ```
 
 ## Step 3: Log Parameters and Metrics
 ```
-tracking_log_params(run_id, {"learning_rate": 0.001, "batch_size": 32})
-tracking_log_metrics(run_id, {"loss": loss, "accuracy": acc}, step)
+machine_learning_tracking_log_params(run_id, {"learning_rate": 0.001, "batch_size": 32})
+machine_learning_tracking_log_metrics(run_id, {"loss": loss, "accuracy": acc}, step)
 ```
 
 ## Step 4: End Run
 ```
-tracking_end_run(run_id, "completed")
+machine_learning_tracking_end_run(run_id, "completed")
 ```
 """
 
@@ -49,12 +49,12 @@ Available backends: {', '.join(backends)}
 
 ## Step 1: List available methods
 ```
-ml_list_finetuning_methods()
+machine_learning_ml_list_finetuning_methods()
 ```
 
 ## Step 2: Create a job
 ```
-ml_create_finetuning_job(
+machine_learning_ml_create_finetuning_job(
     method="lora",           # lora, adalora, ia3, prefix_tuning, full, mlx_lora
     base_model="model-id",   # HuggingFace model ID or local path
     dataset_uri="artifact://dataset-id",
@@ -73,18 +73,18 @@ ml_create_finetuning_job(
 
 ## Step 3: Start training
 ```
-ml_start_finetuning_job(job_id)
+machine_learning_ml_start_finetuning_job(job_id)
 ```
 
 ## Step 4: Monitor progress
 ```
-ml_get_job_status(job_id)
-ml_list_checkpoints(job_id)
+machine_learning_ml_get_job_status(job_id)
+machine_learning_ml_list_checkpoints(job_id)
 ```
 
 ## Step 5: Export model
 ```
-ml_export_model(job_id, "output/path")
+machine_learning_ml_export_model(job_id, "output/path")
 ```
 """
 
@@ -95,13 +95,13 @@ ml_export_model(job_id, "output/path")
 
 ## Step 1: Check job status
 ```
-ml_get_job_status(job_id)
+machine_learning_ml_get_job_status(job_id)
 ```
 Look at the `error` field and `status` for clues.
 
 ## Step 2: Review checkpoints
 ```
-ml_list_checkpoints(job_id)
+machine_learning_ml_list_checkpoints(job_id)
 ```
 If checkpoints exist, training progressed before failing.
 

@@ -84,7 +84,7 @@ Keep the source store active until migration is verified.
 ## Common Issues
 
 ### Connection Failures
-1. Check health: `health_check()` tool
+1. Check health: `storage_health_check()` tool
 2. Verify connection string/credentials
 3. Check network connectivity
 

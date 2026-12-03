@@ -38,7 +38,7 @@ To add a new service to the blueprint:
 
 1. Check service health:
    ```
-   health_check()
+   blueprint_health_check()
    ```
 
 2. Verify URL is correct:
@@ -65,7 +65,7 @@ Available services: {', '.join(services)}
 Use these tools to inspect:
 - `list_services()` - Get all service URLs
 - `get_service_url("<name>")` - Get specific service
-- `health_check()` - Check all service health
+- `blueprint_health_check()` - Check all service health
 
 Resources:
 - `blueprint://services` - Service list

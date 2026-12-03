@@ -115,8 +115,8 @@ Create policies that reference roles or use direct rules.
 ## Step 3: Verify
 
 ```
-permissions.get_role_registry()
-permissions.evaluate(action="read", resource={{"type": "{types_list[0]}"}})
+permissions_get_role_registry()
+permissions_evaluate(action="read", resource={{"type": "{types_list[0]}"}})
 ```
 """
 

@@ -80,7 +80,7 @@ def register(mcp: Any, get_runtime: Callable[[], "LLMRuntime"]) -> None:
             rec_tokens = str(max_tokens)
 
         return PROMPT_TEMPLATES["optimize_prompts"]["template"].format(
-            current_usage="See health_check() for active providers",
+            current_usage="See llm_gateway_health_check() for active providers",
             token_analysis=token_analysis,
             quality_analysis="Run test completions to assess quality",
             temperature=temperature,

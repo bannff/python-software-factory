@@ -22,14 +22,19 @@ def _public_projection(aggregator: Any):
     return project_public_tools(tool_maps, normalize_dots=True)
 
 
-def resolve_public_names(aggregator: Any, requested: Iterable[str]) -> frozenset[str]:
-    """Canonicalize requested public names and reject every unresolved name."""
-    projection = _public_projection(aggregator)
+def public_aliases(aggregator: Any) -> dict[str, str]:
+    """Every accepted spelling (canonical, source, dot-normalized) -> canonical name."""
     aliases: dict[str, str] = {}
-    for item in projection.admitted:
+    for item in _public_projection(aggregator).admitted:
         aliases[item.public_name] = item.public_name
         aliases[item.source_name] = item.public_name
         aliases[item.source_name.replace(".", "_")] = item.public_name
+    return aliases
+
+
+def resolve_public_names(aggregator: Any, requested: Iterable[str]) -> frozenset[str]:
+    """Canonicalize requested public names and reject every unresolved name."""
+    aliases = public_aliases(aggregator)
     resolved: set[str] = set()
     for name in requested:
         canonical = aliases.get(name)

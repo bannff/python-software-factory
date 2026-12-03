@@ -17,7 +17,7 @@ distributions to detect distribution shift.
 ### Train a TimeGAN model
 
 ```
-ml_train_timeseries(
+machine_learning_ml_train_timeseries(
   model_type="timegan",
   X_uri="<file://X_3d.npy>",
   y_uri="<file://y.npy>",  # unused for unsupervised generation
@@ -48,7 +48,7 @@ adapter trains in two phases:
 ### Sample synthetic windows
 
 ```
-ml_sample_timeseries(
+machine_learning_ml_sample_timeseries(
   model_id="<job_id>",
   n_samples=1000,
   seed=42
@@ -105,8 +105,8 @@ these fire:
 
 ## Chained Workflow
 
-1. **Train** — `ml_train_timeseries(model_type="timegan", X_uri, ...)`
-2. **Sample** — `ml_sample_timeseries(model_id, n_samples, seed)`
+1. **Train** — `machine_learning_ml_train_timeseries(model_type="timegan", X_uri, ...)`
+2. **Sample** — `machine_learning_ml_sample_timeseries(model_id, n_samples, seed)`
 3. **Validate** — Compare per-feature statistics between real and synthetic
 4. **Use** — Inject synthetic windows into a training set, or
    compare real vs. synthetic divergence to detect distribution shift

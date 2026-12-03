@@ -79,9 +79,9 @@ Experiment tracking and fine-tuning job management.
 
 ## Quick Start
 ```
-ml_create_finetuning_job(method="lora", base_model="model-id", dataset_uri="artifact://dataset-id", manifest_uri="artifact://manifest-id", dataset_digest="<sha256>", view_name="sft", view_schema_version="1.0")
-ml_start_finetuning_job(job_id)
-ml_get_job_status(job_id)
-ml_export_model(job_id, "output/path")
+machine_learning_ml_create_finetuning_job(method="lora", base_model="model-id", dataset_uri="artifact://dataset-id", manifest_uri="artifact://manifest-id", dataset_digest="<sha256>", view_name="sft", view_schema_version="1.0")
+machine_learning_ml_start_finetuning_job(job_id)
+machine_learning_ml_get_job_status(job_id)
+machine_learning_ml_export_model(job_id, "output/path")
 ```
 """

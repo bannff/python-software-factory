@@ -10,8 +10,8 @@ Observability and distributed tracing via OpenTelemetry (OTLP).
 
 ### Traces
 Distributed tracing with W3C TraceContext propagation.
-- `start_span` / `end_span` for manual instrumentation
-- `inject_context` / `extract_context` for cross-service propagation
+- `telemetry_start_span` / `telemetry_end_span` for manual instrumentation
+- `telemetry_inject_context` / `telemetry_extract_context` for cross-service propagation
 
 ### Metrics
 Custom metrics with OTLP export.
@@ -24,22 +24,22 @@ Structured logging via OTLP with severity levels.
 ## MCP Tools
 
 ### Deterministic
-- `get_capabilities`, `health_check`, `describe_config_schema`
-- `get_metric_registry`, `get_exporter_registry`
-- `get_metrics_summary`, `inject_context`, `extract_context`, `telemetry_get_views`
+- `telemetry_get_capabilities`, `telemetry_health_check`, `telemetry_describe_config_schema`
+- `telemetry_get_metric_registry`, `telemetry_get_exporter_registry`
+- `telemetry_get_metrics_summary`, `telemetry_inject_context`, `telemetry_extract_context`, `telemetry_get_views`
 
 ### Operational
-- `flush_telemetry` - Force flush all providers
-- `record_log` - Log entry with severity
-- `record_llm_interaction` - LLM token/cost tracking
-- `record_agent_execution` - Agent execution events
-- `record_tool_invocation` - Tool invocation events
-- `start_span`, `end_span` - Manual tracing
+- `telemetry_flush_telemetry` - Force flush all providers
+- `telemetry_record_log` - Log entry with severity
+- `telemetry_record_llm_interaction` - LLM token/cost tracking
+- `telemetry_record_agent_execution` - Agent execution events
+- `telemetry_record_tool_invocation` - Tool invocation events
+- `telemetry_start_span`, `telemetry_end_span` - Manual tracing
 - `telemetry_ingest_batch`, `telemetry_read_reference`, `telemetry_materialize` - Durable provenance
 
 ### Authoring
-- `list_configs`, `read_config`, `write_config`, `delete_config`
-- `write_metric_file` - Custom metric definitions
+- `telemetry_list_configs`, `telemetry_read_config`, `telemetry_write_config`, `telemetry_delete_config`
+- `telemetry_write_metric_file` - Custom metric definitions
 """
 
 OTEL_DOC = """# OpenTelemetry Configuration
@@ -99,7 +99,7 @@ allowed_attributes:
 
 ## Recording
 ```python
-record_llm_interaction(
+telemetry_record_llm_interaction(
     model="claude-3",
     input_tokens=100,
     output_tokens=500,
@@ -114,23 +114,23 @@ TRACING_DOC = """# Distributed Tracing
 ## Manual Spans
 ```python
 # Start span
-result = start_span(name="process_request", attributes={"user_id": "123"})
+result = telemetry_start_span(name="process_request", attributes={"user_id": "123"})
 span_id = result["span_id"]
 
 # ... do work ...
 
 # End span
-end_span(span_id=span_id)
+telemetry_end_span(span_id=span_id)
 ```
 
 ## Context Propagation
 ```python
 # Inject into outgoing request
-headers = inject_context()
+headers = telemetry_inject_context()
 # headers = {"traceparent": "00-...", "tracestate": "..."}
 
 # Extract from incoming request
-extract_context(carrier=request.headers)
+telemetry_extract_context(carrier=request.headers)
 ```
 
 ## W3C TraceContext

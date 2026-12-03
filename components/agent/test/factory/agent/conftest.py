@@ -11,6 +11,10 @@ from __future__ import annotations
 
 import pytest
 
+from factory.mcp_server.core import get_config
+from factory.mcp_server.runtime.aggregator import MCPAggregator
+from factory.mcp_server.runtime.brick_selection import resolve_brick_names
+
 
 @pytest.fixture(autouse=True)
 def _isolated_strands_sessions_db(tmp_path, monkeypatch):
@@ -18,3 +22,11 @@ def _isolated_strands_sessions_db(tmp_path, monkeypatch):
         "COMPANION_X_STRANDS_SESSIONS_DB_PATH",
         str(tmp_path / "strands-sessions.db"),
     )
+
+
+@pytest.fixture(scope="module")
+def aggregator() -> MCPAggregator:
+    """Live gateway aggregator over the configured bricks (catalog-backed tests)."""
+    agg = MCPAggregator()
+    agg.set_available_bricks(resolve_brick_names(get_config()))
+    return agg

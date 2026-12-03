@@ -32,7 +32,7 @@ def register(mcp: Any, get_runtime: Callable) -> None:
             "1. Check worker_health_check for redacted connectivity status\n"
             "2. Check worker_list_tasks for registered or pending tasks\n"
             "3. Verify the configured broker or fargate_sqs queue URL\n"
-            "4. Check the bridge allowlist and principal when using worker.execute_tool\n"
+            "4. Check the bridge allowlist and principal when using worker_execute_tool\n"
             "5. Check worker logs for provider diagnostics\n"
         )
 

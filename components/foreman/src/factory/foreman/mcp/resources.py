@@ -42,7 +42,7 @@ Every MCP-enabled brick MUST expose these tools:
 
 ## Required Tools
 
-### get_capabilities()
+### foreman_get_capabilities()
 Returns machine-readable feature list:
 ```json
 {
@@ -56,13 +56,13 @@ Returns machine-readable feature list:
 }
 ```
 
-### health_check()
+### foreman_health_check()
 Fast readiness probe:
 ```json
 {"status": "ok", "details": {...}}
 ```
 
-### describe_config_schema()
+### foreman_describe_config_schema()
 JSON schema for configuration:
 ```json
 {

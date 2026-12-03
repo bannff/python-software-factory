@@ -79,7 +79,7 @@ For each user_controlled parameter on a high-risk endpoint, call
 the deterministic taint tracer FIRST, then reason about the results:
 
 ```
-security.trace_taint(
+security_trace_taint(
   source_code=<file contents from file_read>,
   param="userId",
   taint_sinks='["repository.findById","dao.get"]',

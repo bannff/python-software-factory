@@ -25,7 +25,7 @@ def register(mcp: Any, runtime: "SecurityRuntime") -> None:
         return f"""Analyze security of: {target}
 
 Steps:
-1. Run analysis: security.analyze("{target}", "{analysis_type}")
+1. Run analysis: security_analyze("{target}", "{analysis_type}")
 2. Review findings in the result
 3. For each finding, check severity and remediation
 4. Generate report or take action on critical/high findings
@@ -43,7 +43,7 @@ Note: Threat modeling requires the llm_gateway brick to be available.
 The security brick composes llm_gateway for LLM-powered analysis.
 
 Steps:
-1. Run: security.threat_model("{target}", "{context}")
+1. Run: security_threat_model("{target}", "{context}")
 2. Review identified threats using STRIDE methodology:
    - Spoofing: Can identity be faked?
    - Tampering: Can data be modified?
@@ -107,7 +107,7 @@ Analysis Summary:
 {status_info}
 
 Review Steps:
-1. Get analysis: security.get_analysis("{analysis_id}")
+1. Get analysis: security_get_analysis("{analysis_id}")
 2. Sort findings by severity (critical > high > medium > low)
 3. For each finding:
    - Verify the issue exists

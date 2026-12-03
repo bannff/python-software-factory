@@ -84,12 +84,12 @@ Start with kb search, then formulate the answer."""
         return """Help me check the health of the knowledge base.
 
 Please:
-1. Run health_check to get overall status
+1. Run kb_health_check to get overall status
 2. Check collection statistics
 3. Verify Neo4j connectivity
 4. Report any issues found
 
-Start with the health_check tool."""
+Start with the kb_health_check tool."""
 
     @mcp.prompt()
     def kb_bulk_ingest() -> str:

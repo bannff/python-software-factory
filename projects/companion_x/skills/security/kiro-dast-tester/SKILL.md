@@ -188,7 +188,7 @@ At the END of your response, include a `_metrics` JSON block:
     "sast_predictions_confirmed": 0,
     "sast_predictions_total": 0,
     "http_requests_sent": 0,
-    "tool_calls": {"sandbox.execute": 0, "graph_find_entities": 0, "graph_add_entity": 0, "security_pentest_scan": 0, "memory_store": 0, "memory_retrieve": 0},
+    "tool_calls": {"sandbox_execute": 0, "graph_find_entities": 0, "graph_add_entity": 0, "security_pentest_scan": 0, "memory_store": 0, "memory_retrieve": 0},
     "tool_errors": 0
   }
 }
