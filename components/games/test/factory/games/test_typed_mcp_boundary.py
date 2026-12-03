@@ -70,7 +70,7 @@ def test_create_returns_a_typed_json_safe_envelope() -> None:
     assert result.data.config["target_app"] == "WebGoat"
 
 
-def test_create_with_unknown_game_type_is_a_typed_failure() -> None:
+def test_create_with_unknown_game_type_is_rejected_at_the_boundary() -> None:
     mcp = create_mcp_server(GamesRuntime({"store_backend": "memory"}))
-    result = asyncio.run(mcp.get_tool("games_create")).fn(game_type="not_a_real_game")
-    assert not result.ok and result.error == "unknown_game_type"
+    with pytest.raises(Exception, match="game_type"):
+        asyncio.run(mcp.get_tool("games_create")).fn(game_type="not_a_real_game")

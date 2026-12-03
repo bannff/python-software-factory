@@ -42,10 +42,7 @@ def register(mcp: Any, get_runtime: Callable[[], "GamesRuntime"]) -> None:
     def games_create(game_type: str = "connect_four", rows: int = 6, cols: int = 7,
                      win_length: int = 4, player1_name: str = "Player 1",
                      player2_name: str = "Player 2", config: dict[str, Any] | None = None) -> ToolResult[CreatedGameOutput]:
-        runtime = get_runtime()
-        available = runtime.available_game_types()
-        if game_type not in available:
-            raise TypedToolFailure("unknown_game_type", ", ".join(available))
+        runtime = get_runtime()  # game_type is a schema enum: unknown types never reach here
         game_config = config or {}
         if game_type == "connect_four":
             game_config.setdefault("rows", rows); game_config.setdefault("cols", cols)

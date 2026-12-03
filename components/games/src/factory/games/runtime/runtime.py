@@ -15,6 +15,7 @@ from typing import Any
 from factory.mcp_utils.runtime.tool_failure import SafeDiagnostic
 
 from . import event_emitter
+from .game_catalog import GAME_TYPES
 from .ports import GameRules, GameState, GameStore, MoveResult
 
 logger = logging.getLogger(__name__)
@@ -172,11 +173,7 @@ class GamesRuntime:
 
     @staticmethod
     def available_game_types() -> list[str]:
-        return [
-            "connect_four", "ctf_challenge",
-            "sql_injection", "xss_hunter", "command_injection", "ssti",
-            "idor_detective", "path_traversal", "finding_triage",
-        ]
+        return list(GAME_TYPES)
 
     @staticmethod
     def available_backends() -> list[str]:

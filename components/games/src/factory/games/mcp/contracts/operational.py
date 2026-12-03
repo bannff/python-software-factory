@@ -1,12 +1,13 @@
 """DTOs for operational Games MCP tools."""
 from __future__ import annotations
 
+from ...runtime.game_catalog import GameType
 from .base import DTO, JsonObject, JsonOutput
 from .deterministic import GameIdInput, GameStateOutput
 
 
 class CreateGameInput(DTO):
-    game_type: str = "connect_four"
+    game_type: GameType = "connect_four"
     rows: int = 6
     cols: int = 7
     win_length: int = 4

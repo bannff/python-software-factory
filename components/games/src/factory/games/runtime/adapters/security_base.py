@@ -27,6 +27,7 @@ class SecurityGameRules:
     """Base for all security-focused game adapters."""
 
     game_type: str = "security_base"
+    move_tool = "games_security_move"
 
     def create_initial_state(
         self, game_id: str, config: dict[str, Any] | None = None,

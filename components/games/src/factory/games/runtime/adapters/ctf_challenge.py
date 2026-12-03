@@ -36,6 +36,8 @@ _LEGAL_MOVES = [
 class CTFChallengeRules:
     """CTF challenge rules — single-player flag-capture game."""
 
+    move_tool = "games_ctf_move"
+
     @property
     def game_type(self) -> str:
         return "ctf_challenge"

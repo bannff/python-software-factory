@@ -70,6 +70,9 @@ class GameRules(Protocol):
     @property
     def game_type(self) -> str: ...
 
+    # The games_* move tool whose input shape apply_move consumes.
+    move_tool: str
+
     def create_initial_state(
         self, game_id: str, config: dict[str, Any] | None = None,
     ) -> GameState: ...
