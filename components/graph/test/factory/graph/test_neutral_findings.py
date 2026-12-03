@@ -41,3 +41,14 @@ def test_state_can_be_changed_and_legacy_rows_get_a_derived_kind() -> None:
 
 def test_unknown_backend_is_typed() -> None:
     assert _tools()["graph_record_finding"](title="x", severity="low", backend="nope").error == "unknown_backend"
+
+
+def test_set_finding_state_failures_are_typed_envelope_errors() -> None:
+    set_state = _tools()["graph_set_finding_state"]
+    for kwargs, code in (
+        ({"finding_id": "finding-does-not-exist", "state": "verified"}, "finding_not_found"),
+        ({"finding_id": "f", "state": "bogus"}, "invalid_finding_state"),
+        ({"finding_id": "f", "state": "verified", "backend": "nope"}, "unknown_backend"),
+    ):
+        result = set_state(**kwargs)
+        assert not result.ok and result.error == code

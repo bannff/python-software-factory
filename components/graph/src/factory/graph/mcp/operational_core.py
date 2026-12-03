@@ -112,14 +112,11 @@ def register(mcp: Any, get_runtime: Callable[[], "GraphRuntime"]) -> None:
     def graph_set_finding_state(finding_id: str, state: str, backend: str = "") -> ToolResult[FindingStateData]:
         from ..core import FINDING_STATES
         if state not in FINDING_STATES:
-            return FindingStateData(success=False, finding_id=finding_id, state=state,
-                                    error=f"invalid state: {state!r}", valid=sorted(FINDING_STATES))
+            return ToolResult(ok=False, error="invalid_finding_state")
         runtime = get_runtime()
         selected = backend or runtime.default_backend
-        available = runtime.available_backends()
-        if selected not in available:
-            return FindingStateData(success=False, finding_id=finding_id, state=state,
-                                    error="unknown_backend", available=available)
-        graph = runtime.get_graph(selected)
-        return FindingStateData(success=graph.set_finding_state(finding_id, state),
-                                finding_id=finding_id, state=state)
+        if selected not in runtime.available_backends():
+            return ToolResult(ok=False, error="unknown_backend")
+        if not runtime.get_graph(selected).set_finding_state(finding_id, state):
+            return ToolResult(ok=False, error="finding_not_found")
+        return FindingStateData(success=True, finding_id=finding_id, state=state)
