@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { callTool, listTools } from "@/lib/api";
-import { errorReason, withReason } from "@/lib/error-reason";
+import { callTool } from "@/lib/api";
+import { failureText, saveFailureText } from "./workflow-errors";
 import {
-  parseDefinitions, parseOk, parseRuns, parseStartRun,
+  parseAuthoringEnabled, parseDefinitions, parseOk, parseRuns, parseStartRun,
   type WorkflowDefinitionSummary, type WorkflowRun,
 } from "./workflow-library-types";
 
@@ -17,9 +17,9 @@ import {
  * / ``workflow_authoring_delete_workflow_definition`` — this view was the
  * only missing piece, same shape as Memory/Knowledge's own history.
  *
- * Authoring (create/delete a definition) is gated the same way Steering's
- * create/delete is: hidden entirely when the authoring tool is not in the
- * live catalog, never a disabled-looking control that silently does nothing.
+ * Authoring (create/delete a definition) is hidden unless
+ * ``workflow_authoring_get_status`` says it is enabled: the tools are always
+ * in the catalog, but they only work when the server opts in.
  */
 export function useWorkflowLibrary() {
   const [definitions, setDefinitions] = useState<WorkflowDefinitionSummary[]>([]);
@@ -32,15 +32,15 @@ export function useWorkflowLibrary() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [defs, runsRaw, tools] = await Promise.all([
+      const [defs, runsRaw, authoring] = await Promise.all([
         callTool("workflow_get_workflow_registry", {}),
         callTool("workflow_list_runs", {}),
-        listTools(),
+        callTool("workflow_authoring_get_status", {}).then(parseAuthoringEnabled, () => false),
       ]);
       if (!mounted.current) return;
       setDefinitions(parseDefinitions(defs));
       setRuns(parseRuns(runsRaw));
-      setCanAuthor(tools.tools.includes("workflow_authoring_upsert_workflow_definition"));
+      setCanAuthor(authoring);
       setError(null);
     } catch {
       if (mounted.current) setError("Workflow library unavailable");
@@ -64,7 +64,7 @@ export function useWorkflowLibrary() {
       await refresh();
       return null;
     } catch (cause) {
-      return withReason("Couldn't save that definition.", errorReason(cause));
+      return saveFailureText(cause);
     }
   }, [refresh]);
 
@@ -76,7 +76,7 @@ export function useWorkflowLibrary() {
       await refresh();
       return null;
     } catch (cause) {
-      return withReason("Couldn't delete the workflow definition.", errorReason(cause));
+      return failureText("Couldn’t delete the workflow definition.", cause);
     }
   }, [refresh]);
 
@@ -89,7 +89,7 @@ export function useWorkflowLibrary() {
       await refresh();
       return null;
     } catch (cause) {
-      return withReason("Couldn't start the workflow.", errorReason(cause));
+      return failureText("Couldn’t start the workflow.", cause);
     }
   }, [refresh]);
 
@@ -99,7 +99,7 @@ export function useWorkflowLibrary() {
       await refresh();
       return null;
     } catch (cause) {
-      return withReason("Couldn't cancel the run.", errorReason(cause));
+      return failureText("Couldn’t cancel the run.", cause);
     }
   }, [refresh]);
 

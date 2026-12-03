@@ -39,16 +39,18 @@ describe("WorkflowLibraryView states", () => {
     expect(screen.getByText(/No runs yet/i)).toBeTruthy();
   });
 
-  it("only invites creating a workflow when authoring is available", async () => {
-    mocks.listTools.mockResolvedValue({ tools: ["workflow_authoring_upsert_workflow_definition"], count: 1 });
+  it("invites adding a workflow from the empty state when authoring is enabled", async () => {
     route({
       "workflow_get_workflow_registry": async () => wrap({ workflows: [] }),
       "workflow_list_runs": async () => wrap({ runs: [] }),
+      "workflow_authoring_get_status": async () => wrap({ enabled: true }),
     });
     render(<WorkflowLibraryView />);
     await screen.findByText(/No workflows yet/i);
-    expect(screen.getByText(/Ask the assistant to create one/i)).toBeTruthy();
+    expect(screen.queryByText(/Ask the assistant/i)).toBeNull();
     expect(screen.queryByText(/authoring is turned off/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Add a workflow" }));
+    expect(screen.getByLabelText("Definition (YAML)")).toBeTruthy();
   });
 
   it("renders retry copy without a raw error and re-fetches", async () => {
@@ -75,7 +77,7 @@ describe("WorkflowLibraryView states", () => {
     expect(screen.getByText("running")).toBeTruthy();
   });
 
-  it("hides authoring controls when the authoring tool is not in the catalog", async () => {
+  it("hides authoring controls when the server does not report authoring enabled", async () => {
     route({
       "workflow_get_workflow_registry": async () => wrap({ workflows: [def1] }),
       "workflow_list_runs": async () => wrap({ runs: [] }),
@@ -86,12 +88,12 @@ describe("WorkflowLibraryView states", () => {
     expect(screen.queryByRole("button", { name: "Delete workflow definition daily-digest" })).toBeNull();
   });
 
-  it("shows authoring controls and creates a definition when the tool is available", async () => {
-    mocks.listTools.mockResolvedValue({ tools: ["workflow_authoring_upsert_workflow_definition"], count: 1 });
+  it("shows authoring controls and creates a definition when authoring is enabled", async () => {
     let created = false;
     route({
       "workflow_get_workflow_registry": async () => wrap({ workflows: created ? [def1] : [] }),
       "workflow_list_runs": async () => wrap({ runs: [] }),
+      "workflow_authoring_get_status": async () => wrap({ enabled: true }),
       "workflow_authoring_upsert_workflow_definition": async (args) => {
         created = true;
         expect((args as { id: string }).id).toBe("daily-digest");
@@ -150,7 +152,8 @@ describe("WorkflowLibraryView states", () => {
       await screen.findByText("Daily digest");
       fireEvent.click(screen.getByRole("button", { name: "Run workflow daily-digest" }));
       const alert = await screen.findByRole("alert");
-      expect(alert.textContent).toContain("tool_execution_failed");
+      expect(alert.textContent).toMatch(/couldn.t start/i);
+      expect(alert.textContent).not.toContain("tool_execution_failed");
       expect(screen.getByRole("button", { name: "Run workflow daily-digest" })).toHaveProperty("disabled", false);
       fail = false;
       fireEvent.click(screen.getByRole("button", { name: "Run workflow daily-digest" }));
@@ -158,10 +161,10 @@ describe("WorkflowLibraryView states", () => {
     });
 
     it("says why a delete failed and keeps the definition listed", async () => {
-      mocks.listTools.mockResolvedValue({ tools: ["workflow_authoring_upsert_workflow_definition"], count: 1 });
       route({
         "workflow_get_workflow_registry": async () => wrap({ workflows: [def1] }),
         "workflow_list_runs": async () => wrap({ runs: [] }),
+        "workflow_authoring_get_status": async () => wrap({ enabled: true }),
         "workflow_authoring_delete_workflow_definition": async () => ({ tool: "t", result: { ok: true, data: { ok: false } } }),
       });
       render(<WorkflowLibraryView />);
@@ -170,6 +173,28 @@ describe("WorkflowLibraryView states", () => {
       fireEvent.click(screen.getByRole("button", { name: "Confirm delete workflow definition daily-digest" }));
       expect((await screen.findByRole("alert")).textContent).toMatch(/delete/i);
       expect(screen.getByText("Daily digest")).toBeTruthy();
+    });
+
+    it.each([
+      ["workflow_yaml_invalid", /YAML couldn.t be read/i],
+      ["workflow_id_invalid", /letters, numbers/i],
+      ["workflow_definition_invalid:steps.0.kind", /steps\.0\.kind/],
+      ["tool_execution_failed", /Couldn.t save that definition\.$/],
+    ])("explains a %s save failure in plain words", async (code, text) => {
+      route({
+        "workflow_get_workflow_registry": async () => wrap({ workflows: [] }),
+        "workflow_list_runs": async () => wrap({ runs: [] }),
+        "workflow_authoring_get_status": async () => wrap({ enabled: true }),
+        "workflow_authoring_upsert_workflow_definition": reject(code),
+      });
+      render(<WorkflowLibraryView />);
+      fireEvent.click(await screen.findByRole("button", { name: "Add a workflow" }));
+      fireEvent.change(screen.getByLabelText("ID"), { target: { value: "x" } });
+      fireEvent.change(screen.getByLabelText("Definition (YAML)"), { target: { value: "name: x" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save definition" }));
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toMatch(text);
+      expect(alert.textContent).not.toMatch(/[a-z]+_[a-z_]+/);
     });
 
     it("says why a cancel failed and keeps the run listed", async () => {
