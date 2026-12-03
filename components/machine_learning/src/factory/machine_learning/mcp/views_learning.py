@@ -104,6 +104,7 @@ def _item_list() -> dict[str, Any]:
                 },
             },
             "detail": {
+                "run_id_path": "$.workflow_run_id",
                 "metadata": [
                     {"label": "Learning Story", "path": "$.story"},
                     {"label": "Stage", "path": "$.stage"},

@@ -57,6 +57,7 @@ def _activity_stream() -> dict[str, Any]:
                 "value": {"path": "$.age_label", "format": "text"},
             },
             "detail": {
+                "run_id_path": "$.run_id",
                 "metadata": [
                     {"label": "Game", "path": "$.game_id", "render_as": "copy_id", "zone": "identity"},
                     {"label": "Run", "path": "$.run_id", "render_as": "copy_id", "zone": "identity"},

@@ -71,6 +71,7 @@ def _game_sessions() -> dict[str, Any]:
                 },
             },
             "detail": {
+                "run_id_path": "$.run_id",
                 "metadata": [
                     {"label": "Session", "path": "$.game_id",
                      "render_as": "copy_id", "zone": "identity"},
