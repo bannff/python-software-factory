@@ -7,11 +7,17 @@ interface EmptyGraphProps {
   loading: boolean;
   hasLoaded: boolean;
   focusedRunId: string | null;
+  /** Nodes were loaded, but every one is a type hidden by default. */
+  allHidden?: boolean;
   onReload: () => void;
 }
 
-export function EmptyGraph({ loading, hasLoaded, focusedRunId, onReload }: EmptyGraphProps) {
+export function EmptyGraph({ loading, hasLoaded, focusedRunId, allHidden = false, onReload }: EmptyGraphProps) {
   if (loading || !hasLoaded) return <EmptyState icon={Network} title="Loading graph…" />;
+  if (allHidden && !focusedRunId) {
+    return <EmptyState icon={Network} title="No platform activity yet"
+      hint="Ledger and security reference nodes are hidden; turn them on above." />;
+  }
   return (
     <EmptyState icon={Network}
       title={focusedRunId ? "No attributable topology for this workflow run." : "No graph entities yet"}
