@@ -54,6 +54,9 @@ COMPANION_X_DEFAULT_AGENT: AgentConfig = AgentConfig(
     skills=[
         "companion-x-behavior",
         "dataset-generation", "can-analyst",
+        # One guide per drivable page (#409); bodies load on demand.
+        "games-play", "blockchain-ledger", "ml-training",
+        "sandbox-console", "evals-runner",
     ],
     description=(
         "Default Companion-X chat agent — security-flavored persona, "
