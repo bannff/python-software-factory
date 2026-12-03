@@ -22,6 +22,7 @@ env:
     components/events/test
     components/workflow/test
     scripts/test/test_ci_select_suites.py
+    scripts/test/test_ci_lock_contract.py
 
 concurrency:
   group: pr-safety-${{ github.event.pull_request.number || github.ref }}
