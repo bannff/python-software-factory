@@ -66,8 +66,7 @@ updates:
     ignore:
       # Issue #32: v7 removes UIResourceRenderer (#35: every route 500s) and
       # widens the outer sandbox to allow-forms (v7 index.mjs:5600). Blanket
-      # ignore, deliberately stronger than #32's '>=6' ask: this repo
-      # auto-merges any green PR with no review gate, so even a solo 5.17.3
+      # ignore, deliberately stronger than #32's '>=6' ask: even a solo 5.17.3
       # must arrive via a deliberate PR that deletes this line.
       - dependency-name: "@mcp-ui/client"
       # AG-UI 1.0 unit: @copilotkit/react-core 1.77 requires @ag-ui/client 1.x
