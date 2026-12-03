@@ -4,7 +4,6 @@
  * budget without losing any UX detail.
  */
 
-import type { CSSProperties } from "react";
 import type { FindingSeverity } from "@/lib/types";
 
 export const SEV_ORDER: FindingSeverity[] = ["critical", "high", "medium", "low", "info"];
@@ -23,20 +22,6 @@ export const SEV_BAR_COLORS: Record<string, string> = {
   medium:   "bg-yellow-500",
   low:      "bg-blue-500",
   info:     "bg-gray-500",
-};
-
-export const SEV_CARD_GLOW: Record<string, CSSProperties> = {
-  critical: {
-    boxShadow: "0 0 0 1px rgba(239,68,68,0.3), 0 0 12px rgba(239,68,68,0.15)",
-  },
-  high: {
-    boxShadow: "0 0 0 1px rgba(249,115,22,0.3), 0 0 12px rgba(249,115,22,0.1)",
-  },
-};
-
-export const SEV_CARD_BG: Record<string, string> = {
-  critical: "bg-red-950/10",
-  high:     "bg-orange-950/[0.08]",
 };
 
 export const STRIDE_COLORS: Record<string, string> = {
