@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { notifyFindingsChanged, useFindingsLoad } from "@/lib/hooks/use-findings";
@@ -77,37 +77,19 @@ export default function FindingsView({ toolCalls, agentState }: FindingsViewProp
   return (
     <div className="flex h-full flex-col">
       {runId && <FocusedRunBanner runId={runId} label="Findings for this run" onClear={workbench.clearRunFocus} />}
-      {/* Header: stacked bar + filter pills */}
+      {/* Header: count, slim severity strip, filter pills */}
       <div className="border-b border-border/50 bg-card/10 px-4 py-2 space-y-2">
-        {/* Row 1: severity distribution bar */}
+        {/* Row 1: count, add, severity strip (decorative; the pills filter) */}
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-medium text-muted-foreground shrink-0 mr-1">{findings.length}</span>
           {!adding && <button type="button" aria-label="Add finding" title="Add finding" onClick={() => setAdding(true)}
             className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground">
             <Plus className="h-3.5 w-3.5" aria-hidden /></button>}
-          <div className="flex flex-1 h-5 rounded-md overflow-hidden gap-px">
-            {SEV_ORDER.map((sev, i) => {
-              const pct = (counts[sev] / total) * 100;
-              if (counts[sev] === 0) return null;
-              return (
-                <motion.button
-                  key={sev}
-                  title={`${counts[sev]} ${sev}`}
-                  onClick={() => setFilterSev(filterSev === sev ? "all" : sev)}
-                  className={cn(
-                    "relative flex items-center justify-center text-[9px] font-semibold text-white/90 transition-opacity hover:opacity-80",
-                    SEV_BAR_COLORS[sev],
-                    filterSev !== "all" && filterSev !== sev && "opacity-40",
-                  )}
-                  style={{ width: `${pct}%`, minWidth: 4 }}
-                  initial={{ width: 0 }}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.5, delay: i * 0.07, ease: "easeOut" }}
-                >
-                  {pct > 8 && <span className="truncate px-1">{counts[sev]}</span>}
-                </motion.button>
-              );
-            })}
+          <div aria-hidden className="flex h-1.5 flex-1 gap-px overflow-hidden rounded-full">
+            {SEV_ORDER.filter((sev) => counts[sev] > 0).map((sev) => (
+              <div key={sev} style={{ width: `${(counts[sev] / total) * 100}%` }}
+                className={cn(SEV_BAR_COLORS[sev], "transition-opacity", filterSev !== "all" && filterSev !== sev && "opacity-30")} />
+            ))}
           </div>
         </div>
 
@@ -116,6 +98,8 @@ export default function FindingsView({ toolCalls, agentState }: FindingsViewProp
           {SEV_ORDER.filter((sev) => counts[sev] > 0).map((sev) => (
             <button
               key={sev}
+              type="button"
+              aria-pressed={filterSev === sev}
               onClick={() => setFilterSev(filterSev === sev ? "all" : sev)}
               className={cn(
                 "rounded-full px-2 py-0.5 text-[9px] font-medium transition-colors",
