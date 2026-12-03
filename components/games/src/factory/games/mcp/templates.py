@@ -1,5 +1,14 @@
 """Prompt templates for games brick."""
 
+# One example call per move tool; values come from each adapter's legal moves.
+MOVE_EXAMPLES: dict[str, str] = {
+    "games_move": '`games_move(game_id="...", player=1, column=3)`',
+    "games_ctf_move": '`games_ctf_move(game_id="...", action="execute", command="ls")`',
+    "games_security_move": (
+        '`games_security_move(game_id="...", action="submit_finding", '
+        'finding_type="...", location="...")`'),
+}
+
 PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
     "play_game": {
         "description": "Guide for playing a game interactively",
@@ -9,7 +18,7 @@ PROMPT_TEMPLATES: dict[str, dict[str, str]] = {
             "## Steps\n"
             "1. Create a game: `games_create(game_type=\"{game_type}\")`\n"
             "2. Check legal moves: `games_legal_moves(game_id=\"...\")`\n"
-            "3. Make a move: `games_move(game_id=\"...\", player=1, column=3)`\n"
+            "3. Make a move: {move_example}\n"
             "4. Alternate players until terminal\n"
         ),
     },

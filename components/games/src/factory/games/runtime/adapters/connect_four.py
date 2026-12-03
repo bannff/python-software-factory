@@ -22,6 +22,8 @@ from ...core import (
 class ConnectFourRules:
     """Connect Four game rules implementation."""
 
+    move_tool = "games_move"
+
     @property
     def game_type(self) -> str:
         return "connect_four"
