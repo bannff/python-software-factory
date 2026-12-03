@@ -87,3 +87,8 @@ def test_update_preserves_the_same_protected_persistence_guard_as_store() -> Non
 
     assert result.data.updated is True
     assert result.data.memory.content == "still fine"
+
+
+def test_embedding_status_reports_whether_the_backend_supports_update() -> None:
+    assert _tools(MemoryRuntime(InMemoryStore()))["memory_get_embedding_status"]().data.supports_update is True
+    assert _tools(MemoryRuntime(_NoUpdateStore()))["memory_get_embedding_status"]().data.supports_update is False

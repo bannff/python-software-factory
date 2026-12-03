@@ -147,9 +147,11 @@ def register(mcp: Any, runtime: MemoryRuntime) -> None:
         embedder = getattr(store, "embedder", None)
         has_embedder = embedder is not None
         is_local_graph = has_embedder and hasattr(embedder, "is_semantic")
+        # Same duck-typing as MemoryRuntime.update, so a UI can hide Edit up front.
+        supports_update = callable(getattr(store, "update", None))
         if is_local_graph:  # GraphMemoryStore + llama.cpp GGUF
             return {
-                "backend": "graph", "is_graph_backend": True,
+                "backend": "graph", "is_graph_backend": True, "supports_update": supports_update,
                 "embedder_configured": True, "is_semantic": bool(embedder.is_semantic),
                 "load_error": embedder.load_error, "model_path": embedder.model_path,
                 "dimensions": embedder.dimensions,
@@ -162,7 +164,7 @@ def register(mcp: Any, runtime: MemoryRuntime) -> None:
         return {
             "backend": "neo4j" if has_embedder else type(store).__name__,
             "is_graph_backend": has_embedder or type(store).__name__ == "Neo4jMemoryStore",
-            "embedder_configured": has_embedder,
+            "embedder_configured": has_embedder, "supports_update": supports_update,
             "is_semantic": bool(has_embedder and dims > 0),
             "load_error": None if (has_embedder and dims > 0) else (
                 "embedding provider unreachable" if has_embedder else "embeddings_not_enabled"),
