@@ -112,6 +112,7 @@ export function ItemRow({ item, itemKey, layout, detail, badgeColorMap, isExpand
             tabs={resolvedTabs}
             item={item}
             resolveFn={resolve}
+            runId={resolveStr(item, detail.run_id_path) || undefined}
           />
         )}
       </AnimatePresence>

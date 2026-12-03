@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import type { RendererProps } from "./renderer-types";
 import { SparklineInline, type SparklineProps } from "./renderers-sparkline";
 import { useToolData } from "./use-tool-data";
+import { useBridgeOptional } from "../bridge-adapter-context";
 import { MetadataChip, type MetadataChipEntry } from "./renderers-metadata-chip";
 import {
   ChartTabContent,
@@ -25,6 +26,7 @@ type DetailPanelProps = {
   tabs?: TabSpec[];
   item?: Record<string, unknown>;
   resolveFn?: (obj: Record<string, unknown>, path: string) => unknown;
+  runId?: string;
 };
 
 /* ── Tab content dispatcher ── */
@@ -62,7 +64,8 @@ function RawJsonTabContent({ tab }: { tab: TabSpec }) {
 
 /* ── DetailPanel ── */
 
-export function DetailPanelInline({ sparkline, metadata, tabs, item, resolveFn }: DetailPanelProps) {
+export function DetailPanelInline({ sparkline, metadata, tabs, item, resolveFn, runId }: DetailPanelProps) {
+  const runLinks = useBridgeOptional()?.runLinks;
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const resolve = resolveFn ?? ((_o: Record<string, unknown>, p: string) => p);
   const activeTabSpec = tabs?.find((tab) => tab.id === activeTab) ?? null;
@@ -79,6 +82,7 @@ export function DetailPanelInline({ sparkline, metadata, tabs, item, resolveFn }
       className="overflow-hidden"
     >
       <div className="px-3 pb-2 pt-1 space-y-2">
+        {runId && runLinks && <div className="flex justify-end">{runLinks(runId)}</div>}
         {sparkline && (
           Array.isArray(sparkData) && sparkData.length > 0 ? (
             <SparklineInline

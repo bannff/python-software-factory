@@ -66,6 +66,8 @@ export type DetailSpec = {
   sparkline?: { data_path?: string; color?: string; height?: number; max_points?: number; variant?: "bar" | "line" };
   metadata?: { label: string; path?: string; render_as?: string; zone?: "config" | "identity" }[];
   tabs?: { id: string; label: string; tool?: string; args?: Record<string, string> }[];
+  /** `$.`-path to the row's workflow run id; the host links it when it resolves to a non-empty string. */
+  run_id_path?: string;
 };
 
 export type ItemListProps = {

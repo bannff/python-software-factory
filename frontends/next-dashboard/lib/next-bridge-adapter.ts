@@ -1,4 +1,6 @@
+import { createElement, type ReactNode } from "react";
 import type { BridgeAdapter } from "@companion-x/shared-renderer";
+import { RunLinks } from "@/components/canvas/run-links";
 import { callTool } from "@/lib/api";
 import { sendPrompt } from "@/lib/chat/send-prompt";
 
@@ -19,4 +21,7 @@ export class NextBridgeAdapter implements BridgeAdapter {
     callTool(name, args);
 
   sendPrompt = (text: string): void => sendPrompt(text);
+
+  /** Spec-driven rows (ML, Games, Blockchain) link their run the same way the run views do. */
+  runLinks = (runId: string): ReactNode => createElement(RunLinks, { runId });
 }
