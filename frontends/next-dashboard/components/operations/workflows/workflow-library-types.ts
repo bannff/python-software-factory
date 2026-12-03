@@ -62,6 +62,11 @@ export function parseStartRun(raw: unknown): { runId: string } | null {
   return typeof data?.run_id === "string" ? { runId: data.run_id } : null;
 }
 
+/** ``workflow.authoring.get_status``: true only when the server has authoring switched on. */
+export function parseAuthoringEnabled(raw: unknown): boolean {
+  return (unwrapToolData(raw) as { enabled?: unknown } | null)?.enabled === true;
+}
+
 /** Parse ``workflow.authoring.upsert_workflow_definition``/delete output: ``{ok}``. */
 export function parseOk(raw: unknown): boolean {
   const data = unwrapToolData(raw) as { ok?: unknown };

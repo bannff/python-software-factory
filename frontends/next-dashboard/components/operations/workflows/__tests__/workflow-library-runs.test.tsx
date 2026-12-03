@@ -15,14 +15,18 @@ const run = (status: string, error?: string) => ({
   run_id: "run_1", workflow_id: "daily-digest", status,
   started_at: "2026-09-15T00:00:00Z", updated_at: "2026-09-15T00:00:00Z", ...(error ? { error } : {}),
 });
-// Real catalog shape: listTools() returns qualified names, never dotted ones.
+// The catalog always lists the authoring tools; only the server's status says whether they work.
 const CATALOG = ["workflow_get_workflow_registry", "workflow_authoring_upsert_workflow_definition"];
 
-function serve(workflows: unknown[], runs: unknown[], tools = CATALOG) {
-  mocks.listTools.mockResolvedValue({ tools, count: tools.length });
+function serve(workflows: unknown[], runs: unknown[], authoring: boolean | "fails" = true) {
+  mocks.listTools.mockResolvedValue({ tools: CATALOG, count: CATALOG.length });
   mocks.callTool.mockImplementation(async (name: string) => {
     if (name === "workflow_get_workflow_registry") return wrap({ workflows });
     if (name === "workflow_list_runs") return wrap({ runs });
+    if (name === "workflow_authoring_get_status") {
+      if (authoring === "fails") throw new Error("tool_execution_failed");
+      return wrap({ enabled: authoring });
+    }
     return wrap({ ok: true });
   });
 }
@@ -30,7 +34,7 @@ function serve(workflows: unknown[], runs: unknown[], tools = CATALOG) {
 beforeEach(() => { mocks.callTool.mockReset(); mocks.listTools.mockReset(); });
 
 describe("authoring gate", () => {
-  it("offers authoring when the catalog lists the qualified upsert tool", async () => {
+  it("offers authoring when the server says authoring is enabled", async () => {
     serve([def1], []);
     render(<WorkflowLibraryView />);
     await screen.findByText("Daily digest");
@@ -38,11 +42,12 @@ describe("authoring gate", () => {
     expect(screen.getByRole("button", { name: "Delete workflow definition daily-digest" })).toBeTruthy();
   });
 
-  it("stays off when the catalog lacks the tool", async () => {
-    serve([def1], [], ["workflow_get_workflow_registry"]);
+  it.each([[false], ["fails" as const]])("stays off when the authoring status is %s, though the tool is listed", async (authoring) => {
+    serve([def1], [], authoring);
     render(<WorkflowLibraryView />);
     await screen.findByText("Daily digest");
     expect(screen.queryByRole("button", { name: "Add a new workflow definition" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete workflow definition daily-digest" })).toBeNull();
   });
 });
 
