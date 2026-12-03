@@ -4,15 +4,15 @@
  * python-factory-hadbi).
  *
  * The status strip in `welcome-view.tsx` calls three brick tools
- * (`security_security.list_persisted_findings`, `evals_list_run_results`,
+ * (`graph_get_recent_findings`, `evals_list_run_results`,
  * `graph_get_stats`) on mount. If a future domain project drops the
- * security brick from its `pyproject.toml`, the gateway returns a
+ * brick behind a metric from its `pyproject.toml`, the gateway returns a
  * 404 / brick-missing response and the metric promise rejects. Pre-fix
  * that rejection bubbled out of `Promise.allSettled` (the `.then`
  * chain swallowed the value but not the error) and the dashboard
  * crashed.
  *
- * This canary mocks `@/lib/api` so the security call rejects while
+ * This canary mocks `@/lib/api` so the findings call rejects while
  * the other two resolve. The view must:
  *   1. render without throwing,
  *   2. show "—" for the findings metric (graceful degradation),
@@ -68,10 +68,10 @@ describe("WelcomeView metric strip defensive call (bd:python-factory-d4r37)", ()
     vi.restoreAllMocks();
   });
 
-  it("renders without throwing when security_security.list_persisted_findings rejects", async () => {
+  it("renders without throwing when graph_get_recent_findings rejects", async () => {
     mockedCallTool.mockImplementation((name: string) => {
-      if (name === "security_security.list_persisted_findings") {
-        return Promise.reject(new Error("brick 'security' not loaded"));
+      if (name === "graph_get_recent_findings") {
+        return Promise.reject(new Error("brick 'graph' not loaded"));
       }
       if (name === "evals_list_run_results") {
         return Promise.resolve(live({ latest: { pass_rate: 0.9 } }));
@@ -104,10 +104,11 @@ describe("WelcomeView metric strip defensive call (bd:python-factory-d4r37)", ()
     expect(dashes.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("renders the findings count when security tool resolves (positive path)", async () => {
+  it("counts the graph findings the Findings page lists, except dismissed ones", async () => {
+    const row = (id: string, state: string) => ({ finding: { id, title: id, severity: "high", state } });
     mockedCallTool.mockImplementation((name: string) => {
-      if (name === "security_security.list_persisted_findings") {
-        return Promise.resolve(live({ count: 7 }));
+      if (name === "graph_get_recent_findings") {
+        return Promise.resolve(live({ rows: [row("a", "candidate"), row("b", "verified"), row("c", "refuted")] }));
       }
       if (name === "evals_list_run_results") {
         return Promise.resolve(live({ latest: { pass_rate: 0.9 } }));
@@ -123,7 +124,7 @@ describe("WelcomeView metric strip defensive call (bd:python-factory-d4r37)", ()
     });
 
     await waitFor(() => {
-      expect(screen.getByText("7")).toBeTruthy();
+      expect(screen.getByText("2")).toBeTruthy();
       expect(screen.getByText("90%")).toBeTruthy();
       expect(screen.getByText("42")).toBeTruthy();
     });
