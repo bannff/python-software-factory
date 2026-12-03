@@ -58,9 +58,8 @@ export function useWorkbench() {
   const [selectedBrickViews, setSelectedBrickViews] = useState<Record<string, string>>({});
   const [navigationRef, setNavigationRef] = useState<NavigationRef | null>(null);
   const [graphRestoreRequest, setGraphRestoreRequest] = useState<NavigationRef | null>(null);
-  const [navigationStatus, setNavigationStatus] = useState(
-    "No cross-surface navigation is active.",
-  );
+  // Empty until a navigation happens: the status is announced, not shown.
+  const [navigationStatus, setNavigationStatus] = useState("");
   const { focusedRunId, focusRun, clearRunFocus } = useRunFocus();
 
   const toggleChat = useCallback(() => setChatOpen((p) => !p), []);
@@ -188,15 +187,9 @@ export function useWorkbench() {
     const returnView = navigationRef ? SURFACE_VIEWS[navigationRef.surface] : undefined;
     return {
       canReturn: Boolean(returnView && returnView !== "metrics"),
-      returnDisabledReason: !navigationRef
-        ? "Return unavailable: no originating navigation reference."
-        : !returnView || returnView === "metrics"
-          ? `Return unavailable: the ${navigationRef.surface} surface is not mounted in this workbench.`
-          : "",
       canOpenRelatedGraph: Boolean(
         navigationRef?.graph_selected_ref && navigationRef.graph_context,
       ),
-      relatedGraphDisabledReason: "Open related graph unavailable: no bounded Graph context was provided.",
     };
   }, [navigationRef]);
 
