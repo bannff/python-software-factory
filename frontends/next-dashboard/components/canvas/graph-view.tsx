@@ -15,6 +15,7 @@ import type { ActiveToolCall, GraphNode, Step } from "@/lib/types";
 import { GraphNodeDetail } from "./graph-node-detail";
 import { EmptyGraph } from "./graph-empty-state";
 import { GraphTypeFilters } from "./graph-type-filters";
+import { useHiddenTypes } from "./use-hidden-types";
 import { GraphToolbar } from "./graph-toolbar";
 import { RunsSelector } from "./runs-selector";
 import { makeNodePainter, nodePointerAreaPaint } from "./graph-canvas-painters";
@@ -37,7 +38,7 @@ export default function GraphView({ agentState }: GraphViewProps) {
   const [displaySource, setDisplaySource] = useState<"painted" | "queried">("painted");
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [selected, setSelected] = useState<GraphNode | null>(null);
-  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(new Set());
+  const { hiddenTypes, resetHidden, toggleType } = useHiddenTypes();
   const [dims, setDims] = useState({ w: 800, h: 600 });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const graphRef = useRef<any>(null);
@@ -45,12 +46,12 @@ export default function GraphView({ agentState }: GraphViewProps) {
   const previousFocusedRunId = useRef(workbench.focusedRunId);
 
   const clearSelected = useCallback(() => setSelected(null), []);
-  const replaceWithQueriedData = useCallback(() => {
+  const replaceWithQueriedData = useCallback((explicitType?: string) => {
     setDisplaySource("queried");
     setSelected(null);
-    setHiddenTypes(new Set());
+    resetHidden(explicitType);
     setActivePreset(null);
-  }, []);
+  }, [resetHidden]);
   useGraphRunFocus(workbench.focusedRunId, graph.loadTopology, graph.loadRunTopology, clearSelected);
 
   useEffect(() => {
@@ -83,15 +84,8 @@ export default function GraphView({ agentState }: GraphViewProps) {
     reportNavigationStatus: workbench.reportNavigationStatus,
   });
 
-  const toggleType = useCallback((type: string) => {
-    setHiddenTypes((previous) => {
-      const next = new Set(previous);
-      if (next.has(type)) next.delete(type); else next.add(type);
-      return next;
-    });
-  }, []);
   const loadPreset = useCallback((entityType: string) => {
-    replaceWithQueriedData();
+    replaceWithQueriedData(entityType);
     setSearchMode("type");
     setQuery(entityType);
     setActivePreset(entityType);
@@ -99,7 +93,7 @@ export default function GraphView({ agentState }: GraphViewProps) {
   }, [replaceWithQueriedData, graph.loadTopology]);
   const handleSearch = useCallback(() => {
     const value = query.trim();
-    replaceWithQueriedData();
+    replaceWithQueriedData(searchMode === "type" ? value || undefined : undefined);
     if (searchMode === "name") void graph.loadTopology(undefined, value || undefined);
     else void graph.loadTopology(value || undefined);
   }, [query, searchMode, replaceWithQueriedData, graph.loadTopology]);
@@ -176,7 +170,7 @@ export default function GraphView({ agentState }: GraphViewProps) {
               nodePointerAreaPaint={nodePointerAreaPaint} backgroundColor="rgba(0,0,0,0)"
               autoPauseRedraw={false} cooldownTicks={Infinity}
             />
-          ) : <EmptyGraph loading={graph.loading} hasLoaded={graph.hasLoaded} focusedRunId={workbench.focusedRunId} onReload={reload} />}
+          ) : <EmptyGraph loading={graph.loading} hasLoaded={graph.hasLoaded} focusedRunId={workbench.focusedRunId} allHidden={rawData.nodes.length > 0} onReload={reload} />}
         </div>
         <AnimatePresence>{selected && <GraphNodeDetail node={selected} edges={graphData.links} onClose={() => setSelected(null)} onOpenMetrics={workbench.openMetrics} onNodeSelect={selectNodeById} />}</AnimatePresence>
       </div>
