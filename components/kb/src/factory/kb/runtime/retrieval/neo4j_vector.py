@@ -142,10 +142,11 @@ class Neo4jVectorStore(VectorStore):
 
     def get(self, document_id: str) -> Document | None:
         recs = self._run(f"MATCH (n:{self._config.node_label} {{id: $id}}) RETURN n", id=document_id)
-        return self._node_to_document(dict(recs[0]["n"]), fallback_id=document_id) if recs else None
+        node = dict(recs[0]["n"]) if recs else {}  # source_system marks a Graph projection twin (#535)
+        return self._node_to_document(node, fallback_id=document_id) if node and node.get("source_system") is None else None
 
     def list_documents(self, limit: int = 100) -> list[Document]:
-        recs = self._run(f"MATCH (n:{self._config.node_label}) RETURN n ORDER BY n.id LIMIT $limit", limit=limit)
+        recs = self._run(f"MATCH (n:{self._config.node_label}) WHERE n.source_system IS NULL RETURN n ORDER BY n.id LIMIT $limit", limit=limit)
         return [self._node_to_document(dict(r["n"])) for r in recs]
 
     def _vector_search(self, query_vec: list[float], limit: int) -> list[SearchResult]:
@@ -157,7 +158,7 @@ class Neo4jVectorStore(VectorStore):
 
     def _text_search(self, query: str, limit: int) -> list[SearchResult]:
         recs = self._run(
-            f"MATCH (n:{self._config.node_label}) WHERE n.content CONTAINS $q "
+            f"MATCH (n:{self._config.node_label}) WHERE n.source_system IS NULL AND n.content CONTAINS $q "
             f"RETURN n.id AS id, n.content AS content, 0.5 AS score, n AS node LIMIT $limit",
             q=query, limit=limit)
         return [self._to_result(r) for r in recs]
@@ -165,7 +166,7 @@ class Neo4jVectorStore(VectorStore):
     @staticmethod
     def _to_result(record: Any) -> SearchResult:
         node = dict(record["node"]) if "node" in record.keys() else {}
-        meta = {k[5:]: v for k, v in node.items() if k.startswith("meta_")}
+        meta = {"source": node.get("source") or "", **{k[5:]: v for k, v in node.items() if k.startswith("meta_")}}
         return SearchResult(document_id=record["id"], content=record["content"] or "",
                             score=float(record["score"]), metadata=meta)
 
