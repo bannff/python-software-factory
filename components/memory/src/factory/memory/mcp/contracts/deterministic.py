@@ -93,3 +93,4 @@ class EmbeddingStatusOutput(DTO):
     model_path: str
     dimensions: int
     change_hint: str
+    supports_update: bool
