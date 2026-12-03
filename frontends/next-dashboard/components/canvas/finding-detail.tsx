@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import type { Finding } from "@/lib/types";
 import { RunLinks } from "./run-links";
 import { FindingState } from "./finding-state";
+import { findingMarkdown } from "./finding-markdown";
+import { STRIDE_COLORS, arnFragment } from "./findings-view-style";
 
 interface FindingDetailProps {
   finding: Finding;
@@ -20,15 +22,6 @@ const SEV_COLORS: Record<string, string> = {
   medium:   "border-yellow-500/30 bg-yellow-500/5",
   low:      "border-blue-500/30 bg-blue-500/5",
   info:     "border-gray-500/30 bg-gray-500/5",
-};
-
-const STRIDE_COLORS: Record<string, string> = {
-  "Elevation of Privilege": "bg-red-500/10 text-red-400",
-  "Information Disclosure":  "bg-yellow-500/10 text-yellow-400",
-  "Denial of Service":       "bg-orange-500/10 text-orange-400",
-  "Tampering":               "bg-orange-500/10 text-orange-400",
-  "Spoofing":                "bg-gray-500/10 text-gray-400",
-  "Repudiation":             "bg-purple-500/10 text-purple-400",
 };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -58,22 +51,6 @@ function CweLink({ cwe }: { cwe: string }) {
 }
 
 export function FindingDetail({ finding }: FindingDetailProps) {
-  const copyMarkdown = () => {
-    const md = [
-      `## ${finding.title}`,
-      `**Severity:** ${finding.severity}`,
-      finding.cwe ? `**CWE:** ${finding.cwe}` : "",
-      finding.category ? `**Category:** ${finding.category}` : "",
-      finding.affected_resource_arn ? `**ARN:** ${finding.affected_resource_arn}` : "",
-      finding.analysis_id ? `**Analysis:** ${finding.analysis_id}` : "",
-      "",
-      finding.description,
-      finding.evidence ? `\n### Evidence\n\`\`\`\n${finding.evidence}\n\`\`\`` : "",
-      finding.remediation ? `\n### Remediation\n${finding.remediation}` : "",
-    ].filter(Boolean).join("\n");
-    navigator.clipboard.writeText(md);
-  };
-
   return (
     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
       <div className={cn("rounded-lg border p-3 mt-2 space-y-3", SEV_COLORS[finding.severity] ?? SEV_COLORS.info)}>
@@ -86,15 +63,12 @@ export function FindingDetail({ finding }: FindingDetailProps) {
           </div>
           <div className="flex items-center gap-1">
             {finding.affected_resource_arn && <CopyButton value={finding.affected_resource_arn} label="Copy ARN" />}
-            <CopyButton value={(() => {
-              const md = [`## ${finding.title}`, `**Severity:** ${finding.severity}`, finding.cwe ? `**CWE:** ${finding.cwe}` : "", finding.affected_resource_arn ? `**ARN:** ${finding.affected_resource_arn}` : "", "", finding.description, finding.remediation ? `\n### Remediation\n${finding.remediation}` : ""].filter(Boolean).join("\n");
-              return md;
-            })()} label="Copy MD" />
+            <CopyButton value={findingMarkdown(finding)} label="Copy MD" />
           </div>
         </div>
 
-        {/* Two-zone metadata */}
-        <div className="flex gap-3 text-[11px] border-t border-border/20 pt-2">
+        {/* Two-zone metadata, only when there is any */}
+        {(finding.cwe || finding.category || finding.affected_resource_arn) && <div className="flex gap-3 text-[11px] border-t border-border/20 pt-2">
           {/* Config zone */}
           <div className="flex flex-wrap gap-x-3 gap-y-1 min-w-0">
             {finding.cwe && (
@@ -106,22 +80,15 @@ export function FindingDetail({ finding }: FindingDetailProps) {
                 <span className={cn("rounded-full px-1.5 py-0.5 text-[9px] font-medium", STRIDE_COLORS[finding.category] ?? "bg-muted/40 text-muted-foreground")}>{finding.category}</span>
               </span>
             )}
-            {finding.type && <span className="flex items-center gap-1"><span className="text-muted-foreground/50">Type:</span><span className="text-foreground/70">{finding.type}</span></span>}
           </div>
           {/* Identity zone */}
-          <div className="flex flex-wrap gap-x-3 gap-y-1 shrink-0 pl-3 border-l border-border/20">
-            <span className="flex items-center gap-1 group">
-              <span className="text-muted-foreground/50">ID:</span>
-              <span className="font-mono text-foreground/70 text-[10px]">{finding.id.slice(0, 16)}</span>
-            </span>
-            {finding.affected_resource_arn && (
-              <span className="flex items-center gap-1">
-                <span className="text-muted-foreground/50">ARN:</span>
-                <span className="font-mono text-foreground/70 text-[10px] truncate max-w-[160px]">{finding.affected_resource_arn.split(":").slice(-2).join("/").slice(0, 40)}</span>
-              </span>
-            )}
-          </div>
-        </div>
+          {finding.affected_resource_arn && (
+            <div className="flex shrink-0 items-center gap-1 pl-3 border-l border-border/20">
+              <span className="text-muted-foreground/50">ARN:</span>
+              <span className="font-mono text-foreground/70 text-[10px] truncate max-w-[160px]">{arnFragment(finding.affected_resource_arn)}</span>
+            </div>
+          )}
+        </div>}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           {finding.source === "graph" ? <FindingState findingId={finding.id} state={finding.state} /> : <span />}
@@ -161,8 +128,6 @@ export function FindingDetail({ finding }: FindingDetailProps) {
         {/* Analysis lineage breadcrumb */}
         {finding.analysis_id && (
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 border-t border-border/20 pt-2">
-            <span className="font-mono bg-muted/30 rounded px-1">{finding.id.slice(0, 16)}</span>
-            <span>←</span>
             <span className="font-mono bg-muted/30 rounded px-1">{finding.analysis_id.slice(0, 20)}</span>
             {finding.analysis_target && (
               <>
