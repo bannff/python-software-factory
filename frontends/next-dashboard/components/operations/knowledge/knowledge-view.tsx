@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { BookOpen, Loader2, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
-import { ConfirmDelete } from "@/components/ui/confirm-delete";
+import { BookOpen, Loader2, Plus, RefreshCw, Search } from "lucide-react";
 import { useKnowledge } from "./use-knowledge";
+import { KnowledgeRow } from "./knowledge-row";
 
 /**
  * Knowledge library (feature-map row 38): the document library backing
@@ -19,7 +19,7 @@ import { useKnowledge } from "./use-knowledge";
  * than building a second visualizer.
  */
 export default function KnowledgeView() {
-  const { documents, stats, loading, error, query, search, ingest, remove, refresh } = useKnowledge();
+  const { documents, stats, loading, error, query, search, ingest, remove, getDocument, refresh } = useKnowledge();
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [content, setContent] = useState("");
@@ -131,20 +131,8 @@ export default function KnowledgeView() {
       {!error && documents.length > 0 && (
         <ul className="flex flex-col gap-2" role="list" aria-label="Knowledge documents">
           {documents.map((document) => (
-            <li key={document.id} role="listitem" className="flex items-start justify-between gap-3 rounded-lg border border-border/60 bg-card/30 p-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <code className="text-[10px]">{document.id}</code>
-                  {document.source && <span>{document.source}</span>}
-                  {document.score !== undefined && <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-violet-300">{(document.score * 100).toFixed(0)}% match</span>}
-                </div>
-                {document.content && <p className="mt-1.5 line-clamp-3 text-sm">{document.content}</p>}
-              </div>
-              <ConfirmDelete label={`Delete document ${document.id}`} onConfirm={() => void onDelete(document.id)} disabled={pendingDelete === document.id}
-                className="shrink-0 rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive disabled:opacity-50">
-                {pendingDelete === document.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-              </ConfirmDelete>
-            </li>
+            <KnowledgeRow key={document.id} document={document} getDocument={getDocument}
+              onDelete={() => void onDelete(document.id)} deleting={pendingDelete === document.id} />
           ))}
         </ul>
       )}
