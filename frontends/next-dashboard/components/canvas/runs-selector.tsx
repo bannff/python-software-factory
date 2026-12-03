@@ -2,7 +2,8 @@
 
 import * as Popover from "@radix-ui/react-popover";
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, ChevronDown, Circle, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { ChevronDown, Circle, Loader2, RefreshCw } from "lucide-react";
+import { RunStatusIcon } from "./run-status-icon";
 import { cn } from "@/lib/utils";
 import { errorReason, withReason } from "@/lib/error-reason";
 
@@ -17,12 +18,6 @@ interface RunsSelectorProps {
   focusedRunId: string | null;
   onFocusRun: (runId: string) => void;
   onClear: () => void;
-}
-
-function StatusIcon({ status }: { status: string }) {
-  if (["completed", "succeeded"].includes(status)) return <CheckCircle2 className="h-3 w-3 text-emerald-400" />;
-  if (status === "failed") return <XCircle className="h-3 w-3 text-red-400" />;
-  return <Circle className={cn("h-2.5 w-2.5 fill-current", status === "running" ? "text-sky-400" : "text-muted-foreground/50")} />;
 }
 
 function formatTime(iso: string): string {
@@ -103,7 +98,7 @@ export function RunsSelector({ listRecentRuns, focusedRunId, onFocusRun, onClear
                   focusedRunId === run.run_id ? "bg-sky-500/10 text-sky-200" : "text-foreground/80 hover:bg-accent/30",
                 )}
               >
-                <StatusIcon status={run.status} />
+                <RunStatusIcon status={run.status} />
                 <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{run.run_id}</span>
                 <span className="text-[9px] text-muted-foreground">{formatTime(run.started_at)}</span>
               </button>

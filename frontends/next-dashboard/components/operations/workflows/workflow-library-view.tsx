@@ -4,10 +4,9 @@ import { useState, type FormEvent } from "react";
 import { Loader2, Play, Plus, RefreshCw, Trash2, Workflow as WorkflowIcon } from "lucide-react";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { useWorkflowLibrary } from "./use-workflow-library";
-import { WorkflowRunDetailPanel } from "./workflow-run-detail";
+import { WorkflowRunRow } from "./workflow-run-row";
 
 /** Non-terminal run states; a `waiting` run can sit indefinitely, so it must be cancellable too. */
-const CANCELLABLE: ReadonlySet<string> = new Set(["pending", "running", "waiting"]);
 
 /**
  * Workflow library (feature-map row 42): saved dynamic-workflow definitions
@@ -24,7 +23,6 @@ export default function WorkflowLibraryView() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
-  const [openRun, setOpenRun] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ subject: string; message: string } | null>(null);
 
   const onCreate = async (event: FormEvent) => {
@@ -151,27 +149,8 @@ export default function WorkflowLibraryView() {
           ? <p className="mt-2 text-xs text-muted-foreground">No runs yet.</p>
           : <ul className="mt-2 flex flex-col gap-2" role="list" aria-label="Workflow runs">
             {runs.map((run) => (
-              <li key={run.runId} role="listitem" className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-card/20 p-3 text-xs">
-                <div className="min-w-0 flex-1">
-                  <span className="font-mono">{run.runId}</span>
-                  <span className="mx-2 text-muted-foreground">·</span>
-                  <span className="text-muted-foreground">{run.workflowId}</span>
-                  <span className="ml-2 rounded-full bg-muted px-2 py-0.5">{run.status}</span>
-                  {run.error && <p className={`mt-1 ${run.status === "cancelled" ? "text-muted-foreground" : "text-destructive"}`}>{run.error}</p>}
-                  {failureFor(run.runId)}
-                  {openRun === run.runId && <WorkflowRunDetailPanel runId={run.runId} />}
-                </div>
-                <button type="button" onClick={() => setOpenRun(openRun === run.runId ? null : run.runId)}
-                  aria-expanded={openRun === run.runId}
-                  aria-label={`${openRun === run.runId ? "Hide" : "Show"} details for run ${run.runId}`}
-                  className="self-start rounded-md border border-border/60 px-2 py-1">
-                  {openRun === run.runId ? "Hide details" : "Details"}</button>
-                {CANCELLABLE.has(run.status) && (
-                  <button type="button" onClick={() => void onCancel(run.runId)} disabled={pending === run.runId}
-                    aria-label={`Cancel run ${run.runId}`} className="rounded-md border border-border/60 px-2 py-1 disabled:opacity-50">
-                    Cancel</button>
-                )}
-              </li>
+              <WorkflowRunRow key={run.runId} run={run} busy={pending === run.runId}
+                failure={failureFor(run.runId)} onCancel={() => void onCancel(run.runId)} />
             ))}
           </ul>}
       </div>
