@@ -91,6 +91,12 @@ function rowToFinding(r: Record<string, unknown>, idx: number): Finding {
   };
 }
 
+/** The graph's recorded findings, as the Findings page lists them; a failed read throws. */
+export async function loadGraphFindings(runId?: string | null): Promise<Finding[]> {
+  const raw = await callTool("graph_get_recent_findings", { severity: "", app: "", run_id: runId ?? "", limit: 50 });
+  return unwrapTypedRows(raw).map(rowToFinding);
+}
+
 /**
  * Extract findings (security or otherwise) from:
  * 1. Completed tool call results in the chat (reactive)
@@ -125,13 +131,10 @@ export function useFindingsLoad(toolCalls: ActiveToolCall[], runId?: string | nu
 
   useEffect(() => {
     let live = true;
-    callTool("graph_get_recent_findings", {
-      severity: "", app: "", run_id: runId ?? "", limit: 50,
-    })
-      .then((raw) => {
-        const rows = unwrapTypedRows(raw);
+    loadGraphFindings(runId)
+      .then((rows) => {
         if (!live) return;
-        setMcpFindings(rows.map(rowToFinding));
+        setMcpFindings(rows);
         setError(null);
       })
       .catch((cause) => { if (live) setError(errorReason(cause) ?? "Findings could not be read"); });

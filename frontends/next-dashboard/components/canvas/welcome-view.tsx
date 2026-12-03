@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { callTool } from "@/lib/api";
+import { loadGraphFindings } from "@/lib/hooks/use-findings";
 import { unwrapToolData } from "@/lib/tool-result-data";
 import { useLiveToolStream } from "@/lib/hooks/use-live-tool-stream";
 import { ParticleText } from "@/components/ui/particle-text";
@@ -38,12 +39,11 @@ export default function WelcomeView({ onNavigate }: WelcomeViewProps) {
       );
     };
     Promise.allSettled([
-      // bd:python-factory-d4r37 — defensive call. If the security brick
-      // isn't loaded (e.g. a domain project drops it from pyproject.toml),
-      // the metric strip must gracefully degrade instead of throwing.
-      callTool("security_security.list_persisted_findings", { limit: 50 })
-        .then((r: unknown) => {
-          const n = Number((unwrapToolData(r) as Record<string, unknown>)?.count ?? 0);
+      // Same source as the Findings page, so the two never disagree. If the
+      // graph brick isn't loaded, the strip degrades to "—" (bd:python-factory-d4r37).
+      loadGraphFindings()
+        .then((findings) => {
+          const n = findings.filter((f) => f.state !== "refuted").length;
           update(0, String(n), n > 0 ? "text-red-400" : "text-emerald-400");
         })
         .catch(() => {
