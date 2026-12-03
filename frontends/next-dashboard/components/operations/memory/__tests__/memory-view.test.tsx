@@ -23,6 +23,7 @@ const DEFAULT_EMBEDDING_STATUS = wrap({
   backend: "InMemoryStore", is_graph_backend: false, embedder_configured: false,
   is_semantic: false, load_error: "not_graph_backend", model_path: "", dimensions: 0,
   change_hint: "Set MEMORY_BACKEND=graph and MEMORY_LOCAL_EMBED_MODEL=... and restart.",
+  supports_update: true,
 });
 function route(handlers: Handlers) {
   mocks.callTool.mockImplementation((name: string, args: unknown) =>

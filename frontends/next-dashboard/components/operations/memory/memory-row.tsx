@@ -6,11 +6,11 @@ import RecallInspectPanel from "./recall-inspect-panel";
 import MemoryHistoryPanel from "./history-panel";
 import type { MemoryRecord } from "./memory-types";
 
-/** One memory: its badges and content, inline correction, recall inspection, history and delete. */
+/** One memory: its badges and content, inline correction (only when `correct` is given), recall inspection, history and delete. */
 export default function MemoryRow({ memory, remove, correct }: {
   memory: MemoryRecord;
   remove: (memoryId: string) => Promise<boolean>;
-  correct: (memoryId: string, content: string) => Promise<string | null>;
+  correct?: (memoryId: string, content: string) => Promise<string | null>;
 }) {
   const [deleting, setDeleting] = useState(false);
   const [inspecting, setInspecting] = useState(false);
@@ -40,6 +40,7 @@ export default function MemoryRow({ memory, remove, correct }: {
 
   const saveEdit = async () => {
     setSaving(true);
+    if (!correct) return;
     const failure = await correct(memory.id, draft);
     setSaving(false);
     if (failure) {
@@ -104,14 +105,16 @@ export default function MemoryRow({ memory, remove, correct }: {
             </>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={startEdit}
-                aria-label={`Edit memory ${memory.id}`}
-                className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-violet-400/50 hover:text-violet-300"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </button>
+              {correct && (
+                <button
+                  type="button"
+                  onClick={startEdit}
+                  aria-label={`Edit memory ${memory.id}`}
+                  className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-violet-400/50 hover:text-violet-300"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setInspecting((v) => !v)}
