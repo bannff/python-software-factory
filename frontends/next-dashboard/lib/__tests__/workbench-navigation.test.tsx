@@ -17,6 +17,10 @@ const REF: NavigationRef = {
   },
 };
 
+const PLAIN_REF: NavigationRef = {
+  ...REF, label: "Entity 2", graph_selected_ref: null, graph_context: null,
+};
+
 function Harness({
   onRestore,
 }: { onRestore?: (ref: NavigationRef) => void }) {
@@ -27,6 +31,7 @@ function Harness({
   return (
     <>
       <button onClick={() => workbench.openMetrics(REF)}>seed metrics</button>
+      <button onClick={() => workbench.openMetrics(PLAIN_REF)}>seed plain</button>
       <button onClick={() => workbench.returnFromMetrics()}>return</button>
       <button onClick={() => workbench.openRelatedGraph()}>related</button>
       <button onClick={workbench.toggleTerminal}>terminal</button>
@@ -72,12 +77,22 @@ describe("canonical workbench navigation", () => {
     expect(JSON.parse(screen.getByTestId("restore-request").textContent ?? "null")).toEqual(REF);
   });
 
-  it("disables unavailable actions with explanatory text", () => {
+  it("shows no navigation when Metrics was opened directly", () => {
     renderWorkbench();
-    expect((screen.getByRole("button", { name: "Return to originating surface" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Open related graph" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/no originating navigation reference/i)).toBeTruthy();
-    expect(screen.getByText(/no bounded Graph context/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Back to|Related graph/ })).toBeNull();
+    expect(screen.queryByText(/originating|bounded|cross-surface/i)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Navigation" })).toBeNull();
+  });
+
+  it("offers only the actions that work, and they navigate", () => {
+    renderWorkbench();
+    fireEvent.click(screen.getByRole("button", { name: "seed plain" }));
+    expect(screen.getByRole("button", { name: "Back to Entity 2" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Related graph" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "seed metrics" }));
+    fireEvent.click(screen.getByRole("button", { name: "Related graph" }));
+    expect(screen.getByTestId("active-view").textContent).toBe("graph");
   });
 
   it("creates a fresh equivalent restore request for each retry", () => {
