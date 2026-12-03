@@ -24,6 +24,26 @@ describe("FindingRow", () => {
     expect(screen.getByText("eval")).toBeTruthy();
   });
 
+  it.each([
+    [undefined, "Open"], ["candidate", "Open"], ["verifying", "Verifying"],
+    ["verified", "Confirmed"], ["refuted", "Dismissed"],
+  ])("shows state %s as the %s status icon", (state, label) => {
+    render(<FindingRow finding={{ ...base, state }} expanded={false} onToggle={vi.fn()} />);
+    expect(screen.getByRole("img", { name: label })).toBeTruthy();
+  });
+
+  it("mutes dismissed findings only", () => {
+    const { rerender } = render(<FindingRow finding={{ ...base, state: "refuted" }} expanded={false} onToggle={vi.fn()} />);
+    expect(screen.getByRole("button").className).toMatch(/opacity-60/);
+    rerender(<FindingRow finding={{ ...base, state: "verified" }} expanded={false} onToggle={vi.fn()} />);
+    expect(screen.getByRole("button").className).not.toMatch(/opacity-60/);
+  });
+
+  it("shows no status for live findings, which have no state", () => {
+    render(<FindingRow finding={{ ...base, source: "live" }} expanded={false} onToggle={vi.fn()} />);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
   it("reports expansion and toggles on click", () => {
     const onToggle = vi.fn();
     render(<FindingRow finding={base} expanded onToggle={onToggle} />);
