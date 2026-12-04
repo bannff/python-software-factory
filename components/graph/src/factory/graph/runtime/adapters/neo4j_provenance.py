@@ -28,7 +28,7 @@ def _relationship_type(write: GraphRelationshipWrite) -> str:
     return write.relation_type
 
 
-def _ensure_node(tx: Any, node_id: str, kind: str = "") -> None:
+def _ensure_node(tx: Any, node_id: str, kind: str = "", name: str = "") -> None:
     tx.run(
         "OPTIONAL MATCH (n {id: $id}) WITH n LIMIT 1 WHERE n IS NULL "
         "CREATE (:Node {id: $id})", id=node_id,
@@ -37,8 +37,9 @@ def _ensure_node(tx: Any, node_id: str, kind: str = "") -> None:
         # A child span can create its parent's placeholder before the parent's
         # own write names its kind, so typing upgrades a placeholder in place.
         tx.run(
-            f"MATCH (n:Node {{id: $id}}) SET n:`{kind}`, n.kind = $kind REMOVE n:Node",
-            id=node_id, kind=kind,
+            f"MATCH (n:Node {{id: $id}}) SET n:`{kind}`, n.kind = $kind, "
+            "n.name = CASE WHEN $name = '' THEN n.name ELSE $name END REMOVE n:Node",
+            id=node_id, kind=kind, name=name,
         )
 
 
@@ -57,7 +58,7 @@ def _write_tx(tx: Any, write: GraphRelationshipWrite, rel_type: str) -> GraphWri
             immutable_digest=digest, conflict_ref=None if matched else str(row["d"]),
         )
     _ensure_node(tx, write.source_endpoint, write.source_kind)
-    _ensure_node(tx, write.target_endpoint, write.target_kind)
+    _ensure_node(tx, write.target_endpoint, write.target_kind, write.target_name)
     props = {
         "id": rid, "source_system": write.source_system,
         "source_identity": write.source_identity, "source_digest": write.source_digest,

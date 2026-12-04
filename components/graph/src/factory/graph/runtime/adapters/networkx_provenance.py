@@ -25,11 +25,11 @@ def _edge(adapter: Any, write: GraphRelationshipWrite) -> None:
     graph = adapter._get_graph()
     rid = relationship_id(write)
     remove_edge_id(graph, rid)
-    for node, kind in ((write.source_endpoint, write.source_kind),
-                       (write.target_endpoint, write.target_kind)):
+    for node, kind, name in ((write.source_endpoint, write.source_kind, ""),
+                             (write.target_endpoint, write.target_kind, write.target_name)):
         # Like neo4j, a kind types a placeholder but never retypes an entity.
         if kind and graph.nodes.get(node, {}).get("type", "unknown") == "unknown":
-            graph.add_node(node, type=kind)
+            graph.add_node(node, type=kind, **({"name": name} if name else {}))
     graph.add_edge(
         write.source_endpoint, write.target_endpoint, key=rid,
         id=rid, type=write.relation_type,

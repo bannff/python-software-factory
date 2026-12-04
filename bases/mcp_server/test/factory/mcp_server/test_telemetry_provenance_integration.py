@@ -67,7 +67,9 @@ def test_span_flush_materializes_through_real_graph_callback(
         assert runtime.health_check()["ok"] is True
 
         tracer = runtime.otel.tracer_provider.get_tracer("integration")
-        with tracer.start_as_current_span("managed-run", attributes={
+        # companion-x projects agent activity, so the probe is an agent span.
+        with tracer.start_as_current_span("invoke_agent probe-agent", attributes={
+            "gen_ai.operation.name": "invoke_agent",
             "run_id": "wfr:v1:live-probe",
             "workflow_run_id": "wfr:v1:live-probe",
             "graph_id": "probe-graph",

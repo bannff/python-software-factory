@@ -19,7 +19,9 @@ from factory.telemetry.runtime.provenance_runtime import TelemetryProvenanceRunt
 from factory.telemetry.runtime.provenance_span_tree import span_kind
 from factory.telemetry.runtime.provenance_store import JsonProvenanceStore
 
-TURN, AGENT, CYCLE, TOOL, MODEL, POLL = ("6" * 16, "1" * 16, "2" * 16, "3" * 16, "4" * 16, "5" * 16)
+TURN, AGENT, CYCLE, TOOL, MODEL, POLL, HOP = (
+    "6" * 16, "1" * 16, "2" * 16, "3" * 16, "4" * 16, "5" * 16, "7" * 16,
+)
 CONTEXT = AuthenticatedTelemetryContext(
     tenant_id="t", producer_id="p", principal_id="u",
     visibility="internal", source_namespace="ns",
@@ -28,16 +30,19 @@ CONTEXT = AuthenticatedTelemetryContext(
 
 @pytest.mark.parametrize(("name", "attributes", "kind"), [
     ("invoke_agent chat-agent", {"gen_ai.operation.name": "invoke_agent"}, "AgentRun"),
+    ("invoke_swarm", {}, "AgentRun"),
     ("execute_event_loop_cycle", {}, "AgentCycle"),
     ("chat", {"gen_ai.operation.name": "chat"}, "ModelCall"),
     ("execute_tool calculator", {"gen_ai.tool.name": "calculator"}, "ToolCall"),
-    ("mcp.tool", {"brick.name": "memory", "tool.name": "memory_search"}, "ToolCall"),
-    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_evaluate"}, "EvalRun"),
-    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_list_runs"}, "ToolCall"),
     ("brick.tool.agent.chat_stream", {"brick.name": "agent", "tool.name": "chat_stream"}, "ChatTurn"),
-    ("something.else", {}, "Span"),
+    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_evaluate"}, "EvalRun"),
+    # UI reads and MCP proxy hops are not agent activity.
+    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_list_runs"}, None),
+    ("mcp.tool", {"brick.name": "agent", "tool.name": "agent_get_views"}, None),
+    ("mcp.tool", {"brick.name": "mcp_server", "tool.name": "call_brick_tool"}, None),
+    ("tools/call", {}, None),
 ])
-def test_span_kind(name: str, attributes: dict, kind: str) -> None:
+def test_span_kind(name: str, attributes: dict, kind: str | None) -> None:
     assert span_kind(name, attributes) == kind
 
 
@@ -85,11 +90,13 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
         _span(trace, TURN, None, "brick.tool.agent.chat_stream", run_id="run-7",
               **{"brick.name": "agent", "tool.name": "chat_stream"}),
         _span(trace, AGENT, TURN, "invoke_agent a",
-              **{"gen_ai.operation.name": "invoke_agent", "gen_ai.input.messages": "secret"}),
+              **{"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "helper",
+                 "gen_ai.input.messages": "secret"}),
         _span(trace, CYCLE, AGENT, "execute_event_loop_cycle"),
-        _span(trace, MODEL, CYCLE, "chat", **{"gen_ai.operation.name": "chat"}),
+        _span(trace, MODEL, CYCLE, "chat", **{"gen_ai.operation.name": "chat", "gen_ai.request.model": "m1"}),
         _span(trace, TOOL, CYCLE, "execute_tool calc", **{"gen_ai.tool.name": "calc"}),
         _span(trace, POLL, None, "mcp.tool", **{"brick.name": "graph", "tool.name": "graph_list"}),
+        _span(trace, HOP, TOOL, "mcp.tool", **{"brick.name": "graph", "tool.name": "graph_find"}),
     ]
     accepted = runtime.ingest(TelemetryIngestBatch(batch_id="b", items=items), CONTEXT)
     refs = [outcome.telemetry_ref for outcome in accepted.outcomes]
@@ -105,14 +112,14 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
 
     assert result.materialized == len(items)
     graph = graph_runtime.get_graph("networkx")._get_graph()
-    kinds = {node: data.get("type") for node, data in graph.nodes(data=True)}
-    assert kinds == {
-        f"trace:ns:{trace}": "Trace",
-        f"span:ns:{trace}:{TURN}": "ChatTurn",
-        f"span:ns:{trace}:{AGENT}": "AgentRun",
-        f"span:ns:{trace}:{CYCLE}": "AgentCycle",
-        f"span:ns:{trace}:{MODEL}": "ModelCall",
-        f"span:ns:{trace}:{TOOL}": "ToolCall",
+    nodes = {node: (data.get("type"), data.get("name")) for node, data in graph.nodes(data=True)}
+    assert nodes == {
+        f"trace:ns:{trace}": ("Trace", None),
+        f"span:ns:{trace}:{TURN}": ("ChatTurn", "Chat turn"),
+        f"span:ns:{trace}:{AGENT}": ("AgentRun", "helper"),
+        f"span:ns:{trace}:{CYCLE}": ("AgentCycle", "Reasoning cycle"),
+        f"span:ns:{trace}:{MODEL}": ("ModelCall", "m1"),
+        f"span:ns:{trace}:{TOOL}": ("ToolCall", "calc"),
     }
     edges = {(s.rsplit(":", 1)[-1], t.rsplit(":", 1)[-1], d["type"])
              for s, t, d in graph.edges(data=True)}

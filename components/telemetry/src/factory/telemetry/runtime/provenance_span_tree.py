@@ -30,35 +30,47 @@ def _is_eval_run(attributes: Mapping[str, Any]) -> bool:
     )
 
 
-def span_kind(name: str, attributes: Mapping[str, Any]) -> str:
-    """Classify a span from its name and GenAI / MCP instrumentation attributes."""
+def span_kind(name: str, attributes: Mapping[str, Any]) -> str | None:
+    """Classify agent and eval activity; None means the span is not projected.
+
+    MCP brick spans are dropped (except the AG-UI chat turn and eval runs): UI
+    reads arrive as brick spans, and a tool an agent calls already appears as
+    its Strands ``execute_tool`` span.
+    """
     operation = attributes.get("gen_ai.operation.name")
     if _is_eval_run(attributes):
         return "EvalRun"
     if attributes.get("brick.name") == "agent" and attributes.get("tool.name") == "chat_stream":
         return "ChatTurn"
-    if operation == "invoke_agent" or name.startswith("invoke_agent"):
+    if "brick.name" in attributes:
+        return None
+    if operation == "invoke_agent" or name.startswith("invoke_"):
         return "AgentRun"
-    if operation == "execute_tool" or name.startswith("execute_tool") or "tool.name" in attributes:
+    if operation == "execute_tool" or name.startswith("execute_tool"):
         return "ToolCall"
-    if operation == "chat" or name.startswith("chat"):
+    if operation == "chat" or name == "chat":
         return "ModelCall"
     if name == "execute_event_loop_cycle":
         return "AgentCycle"
-    return "Span"
+    return None
 
 
-def _is_polling_noise(record: TelemetryStoredRecord) -> bool:
-    # A root MCP tool span has no agent or workflow above it: UI reads and
-    # health checks. Agent-brick roots (the AG-UI chat turn, which parents the
-    # Strands spans) and eval runs are meaningful on their own, so they stay.
-    attributes = record.item.attributes
-    return (
-        record.item.parent_span_id is None
-        and "brick.name" in attributes
-        and attributes.get("brick.name") != "agent"
-        and not _is_eval_run(attributes)
-    )
+_NAME_ATTRIBUTE = {
+    "ToolCall": "gen_ai.tool.name", "ModelCall": "gen_ai.request.model",
+    "AgentRun": "gen_ai.agent.name", "EvalRun": "tool.name",
+}
+
+
+def display_name(kind: str, span_name: str, attributes: Mapping[str, Any]) -> str:
+    """The node's human name: the tool, model or agent it stands for."""
+    value = attributes.get(_NAME_ATTRIBUTE.get(kind, ""))
+    if isinstance(value, str) and value.strip():
+        return value.strip()[:256]
+    if kind == "ChatTurn":
+        return "Chat turn"
+    if kind == "AgentCycle":
+        return "Reasoning cycle"
+    return span_name[:256]
 
 
 def span_tree_payload(
@@ -66,11 +78,13 @@ def span_tree_payload(
 ) -> GraphRelationshipPayload | None:
     """Return the edge into this span, or None when the span is not projected."""
     item = record.item
-    if item.trace_id is None or item.span_id is None or _is_polling_noise(record):
+    if item.trace_id is None or item.span_id is None:
         return None
     payload = item.canonical_payload
     name = str(payload.get("name") or "") if isinstance(payload, Mapping) else ""
     kind = span_kind(name, item.attributes)
+    if kind is None:
+        return None
     namespace = context.source_namespace
     target = f"span:{namespace}:{item.trace_id}:{item.span_id}"
     if item.parent_span_id is None:
@@ -97,6 +111,7 @@ def span_tree_payload(
         source_endpoint=source[:512], target_endpoint=target[:512],
         source_ref=record.telemetry_ref, visibility=context.visibility,
         browse_metadata=metadata, source_kind=source_kind, target_kind=kind,
+        target_name=display_name(kind, name, item.attributes),
     )
 
 
@@ -106,4 +121,4 @@ def _digest(value: object) -> str:
     ).hexdigest()
 
 
-__all__ = ["RELATION", "span_kind", "span_tree_payload"]
+__all__ = ["RELATION", "display_name", "span_kind", "span_tree_payload"]
