@@ -29,7 +29,6 @@ COPY pyproject.toml uv.lock /build/
 # `projects/circuitron` is NOT a workspace member (root pyproject.toml
 # [tool.uv.workspace].exclude, no uv.lock references) — do not COPY it.
 COPY projects/companion_x/pyproject.toml /build/projects/companion_x/pyproject.toml
-COPY projects/openarcade/pyproject.toml /build/projects/openarcade/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv export --project projects/companion_x --no-emit-project --no-dev --locked \
         --no-hashes --output-file /tmp/requirements.txt && \

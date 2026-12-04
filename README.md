@@ -20,6 +20,7 @@ Every capability in this repo is a *brick*: a self-contained Python package with
 - [Working in the repo](#working-in-the-repo)
 - [For agents](#for-agents)
 - [Docs and governance](#docs-and-governance)
+- [Releases and installation](#releases-and-installation)
 - [License](#license)
 
 ---
@@ -178,6 +179,28 @@ Memory for agents lives in the `memory` brick (`memory_store` / `memory_retrieve
 - **Steering:** `.agents/steering/` (deep references: brick anatomy, MCP tool taxonomy, testing, memory, UI protocol).
 - **Templates:** start any new doc, issue, wiki page, or discussion from [`docs/templates/`](docs/templates/).
 - **Deployment infra** (CDK stacks, pipelines) lives in a separate repo; this repo keeps only the CDK *generation* capability in the `blueprint` base.
+
+---
+
+## Releases and installation
+
+Each [release](https://github.com/bannff/python-software-factory/releases) publishes two container images to GitHub Packages and attaches the `companion_x` wheel:
+
+```bash
+docker pull ghcr.io/bannff/companion-x:latest            # MCP + REST + AG-UI server
+docker pull ghcr.io/bannff/companion-x-dashboard:latest  # Next.js dashboard
+```
+
+Pin a version (`:0.36.0`, or `:0.36` for its patches) instead of `latest` in anything you deploy. The API image expects the backing services in [`docker-compose.yml`](docker-compose.yml).
+
+**Cutting a release** (maintainers): once main's CI is green on the commit you want, tag it and push the tag.
+
+```bash
+git tag v0.37.0 origin/main
+git push origin v0.37.0
+```
+
+The [Release workflow](.github/workflows/release.yml) checks that main's CI passed on that commit, builds the images and wheel from the locked dependencies, and writes release notes grouped by commit type. Ordinary pushes to main never publish.
 
 ---
 

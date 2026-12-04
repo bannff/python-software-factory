@@ -28,6 +28,10 @@ CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
 FROM node:${NODE_VERSION}-alpine AS builder
 WORKDIR /app/next-dashboard
+# Set by the release pipeline; Next inlines NEXT_PUBLIC_* at build time.
+ARG NEXT_PUBLIC_BUILD_ID=""
+ARG NEXT_PUBLIC_REPO_URL=""
+ENV NEXT_PUBLIC_BUILD_ID=$NEXT_PUBLIC_BUILD_ID NEXT_PUBLIC_REPO_URL=$NEXT_PUBLIC_REPO_URL
 COPY --from=deps /app/next-dashboard/node_modules ./node_modules
 COPY next-dashboard ./
 COPY --from=deps /app/shared-renderer /app/shared-renderer
