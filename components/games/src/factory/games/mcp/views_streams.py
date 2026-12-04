@@ -52,7 +52,7 @@ def _activity_stream() -> dict[str, Any]:
             },
             "item_layout": {
                 "title": "$.label",
-                "subtitle": "$.game_id",
+                "subtitle": "$.game_type",
                 "badge": {"field": "event_type", "color_map": "filters.colors", "suffix": ""},
                 "value": {"path": "$.age_label", "format": "text"},
             },
@@ -60,7 +60,6 @@ def _activity_stream() -> dict[str, Any]:
                 "run_id_path": "$.run_id",
                 "metadata": [
                     {"label": "Game", "path": "$.game_id", "render_as": "copy_id", "zone": "identity"},
-                    {"label": "Run", "path": "$.run_id", "render_as": "copy_id", "zone": "identity"},
                     {"label": "Graph", "path": "$.graph_id", "render_as": "copy_id", "zone": "identity"},
                     {"label": "Target", "path": "$.target_app", "render_as": "pills", "zone": "config"},
                     {"label": "Detail", "path": "$.detail", "render_as": "popover", "zone": "config"},

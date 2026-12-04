@@ -15,8 +15,8 @@ def _learning_progress_stream() -> dict[str, Any]:
             "item_key": "run_id",
             "empty_icon": "chart-bar-square",
             "empty_message": (
-                "No learning runs yet. Complete a workflow to see scores, rewards, "
-                "and retained learnings here."
+                "No training runs yet. Scores and rewards appear here after an "
+                "agent finishes training on a game."
             ),
             "header": {
                 "icon": "chart-bar",

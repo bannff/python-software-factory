@@ -130,9 +130,9 @@ class TestGamesMCPContract:
             assert any(item["entity_type"] == "WorkflowRun" for item in graph_context["entries"])
 
             component_ids = [component["id"] for component in views[0]["components"]]
-            assert "games-status-mix" in component_ids
-            assert "games-sessions" in component_ids
-            assert "games-activity-stream" in component_ids
-            assert "games-graph-context" in component_ids
+            assert component_ids == [
+                "games-status-mix", "games-activity-stream",
+                "games-learning-progress", "games-graph-context",
+            ]
         finally:
             set_service("tool_invoker", previous_invoker)

@@ -28,6 +28,7 @@ def build_dashboard_summary(runtime: "GamesRuntime") -> dict[str, Any]:
     learning_runs = build_learning_progress(activities)
     graph_entities = list_related_graph_entities()
     game_rows = [_game_row(game.to_dict()) for game in games]
+    activities = _live_activity(activities, game_rows)
 
     activity_by_game: dict[str, list[dict[str, Any]]] = {}
     for activity in activities:
@@ -68,6 +69,16 @@ def build_dashboard_summary(runtime: "GamesRuntime") -> dict[str, Any]:
         "recent_activity": activities,
         "related_graph_entities": graph_entities,
     }
+
+
+def _live_activity(activities: list[dict[str, Any]], game_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop activity for deleted games; name each game's row by its type, not its id."""
+    game_types = {str(row.get("game_id", "")): row.get("game_type", "") for row in game_rows}
+    return [
+        {**activity, "game_type": game_types.get(str(activity.get("game_id", "")), "")}
+        for activity in activities
+        if not activity.get("game_id") or str(activity["game_id"]) in game_types
+    ]
 
 
 def _entries(result: Any) -> list[Any]:
