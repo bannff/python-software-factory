@@ -4,12 +4,14 @@ import { useCallback, useState } from "react";
 
 /**
  * Types that sit in the same graph but are not platform activity: the
- * blockchain ledger and the security reference taxonomy. A broad load hides
+ * blockchain ledger, the security reference taxonomy, and agent-trace
+ * scaffolding (an unnamed Trace root, per-loop AgentCycle). A broad load hides
  * them so runs, learnings and findings are what you see; their chips stay so
  * one click brings them back.
  */
 export const BACKGROUND_TYPES: readonly string[] = [
   "Transaction", "Wallet", "Block", "CWECategory", "OCSFCategory", "OCSFEventClass",
+  "Trace", "AgentCycle",
 ];
 
 const background = () => new Set(BACKGROUND_TYPES);
