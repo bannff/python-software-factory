@@ -62,6 +62,8 @@ export function GraphDetailPanel({
   const graphRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState({ w: 800, h: graphHeight });
+  // Nothing selected and nothing loaded: an empty box would only take space.
+  const showGraph = Boolean(entityId) || data.nodes.length > 0;
 
   // Resize observer
   useEffect(() => {
@@ -72,7 +74,7 @@ export function GraphDetailPanel({
     });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [graphHeight]);
+  }, [graphHeight, showGraph]);
 
   // Load entity neighborhood when entityId changes
   useEffect(() => {
@@ -96,7 +98,7 @@ export function GraphDetailPanel({
 
   return (
     <div className="flex h-full flex-col">
-      {/* Graph section */}
+      {showGraph && (
       <div
         ref={containerRef}
         className="relative border-b border-border/30 bg-card/10"
@@ -125,13 +127,6 @@ export function GraphDetailPanel({
           {data.nodes.length} nodes · {data.links.length} edges
           {loading && " · loading…"}
         </div>
-
-        {/* Empty state */}
-        {!entityId && data.nodes.length === 0 && (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground/30">
-            Select an item below to see its graph
-          </div>
-        )}
 
         {/* Force graph */}
         {data.nodes.length > 0 && (
@@ -187,6 +182,7 @@ export function GraphDetailPanel({
           )}
         </AnimatePresence>
       </div>
+      )}
 
       {/* Data list section */}
       <div className="flex-1 overflow-auto" style={{ minHeight: 0 }}>
