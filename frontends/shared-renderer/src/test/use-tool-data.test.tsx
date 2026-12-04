@@ -86,11 +86,11 @@ describe("useToolData", () => {
     // MAX_RETRIES=1 with a 2s backoff before the final failure.
     await waitFor(() => expect(result.current.error).not.toBeNull(), { timeout: 5000 });
     expect(result.current.loading).toBe(false);
-    expect(result.current.error).toContain("boom-tool-failure");
+    expect(result.current.error).toBe("boom-tool-failure");
     expect(result.current.data).toBeNull();
   });
 
-  it("names the tool and the budget when every attempt times out", async () => {
+  it("shows friendly copy, not the tool name, when every attempt times out", async () => {
     vi.useFakeTimers();
     try {
       const hung = new ProgrammableAdapter(() => new Promise(() => undefined));
@@ -98,7 +98,7 @@ describe("useToolData", () => {
         wrapper: wrapperFor(hung),
       });
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000 + 2_000 + 10_000 + 100); });
-      expect(result.current.error).toBe("artifacts_list timed out after 10s (2 attempts)");
+      expect(result.current.error).toBe("Couldn't load this. Try again in a moment.");
     } finally {
       vi.useRealTimers();
     }

@@ -1,10 +1,13 @@
+import { readableToolError } from "@companion-x/shared-renderer";
+
 /** What the server said went wrong, or undefined when it said nothing specific.
  * `ApiError` carries it as `reason`; errors thrown by `unwrapToolData` carry it
  * as their message. Duck-typed so UI code need not import the API client. */
 export function errorReason(error: unknown): string | undefined {
   if (!(error instanceof Error)) return undefined;
   if ("reason" in error) return typeof error.reason === "string" ? error.reason : undefined;
-  return error.message || undefined;
+  // Transport failures embed raw bodies; the caller's own prose already says it failed.
+  return readableToolError(error.message);
 }
 
 /** Operator-facing text: the component's own prose plus the server's reason. */
