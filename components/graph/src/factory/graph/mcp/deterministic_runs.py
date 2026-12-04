@@ -30,5 +30,8 @@ def register(mcp: Any, get_runtime: Callable[[], "GraphRuntime"]) -> None:
         recent = sorted(runs, key=lambda item: item.properties.get("started_at", ""), reverse=True)[:limit]
         data = [RecentRunData(id=item.id, run_id=str(item.properties.get("run_id", "")),
                               status=str(item.properties.get("status", "unknown")),
-                              started_at=str(item.properties.get("started_at", ""))) for item in recent]
+                              started_at=str(item.properties.get("started_at", "")),
+                              workflow_id=str(item.properties.get("workflow_id") or ""),
+                              workflow_type=str(item.properties.get("workflow_type") or ""))
+                for item in recent]
         return RecentRunsData(runs=data, count=len(data))

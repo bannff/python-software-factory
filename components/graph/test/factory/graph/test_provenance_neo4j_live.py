@@ -136,3 +136,14 @@ def test_entity_with_nested_properties_is_stored(graph_and_prefix) -> None:
     stored = graph.get_entity(run_id)
     assert stored is not None and stored.type == "WorkflowRun"
     assert stored.properties["status"] == "succeeded" and stored.properties["input"] == '{"a": 1}'
+
+
+def test_run_topology_reads_runs_named_in_provenance_metadata(graph_and_prefix) -> None:
+    """browse_metadata is a JSON string on Neo4j; topology used to read it as a map (#546)."""
+    graph, prefix = graph_and_prefix
+    run_id = f"{prefix}run"
+    graph.write_relationship(_write(prefix, 4).model_copy(update={
+        "browse_metadata": {"run_id": run_id}}))
+    graph.write_relationship(_write(prefix, 5))  # a run-less edge must not break the read
+    result = graph.get_run_topology(run_id, 10)
+    assert {r.target_id for r in result.relationships} == {f"{prefix}t4"}
