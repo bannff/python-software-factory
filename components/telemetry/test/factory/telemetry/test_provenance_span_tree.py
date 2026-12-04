@@ -39,6 +39,10 @@ CONTEXT = AuthenticatedTelemetryContext(
     # UI reads and MCP proxy hops are not agent activity.
     ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_list_runs"}, None),
     ("mcp.tool", {"brick.name": "agent", "tool.name": "agent_get_views"}, None),
+    ("brick.tool.agent.reason", {"brick.name": "agent", "tool.name": "reason"}, "ChatTurn"),
+    ("mcp.tool", {"brick.name": "agent", "tool.name": "invoke_swarm_async"}, "AgentRun"),
+    ("tools/call call_brick_tool", {"mcp.method.name": "tools/call",
+     "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "call_brick_tool"}, None),
     ("mcp.tool", {"brick.name": "mcp_server", "tool.name": "call_brick_tool"}, None),
     ("tools/call", {}, None),
 ])
@@ -90,7 +94,7 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
         _span(trace, TURN, None, "brick.tool.agent.chat_stream", run_id="run-7",
               **{"brick.name": "agent", "tool.name": "chat_stream"}),
         _span(trace, AGENT, TURN, "invoke_agent a",
-              **{"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "helper",
+              **{"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "helper-36359c3d-e923-49d7-b862-07840b5d2a8c",
                  "gen_ai.input.messages": "secret"}),
         _span(trace, CYCLE, AGENT, "execute_event_loop_cycle"),
         _span(trace, MODEL, CYCLE, "chat", **{"gen_ai.operation.name": "chat", "gen_ai.request.model": "m1"}),
