@@ -209,8 +209,7 @@ def test_live_context_falls_back_to_graph_sink_run_id_when_envelope_empty():
 
     assert caller == "unknown"
     assert session_id is None
-    assert workflow_run_id == "run-fallback-42"
-    assert origin == "workflow"
+    assert (workflow_run_id, origin) == ("run-fallback-42", "workflow")
 
 
 def test_live_context_envelope_takes_precedence_over_fallback():
@@ -232,8 +231,7 @@ def test_live_context_envelope_takes_precedence_over_fallback():
 
     assert caller == "p-primary"
     assert session_id == "s-primary"
-    assert workflow_run_id == "run-from-envelope"
-    assert origin == "workflow"
+    assert (workflow_run_id, origin) == ("run-from-envelope", "workflow")
     # The fallback must not have been called when envelope already has a run_id.
     mock_fallback.assert_not_called()
 
