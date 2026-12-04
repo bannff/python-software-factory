@@ -11,6 +11,7 @@ from .provenance_models import (
     AuthenticatedTelemetryContext, MaterializationMapping, TelemetryStoredRecord,
 )
 from .provenance_payload import GraphRelationshipPayload
+from .provenance_span_tree import span_tree_payload
 from .provenance_resolution import invocation_failure
 from .provenance_store import ProvenanceStore
 
@@ -23,6 +24,22 @@ def _key(record: TelemetryStoredRecord, mapping: MaterializationMapping, index: 
         f"{mapping.mapping_id}:{mapping.version}"
     )
     return base if mapping.max_fan_out == 1 else f"{base}:{index}"
+
+
+def _payload(
+    mapping: MaterializationMapping, record: TelemetryStoredRecord,
+    context: AuthenticatedTelemetryContext,
+) -> dict[str, Any] | None:
+    if mapping.projection == "span_tree":
+        payload = span_tree_payload(record, context)
+    else:
+        payload = GraphRelationshipPayload.from_record(record, context)
+    if payload is None:
+        return None
+    # Empty kinds are omitted so graph servers without endpoint kinds still accept it.
+    content = payload.model_dump(mode="json")
+    return {key: value for key, value in content.items()
+            if key not in ("source_kind", "target_kind") or value}
 
 
 def fan_out(
@@ -49,8 +66,17 @@ def fan_out(
     legacy = get_service("tool_invoker")
     if not callable(structured) and not callable(legacy):
         return False
-    payload = GraphRelationshipPayload.from_record(record, context).model_dump(mode="json")
     for mapping, index in pending:
+        payload = _payload(mapping, record, context)
+        if payload is None:
+            # Not projected by this mapping: done, nothing to write.
+            try:
+                store.mark_materialization_completion(
+                    record.telemetry_ref, mapping.mapping_id, mapping.version, index,
+                )
+            except Exception:
+                return False
+            continue
         target = {
             "brick_name": mapping.target_brick,
             "tool_name": mapping.target_capability,

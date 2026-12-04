@@ -7,16 +7,17 @@ context:
   visibility: internal
   source_namespace: companion-x.strands
 mappings:
-  - [tool-invocation-lineage, "1"]
+  - [agent-span-tree, "1"]
 activation:
   registry_version: "1"
   activated_at: "2026-01-01T00:00:00Z"
   mappings:
-    - mapping_id: tool-invocation-lineage
+    - mapping_id: agent-span-tree
       version: "1"
       accepted_signals: [span]
       target_brick: graph
       target_capability: graph_write_relationship
       target_version: "1"
       max_fan_out: 1
+      projection: span_tree
   edges: []

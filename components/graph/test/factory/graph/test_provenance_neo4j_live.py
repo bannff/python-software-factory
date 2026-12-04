@@ -147,3 +147,26 @@ def test_run_topology_reads_runs_named_in_provenance_metadata(graph_and_prefix) 
     graph.write_relationship(_write(prefix, 5))  # a run-less edge must not break the read
     result = graph.get_run_topology(run_id, 10)
     assert {r.target_id for r in result.relationships} == {f"{prefix}t4"}
+
+
+def test_endpoint_kind_labels_and_upgrades_placeholders(graph_and_prefix) -> None:
+    graph, prefix = graph_and_prefix
+    parent, child = f"{prefix}span-parent", f"{prefix}span-child"
+    # The child edge arrives first and names only its own kind.
+    first = _write(prefix, 1).model_copy(update={
+        "source_endpoint": parent, "target_endpoint": child, "target_kind": "ToolCall",
+    })
+    second = _write(prefix, 2).model_copy(update={
+        "source_endpoint": f"{prefix}trace", "target_endpoint": parent,
+        "source_kind": "Trace", "target_kind": "AgentRun",
+    })
+    assert graph.write_relationship(first).status == "created"
+    assert graph.write_relationship(second).status == "created"
+    with graph._get_driver().session(database=graph._database) as session:
+        rows = session.run(
+            "MATCH (n) WHERE n.id STARTS WITH $p RETURN n.id AS id, labels(n) AS labels",
+            p=prefix,
+        ).data()
+    assert {row["id"]: row["labels"] for row in rows} == {
+        child: ["ToolCall"], parent: ["AgentRun"], f"{prefix}trace": ["Trace"],
+    }

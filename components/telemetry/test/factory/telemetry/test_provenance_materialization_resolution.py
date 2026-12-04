@@ -111,7 +111,7 @@ def test_activation_rejects_payload_incompatible_target() -> None:
             "tool_name": "graph_write_relationship",
             "version": "1",
         }
-        assert set(arguments) == _EXPECTED_FIELDS
+        assert _EXPECTED_FIELDS - {"source_kind", "target_kind"} <= set(arguments) <= _EXPECTED_FIELDS
         payload = GraphRelationshipWrite.model_validate(arguments)
         assert payload.source_system == "telemetry"
         assert payload.source_identity.startswith("telemetry-source-")
