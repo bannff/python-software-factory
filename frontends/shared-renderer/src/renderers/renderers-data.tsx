@@ -88,6 +88,8 @@ export function ChartRenderer({ node }: RendererProps) {
   // Filter out null-value buckets (metrics trend API returns many)
   const data = dataArr.filter((d) => d != null && (d as Record<string, unknown>)[yKey] != null);
   const maxVal = Math.max(1, ...data.map((d) => Number((d as Record<string, unknown>)[yKey] ?? 0)));
+  // Bars that are all 0 draw nothing; the empty state says why.
+  const allZero = data.every((d) => Number((d as Record<string, unknown>)[yKey]) === 0);
 
   if (loading) {
     return (
@@ -109,7 +111,7 @@ export function ChartRenderer({ node }: RendererProps) {
       {title && <CardHeader><CardTitle className="text-base">{title}</CardTitle></CardHeader>}
       <CardContent>
         {error && <p className="text-sm text-destructive mb-2">{error}</p>}
-        {data.length === 0 ? (
+        {allZero ? (
           <p className="text-sm text-muted-foreground">{empty_state ?? "No chart data"}</p>
         ) : (
           <div className="flex items-end gap-2 h-40">
