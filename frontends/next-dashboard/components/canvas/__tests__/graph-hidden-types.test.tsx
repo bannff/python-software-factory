@@ -3,12 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 import { useHiddenTypes } from "../use-hidden-types";
 import { EmptyGraph } from "../graph-empty-state";
 
-const BACKGROUND = ["Transaction", "Wallet", "Block", "CWECategory", "OCSFCategory", "OCSFEventClass"];
+const BACKGROUND = ["Transaction", "Wallet", "Block", "CWECategory", "OCSFCategory", "OCSFEventClass", "Trace", "AgentCycle"];
 
 describe("Graph default view shows platform activity", () => {
-  it("starts with the ledger and security reference types hidden", () => {
+  it("starts with the ledger, security reference and trace scaffolding types hidden", () => {
     const { result } = renderHook(() => useHiddenTypes());
     expect([...result.current.hiddenTypes].sort()).toEqual([...BACKGROUND].sort());
+  });
+
+  it("hides the agent-trace scaffolding but keeps the runs, calls and evals that carry meaning", () => {
+    const { result } = renderHook(() => useHiddenTypes());
+    for (const type of ["AgentRun", "ChatTurn", "ModelCall", "ToolCall", "EvalRun", "ToolInvocation"]) {
+      expect(result.current.hiddenTypes.has(type)).toBe(false);
+    }
   });
 
   it("shows everything when a specific type is asked for, and hides the background again on a broad load", () => {

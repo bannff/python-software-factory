@@ -16,7 +16,7 @@ export function EmptyGraph({ loading, hasLoaded, focusedRunId, allHidden = false
   if (loading || !hasLoaded) return <EmptyState icon={Network} title="Loading graph…" />;
   if (allHidden && !focusedRunId) {
     return <EmptyState icon={Network} title="No platform activity yet"
-      hint="Ledger and security reference nodes are hidden; turn them on above." />;
+      hint="Ledger, security reference and trace nodes are hidden; turn them on above." />;
   }
   return (
     <EmptyState icon={Network}
