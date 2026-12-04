@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -30,6 +31,14 @@ def _is_eval_run(attributes: Mapping[str, Any]) -> bool:
     )
 
 
+# Agent-brick tools that start an agent; the brick's other tools are reads.
+_CHAT_TOOLS = frozenset({"chat_stream", "reason", "agent_reason"})
+_AGENT_RUN_TOOLS = (
+    "invoke_swarm", "invoke_graph", "agent_invoke_swarm", "agent_invoke_graph",
+    "spawn_subagent", "spawn_swarm", "spawn_graph", "spawn_background",
+)
+
+
 def span_kind(name: str, attributes: Mapping[str, Any]) -> str | None:
     """Classify agent and eval activity; None means the span is not projected.
 
@@ -38,10 +47,18 @@ def span_kind(name: str, attributes: Mapping[str, Any]) -> str | None:
     its Strands ``execute_tool`` span.
     """
     operation = attributes.get("gen_ai.operation.name")
+    if "mcp.method.name" in attributes:
+        # MCP SDK protocol spans label tools/call as execute_tool; the brick
+        # span under it already says what ran.
+        return None
     if _is_eval_run(attributes):
         return "EvalRun"
-    if attributes.get("brick.name") == "agent" and attributes.get("tool.name") == "chat_stream":
-        return "ChatTurn"
+    tool = attributes.get("tool.name")
+    if attributes.get("brick.name") == "agent" and isinstance(tool, str):
+        if tool in _CHAT_TOOLS:
+            return "ChatTurn"
+        if tool.startswith(_AGENT_RUN_TOOLS):
+            return "AgentRun"
     if "brick.name" in attributes:
         return None
     if operation == "invoke_agent" or name.startswith("invoke_"):
@@ -59,15 +76,20 @@ _NAME_ATTRIBUTE = {
     "ToolCall": "gen_ai.tool.name", "ModelCall": "gen_ai.request.model",
     "AgentRun": "gen_ai.agent.name", "EvalRun": "tool.name",
 }
+# Per-thread agents are named "<agent>-<thread uuid>"; the uuid is not a name.
+_THREAD_SUFFIX = re.compile(
+    r"-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE,
+)
 
 
 def display_name(kind: str, span_name: str, attributes: Mapping[str, Any]) -> str:
     """The node's human name: the tool, model or agent it stands for."""
-    value = attributes.get(_NAME_ATTRIBUTE.get(kind, ""))
-    if isinstance(value, str) and value.strip():
-        return value.strip()[:256]
     if kind == "ChatTurn":
         return "Chat turn"
+    # An agent-brick orchestration span names its tool, not a gen_ai agent.
+    value = attributes.get(_NAME_ATTRIBUTE.get(kind, "")) or attributes.get("tool.name")
+    if isinstance(value, str) and value.strip():
+        return _THREAD_SUFFIX.sub("", value.strip())[:256]
     if kind == "AgentCycle":
         return "Reasoning cycle"
     return span_name[:256]
