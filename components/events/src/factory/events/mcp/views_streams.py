@@ -27,7 +27,7 @@ def _subscriptions_list() -> dict[str, Any]:
                 "stats_map": {
                     "subscriptions": "$.overview.subscriptions",
                     "sources": "$.overview.sources",
-                },
+                }, "stats_singular": {"subscriptions": "subscription", "sources": "source"},
             },
             "filters": {
                 "field": "enabled",
@@ -71,7 +71,7 @@ def _graph_context_stream() -> dict[str, Any]:
                 "stats_map": {
                     "entities": "$.overview.graph_entities",
                     "events": "$.overview.events",
-                },
+                }, "stats_singular": {"entities": "entity", "events": "event"},
             },
             "filters": {
                 "field": "entity_type",

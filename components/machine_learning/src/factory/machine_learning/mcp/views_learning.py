@@ -55,7 +55,7 @@ def _item_list() -> dict[str, Any]:
                     "rewarded": "$.rewarded_runs",
                     "stored": "$.memory_backed_runs",
                     "converged": "$.converged_runs",
-                },
+                }, "stats_singular": {"runs": "run"},
             },
             "filters": {
                 "field": "stage",

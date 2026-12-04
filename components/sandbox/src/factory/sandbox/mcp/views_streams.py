@@ -29,7 +29,7 @@ def activity_stream() -> dict[str, Any]:
                 "stats_map": {
                     "activity": "$.overview.activity",
                     "envs": "$.overview.environments",
-                },
+                }, "stats_singular": {"envs": "env"},
             },
             "filters": {
                 "field": "event_type",
@@ -90,7 +90,7 @@ def graph_context_stream() -> dict[str, Any]:
                 "stats_map": {
                     "entities": "$.overview.graph_entities",
                     "envs": "$.overview.environments",
-                },
+                }, "stats_singular": {"entities": "entity", "envs": "env"},
             },
             "filters": {
                 "field": "entity_type",

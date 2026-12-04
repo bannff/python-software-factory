@@ -287,7 +287,7 @@ def _experiment_health() -> dict[str, Any]:
                     "experiments": "$.overview.experiments",
                     "configs": "$.overview.saved_configs",
                     "regressions": "$.overview.regressions",
-                },
+                }, "stats_singular": {"experiments": "experiment", "configs": "config", "regressions": "regression"},
             },
             "filters": {
                 "field": "regression_state",
@@ -378,7 +378,7 @@ def _run_results() -> dict[str, Any]:
                     "runs": "$.overview.runs",
                     "families": "$.overview.experiments",
                     "failures": "$.overview.failing_runs",
-                },
+                }, "stats_singular": {"runs": "run", "families": "family", "failures": "failure"},
             },
             "filters": {
                 "field": "verdict",
@@ -463,7 +463,7 @@ def _evaluators_catalog() -> dict[str, Any]:
         "item_key": "name", "empty_icon": "beaker",
         "empty_message": "No evaluators found.",
         "header": {"icon": "beaker", "stats_tool": "evals_list_evaluators",
-                   "stats_map": {"evaluators": "$.count"}},
+                   "stats_map": {"evaluators": "$.count"}, "stats_singular": {"evaluators": "evaluator"}},
         "filters": {"field": "level",
                     "values": ["OUTPUT_LEVEL", "TRACE_LEVEL", "SESSION_LEVEL"],
                     "colors": {"OUTPUT_LEVEL": "purple", "TRACE_LEVEL": "blue",

@@ -55,7 +55,7 @@ def experiment_health() -> dict[str, Any]:
                     "experiments": "$.overview.experiments",
                     "runs": "$.overview.runs",
                     "regressions": "$.overview.regressions",
-                },
+                }, "stats_singular": {"experiments": "experiment", "runs": "run", "regressions": "regression"},
             },
             "filters": {
                 "field": "regression_state",
@@ -118,7 +118,7 @@ def training_runs() -> dict[str, Any]:
                     "runs": "$.overview.runs",
                     "model types": "$.overview.model_types",
                     "avg metric": "$.overview.avg_metric",
-                },
+                }, "stats_singular": {"runs": "run", "model types": "model type"},
             },
             "filters": {
                 "field": "model_type",

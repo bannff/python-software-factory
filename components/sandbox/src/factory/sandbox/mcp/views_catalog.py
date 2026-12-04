@@ -45,7 +45,7 @@ def profiles_list() -> dict[str, Any]:
                 "stats_map": {
                     "profiles": "$.overview.profiles",
                     "adapter": "$.overview.adapter",
-                },
+                }, "stats_singular": {"profiles": "profile"},
             },
             "item_layout": {
                 "title": "$.name",

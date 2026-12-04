@@ -134,7 +134,7 @@ def _runs_list() -> dict[str, Any]:
                     "runs": "$.overview.runs",
                     "running": "$.overview.running",
                     "waiting": "$.overview.waiting",
-                },
+                }, "stats_singular": {"runs": "run"},
             },
             "filters": {
                 "field": "status",
@@ -228,7 +228,7 @@ def _tasks_list() -> dict[str, Any]:
                 "stats_map": {
                     "tasks": "$.overview.tasks",
                     "executor": "$.overview.executor",
-                },
+                }, "stats_singular": {"tasks": "task"},
             },
             "filters": {
                 "field": "status",
@@ -279,7 +279,7 @@ def _activity_stream() -> dict[str, Any]:
                 "stats_map": {
                     "activity": "$.overview.activity",
                     "runs": "$.overview.runs",
-                },
+                }, "stats_singular": {"runs": "run"},
             },
             "filters": {
                 "field": "event_type",
@@ -328,7 +328,7 @@ def _graph_context_stream() -> dict[str, Any]:
                 "stats_map": {
                     "entities": "$.overview.graph_entities",
                     "runs": "$.overview.runs",
-                },
+                }, "stats_singular": {"entities": "entity", "runs": "run"},
             },
             "filters": {
                 "field": "entity_type",

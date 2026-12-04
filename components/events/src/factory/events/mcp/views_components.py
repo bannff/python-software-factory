@@ -108,7 +108,7 @@ def _events_list() -> dict[str, Any]:
                     "events": "$.overview.events",
                     "sources": "$.overview.sources",
                     "subscriptions": "$.overview.subscriptions",
-                },
+                }, "stats_singular": {"events": "event", "sources": "source", "subscriptions": "subscription"},
             },
             "filters": {
                 "field": "source",

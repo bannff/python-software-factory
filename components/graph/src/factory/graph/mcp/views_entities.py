@@ -27,7 +27,7 @@ def _entities_list() -> dict[str, Any]:
                     "nodes": "$.overview.nodes",
                     "edges": "$.overview.edges",
                     "types": "$.overview.entity_types",
-                },
+                }, "stats_singular": {"nodes": "node", "edges": "edge", "types": "type"},
             },
             "filters": {
                 "field": "entity_type",
@@ -110,7 +110,7 @@ def _neighborhood_stream() -> dict[str, Any]:
                 "stats_map": {
                     "neighborhoods": "$.overview.neighborhoods",
                     "nodes": "$.overview.nodes",
-                },
+                }, "stats_singular": {"neighborhoods": "neighborhood", "nodes": "node"},
             },
             "filters": {
                 "field": "entity_type",

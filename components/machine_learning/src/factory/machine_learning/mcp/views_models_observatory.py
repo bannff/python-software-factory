@@ -15,7 +15,7 @@ def _receipt_models() -> dict[str, Any]:
             "empty_message": "No receipt-backed model artifacts yet.",
             "header": {
                 "icon": "cube", "stats_tool": "ml_get_observatory_summary",
-                "stats_map": {"artifacts": "$.overview.receipt_models"},
+                "stats_map": {"artifacts": "$.overview.receipt_models"}, "stats_singular": {"artifacts": "artifact"},
             },
             "item_layout": {
                 "title": "$.model_type", "subtitle": "$.artifact_uri",
