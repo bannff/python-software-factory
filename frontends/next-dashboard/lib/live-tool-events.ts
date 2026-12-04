@@ -1,4 +1,5 @@
 import type { TimelineEntry } from "@/lib/types";
+import { parseOrigin } from "@/lib/timeline-origin";
 export interface ToolEvent {
   brick: string;
   tool: string;
@@ -9,6 +10,7 @@ export interface ToolEvent {
   workflow_run_id?: string;
   args_summary?: Record<string, unknown>;
   caller?: string;
+  origin?: string;
   result_summary?: Record<string, unknown>;
   phase?: "start" | "result" | "error";
   invocation_id?: string;
@@ -22,6 +24,7 @@ export interface ActivityEvent {
   source: string;
   payload: Record<string, unknown>;
   ts: number;
+  origin?: string;
 }
 
 export type SSEEvent = ToolEvent | ActivityEvent;
@@ -175,6 +178,7 @@ export function mapLiveActivityEvent(evt: ActivityEvent, id: string): TimelineEn
     detail,
     workflow_run_id,
     session_id,
+    origin: parseOrigin(evt.origin ?? payload.origin),
     swarmEventType: etype,
     swarmMeta: payload,
   };
@@ -193,6 +197,7 @@ export function mapLiveToolEvent(evt: ToolEvent, id: string): TimelineEntry {
     session_id: evt.session_id,
     args_summary: evt.args_summary,
     caller: evt.caller,
+    origin: parseOrigin(evt.origin),
     result_summary: evt.result_summary,
   };
 }
