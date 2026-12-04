@@ -3,20 +3,31 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { EntityChip } from "../entity-chip";
 
 describe("EntityChip", () => {
-  it("renders the kind:value label as interactive button when onClick provided", () => {
-    render(<EntityChip kind="run" value="chat-4fc" onClick={vi.fn()} />);
-    expect(screen.getByRole("button").textContent).toBe("run:chat-4fc");
+  it("shows the value behind an icon, not a kind: prefix", () => {
+    const { container } = render(<EntityChip kind="run" value="chat-4fc" onClick={vi.fn()} />);
+    expect(screen.getByRole("button").textContent).toBe("chat-4fc");
+    expect(container.querySelector("svg")).not.toBeNull();
   });
 
   it("renders as non-interactive span when no onClick", () => {
     render(<EntityChip kind="brick" value="memory" />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText("brick:memory")).toBeTruthy();
+    expect(screen.getByText("memory")).toBeTruthy();
   });
 
-  it("truncates long values to 12 chars", () => {
+  it("names bricks in plain words and keeps the code on hover", () => {
+    render(<EntityChip kind="brick" value="machine_learning" onClick={vi.fn()} />);
+    const chip = screen.getByRole("button");
+    expect(chip.textContent).toBe("machine learning");
+    expect(chip.getAttribute("title")).toBe("Brick: machine_learning");
+  });
+
+  it("does not hard-cut long values; it truncates visually with the full value on hover", () => {
     render(<EntityChip kind="tx" value="abcdefghijklmnop" onClick={vi.fn()} />);
-    expect(screen.getByRole("button").textContent).toBe("tx:abcdefghijkl");
+    const chip = screen.getByRole("button");
+    expect(chip.textContent).toBe("abcdefghijklmnop");
+    expect(chip.getAttribute("title")).toBe("Transaction: abcdefghijklmnop");
+    expect(chip.querySelector(".truncate")).not.toBeNull();
   });
 
   it("fires onClick with mouse event on click", () => {
@@ -36,7 +47,7 @@ describe("EntityChip", () => {
 
   it("has accessible aria-label for non-interactive chip", () => {
     render(<EntityChip kind="session" value="s-123" />);
-    expect(screen.getByText("session:s-123").getAttribute("aria-label")).toBe(
+    expect(screen.getByLabelText("session s-123").getAttribute("aria-label")).toBe(
       "session s-123",
     );
   });
