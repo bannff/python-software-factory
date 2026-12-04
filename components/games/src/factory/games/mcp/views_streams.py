@@ -81,6 +81,7 @@ def _graph_context_stream() -> dict[str, Any]:
             "item_key": "entity_id",
             "empty_icon": "network",
             "empty_message": "No related graph entities yet.",
+            "hide_when_empty": True,
             "header": {
                 "icon": "network",
                 "stats_tool": "games_get_dashboard_summary",
