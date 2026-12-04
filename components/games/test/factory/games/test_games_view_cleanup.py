@@ -1,5 +1,6 @@
 """The Games view shows each game once and only activity for games that still exist."""
 
+from factory.games.mcp._summary_helpers import _activity_detail
 from factory.games.mcp.dashboard_summary import _live_activity
 from factory.games.mcp.views_streams import _activity_stream, _graph_context_stream
 
@@ -23,3 +24,7 @@ def test_activity_rows_show_the_game_type_and_no_run_field() -> None:
 
 def test_graph_context_hides_when_empty() -> None:
     assert _graph_context_stream()["props"]["hide_when_empty"] is True
+
+
+def test_move_detail_counts_columns_from_one() -> None:
+    assert _activity_detail("game.move", {"move": {"column": 3}}) == "column 4"

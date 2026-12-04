@@ -69,8 +69,10 @@ def _activity_detail(event_type: str, payload: dict[str, Any]) -> str:
         move = payload.get("move") if isinstance(payload.get("move"), dict) else {}
         if move.get("action"):
             return str(move.get("action"))
-        if move.get("column") is not None:
-            return f"column {move.get('column')}"
+        column = move.get("column")
+        if isinstance(column, int):
+            # Moves are 0-based; the board and move history show columns from 1.
+            return f"column {column + 1}"
     if event_type == "game.finished":
         return f"winner {payload.get('winner')} after {payload.get('move_count', 0)} moves"
     if event_type == "game.created":
