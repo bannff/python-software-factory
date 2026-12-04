@@ -47,6 +47,6 @@ describe("FindingsView when the read fails", () => {
     workbench.focusedRunId = "run-42";
     view();
     expect(screen.getByText("Findings for this run")).toBeTruthy();
-    expect(screen.getByText("run-42")).toBeTruthy();
+    expect(screen.getByText("Run run-42").getAttribute("title")).toBe("run-42");
   });
 });
