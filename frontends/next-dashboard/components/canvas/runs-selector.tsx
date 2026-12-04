@@ -6,6 +6,7 @@ import { ChevronDown, Circle, Loader2, RefreshCw } from "lucide-react";
 import { RunStatusIcon } from "./run-status-icon";
 import { cn } from "@/lib/utils";
 import { errorReason, withReason } from "@/lib/error-reason";
+import { shortRunName } from "@/lib/run-label";
 
 export interface RunEntry {
   run_id: string;
@@ -21,8 +22,7 @@ interface RunsSelectorProps {
   onClear: () => void;
 }
 
-const shortId = (runId: string) => `Run ${runId.slice(0, 8)}`;
-const runName = (run: RunEntry) => run.workflow ?? shortId(run.run_id);
+const runName = (run: RunEntry) => run.workflow ?? shortRunName(run.run_id);
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -48,7 +48,7 @@ export function RunsSelector({ listRecentRuns, focusedRunId, onFocusRun, onClear
   }, [open, refresh]);
 
   const focusedRun = runs.find((run) => run.run_id === focusedRunId);
-  const triggerLabel = focusedRunId ? (focusedRun ? runName(focusedRun) : shortId(focusedRunId)) : "Runs / Workflows";
+  const triggerLabel = focusedRunId ? (focusedRun ? runName(focusedRun) : shortRunName(focusedRunId)) : "Runs / Workflows";
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>

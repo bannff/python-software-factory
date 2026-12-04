@@ -44,9 +44,9 @@ export default function RuntimeMetricsView({ onNavigate }: RuntimeMetricsViewPro
   };
 
   const focusedState = workbench.focusedRunId && (
-    focused.loading ? <MetricsState title="Loading exact run metrics…" />
-      : focused.error || !focused.available ? <MetricsState title="Run metrics unavailable." detail={focused.error ?? "The exact attributed Timeline API is unavailable."} error />
-      : focused.entries.length === 0 ? <MetricsState title="No attributable runtime metrics." detail="The exact run query succeeded and returned zero attributed Timeline rows." />
+    focused.loading ? <MetricsState title="Loading this run’s metrics…" />
+      : focused.error || !focused.available ? <MetricsState title="Couldn't load this run's metrics." detail="Try again in a moment." error />
+      : focused.entries.length === 0 ? <MetricsState title="No metrics for this run yet." detail="Metrics appear once the run makes tool calls." />
       : null
   );
 
@@ -56,14 +56,14 @@ export default function RuntimeMetricsView({ onNavigate }: RuntimeMetricsViewPro
         <BarChart3 className="h-4 w-4 text-sky-400" />
         <div className="min-w-0">
           <h1 ref={headingRef} tabIndex={-1} className="text-xs font-semibold text-foreground/90 outline-none">Runtime Metrics</h1>
-          <p className="text-[10px] text-muted-foreground">{workbench.focusedRunId ? "Derived only from exact attributed Timeline data." : "Derived from the retained live timeline buffer."}</p>
+          <p className="text-[10px] text-muted-foreground">{workbench.focusedRunId ? "From this run’s activity." : "From recent live activity."}</p>
         </div>
         <div className="ml-auto flex items-center gap-2 text-[10px]">
           <span className={cn("rounded-full px-2 py-0.5 font-medium", connected ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400")}>{connected ? "live stream connected" : "stream reconnecting"}</span>
           {!workbench.focusedRunId && <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-sky-300">{timeline?.history.available ? "live buffer" : "ephemeral buffer"}</span>}
         </div>
       </div>
-      {workbench.focusedRunId && <FocusedRunBanner runId={workbench.focusedRunId} onClear={workbench.clearRunFocus} label="Exact attributed metrics" />}
+      {workbench.focusedRunId && <FocusedRunBanner runId={workbench.focusedRunId} onClear={workbench.clearRunFocus} label="Metrics for this run" />}
       <MetricsNavigationActions />
       <div className="flex-1 overflow-auto p-4">
         {focusedState ?? (entries.length === 0 ? <EmptyRuntimeMetrics focused={Boolean(workbench.focusedRunId)} /> : (

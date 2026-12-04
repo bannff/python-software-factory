@@ -28,20 +28,22 @@ describe("focused Metrics truthful states", () => {
   it("shows exact loading instead of broad live metrics", () => {
     mocks.focused = { ...mocks.focused, loading: true };
     render(<RuntimeMetricsView />);
-    expect(screen.getByText(/Loading exact run metrics/i)).toBeTruthy();
+    expect(screen.getByText(/Loading this run/i)).toBeTruthy();
     expect(screen.queryByText(/No runtime telemetry yet/i)).toBeNull();
   });
 
   it("shows exact unavailability without aggregate fallback", () => {
     mocks.focused = { entries: [], loading: false, error: "exact API offline", available: false };
     render(<RuntimeMetricsView />);
-    expect(screen.getByText(/Run metrics unavailable/i)).toBeTruthy();
-    expect(screen.getByText("exact API offline")).toBeTruthy();
+    expect(screen.getByText("Couldn't load this run's metrics.")).toBeTruthy();
+    expect(screen.queryByText("exact API offline")).toBeNull();
   });
 
   it("shows authoritative empty even when broad live data exists", () => {
     render(<RuntimeMetricsView />);
-    expect(screen.getByText(/No attributable runtime metrics/i)).toBeTruthy();
+    expect(screen.getByText("No metrics for this run yet.")).toBeTruthy();
+    expect(screen.getByText("Metrics for this run")).toBeTruthy();
+    expect(screen.queryByText(/exact|attribut|durable|retained/i)).toBeNull();
     expect(screen.queryByText("other")).toBeNull();
   });
 });
