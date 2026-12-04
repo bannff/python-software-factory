@@ -18,6 +18,12 @@ from factory.graph.runtime.provenance_models import (
 )
 
 
+def _canonical_pair(prefix: str) -> tuple[str, str]:
+    """Canonical ids base64 the prefix, so cleanup's CONTAINS match cannot see them."""
+    return (encode_node_id("lesson", "tenant", "owner", f"{prefix}s2"),
+            encode_node_id("kb", "tenant", "owner", f"{prefix}t2"))
+
+
 @pytest.fixture
 def graph_and_prefix():
     graph = Neo4jGraph(
@@ -33,6 +39,7 @@ def graph_and_prefix():
     yield graph, prefix
     with graph._get_driver().session(database=graph._database) as session:
         session.run("MATCH (n) WHERE n.id CONTAINS $p DETACH DELETE n", p=prefix)
+        session.run("MATCH (n) WHERE n.id IN $ids DETACH DELETE n", ids=list(_canonical_pair(prefix)))
         session.run("MATCH (n:ProvenanceTombstone) WHERE n.key CONTAINS $p DELETE n", p=prefix)
         session.run("MATCH (n:ProvenanceCheckpoint) WHERE n.snapshot_id STARTS WITH $p DELETE n", p=prefix)
 
@@ -73,8 +80,7 @@ def test_write_replay_and_immutable_conflict(graph_and_prefix) -> None:
 
 def test_written_edge_is_visible_in_the_neighborhood(graph_and_prefix) -> None:
     graph, prefix = graph_and_prefix
-    source = encode_node_id("lesson", "tenant", "owner", f"{prefix}s2")
-    target = encode_node_id("kb", "tenant", "owner", f"{prefix}t2")
+    source, target = _canonical_pair(prefix)
     graph.write_relationship(_write(prefix, 2).model_copy(update={
         "source_endpoint": source, "target_endpoint": target,
     }))
