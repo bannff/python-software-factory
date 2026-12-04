@@ -85,6 +85,8 @@ export type ItemListProps = {
     icon?: string;
     stats_tool?: string;
     stats_map?: Record<string, string>;
+    /** Label to use instead of a `stats_map` key when its count is exactly 1. */
+    stats_singular?: Record<string, string>;
   };
   filters?: FilterBarProps & { field?: string; values?: string[]; colors?: Record<string, string> };
   item_layout?: ItemLayoutSpec;
