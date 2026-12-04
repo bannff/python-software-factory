@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { EyeOff, X } from "lucide-react";
 import { useLiveToolStream } from "@/lib/hooks/use-live-tool-stream";
 import { useTimelineData } from "@/lib/hooks/use-timeline-data";
 import { useTimelineFocus } from "@/lib/hooks/use-timeline-focus";
 import { useWorkbenchContext } from "@/lib/workbench-context";
 import { matchesSearch, sortEntries, type SortMode } from "@/lib/timeline-filters";
+import { hideDirectReads } from "@/lib/timeline-origin";
 import type { TimelineEntry } from "@/lib/types";
 import { EntityChip } from "./entity-chip";
 import { TimelineControlRail } from "./timeline-control-rail";
@@ -34,6 +35,7 @@ function BroadTimeline({ onFocusRun }: { onFocusRun: (runId: string) => void }) 
   const [chipFilter, setChipFilter] = useState<ChipFilter | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("newest");
+  const [showDirect, setShowDirect] = useState(false);
   const seenIds = useRef(new Set<string>());
 
   const newIds = useMemo(() => {
@@ -46,8 +48,10 @@ function BroadTimeline({ onFocusRun }: { onFocusRun: (runId: string) => void }) 
     const liveIds = new Set(live.map((entry) => entry.id));
     return [...live, ...history.filter((entry) => !liveIds.has(entry.id))];
   }, [live, history]);
+  const agentEntries = useMemo(() => hideDirectReads(allEntries), [allEntries]);
+  const hiddenCount = allEntries.length - agentEntries.length;
   const filtered = useMemo(() => {
-    let rows = allEntries;
+    let rows = showDirect ? allEntries : agentEntries;
     if (chipFilter?.kind === "brick") rows = rows.filter((entry) => entry.detail === chipFilter.value);
     if (chipFilter?.kind === "session") rows = rows.filter((entry) => entry.session_id === chipFilter.value);
     if (focusSelection?.entryIds.length) {
@@ -58,7 +62,7 @@ function BroadTimeline({ onFocusRun }: { onFocusRun: (runId: string) => void }) 
     if (activeFilter === "failed") rows = rows.filter((entry) => entry.status === "failed");
     if (activeFilter === "recent") rows = rows.filter((entry) => normalizeTs(entry.timestamp) >= Date.now() - 3_600_000);
     return sortEntries(rows, sortMode);
-  }, [allEntries, chipFilter, focusSelection, searchQuery, activeFilter, sortMode]);
+  }, [allEntries, agentEntries, showDirect, chipFilter, focusSelection, searchQuery, activeFilter, sortMode]);
   const buckets = useMemo(() => {
     const result: Record<"now" | "lastHour" | "earlier", TimelineEntry[]> = { now: [], lastHour: [], earlier: [] };
     for (const entry of filtered) {
@@ -76,6 +80,15 @@ function BroadTimeline({ onFocusRun }: { onFocusRun: (runId: string) => void }) 
       <TimelineControlRail liveCount={live.length} historicalCount={history.length} failedCount={failedCount} connected={connected} searchQuery={searchQuery} onSearchChange={setSearchQuery} sortMode={sortMode} onSortChange={setSortMode} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
       <div className="flex-1 overflow-auto" style={{ minHeight: 0 }}>
         <div className="mx-auto max-w-[660px] px-4 py-5">
+          {hiddenCount > 0 && (
+            <div className="mb-4 flex items-center gap-2 text-[10px] text-muted-foreground">
+              <EyeOff className="h-3 w-3" aria-hidden />
+              {!showDirect && <span>{hiddenCount} dashboard {hiddenCount === 1 ? "read" : "reads"} hidden</span>}
+              <button onClick={() => setShowDirect((v) => !v)} className="rounded px-1.5 py-0.5 text-sky-300 hover:bg-accent/20">
+                {showDirect ? "Hide dashboard reads" : "Show dashboard reads"}
+              </button>
+            </div>
+          )}
           {chipFilter && (
             <div className="mb-4 flex items-center gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-border/40 bg-card/40 px-2.5 py-1">

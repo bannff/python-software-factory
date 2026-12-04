@@ -1,4 +1,5 @@
 import type { TimelineEntry } from "@/lib/types";
+import { parseOrigin } from "@/lib/timeline-origin";
 
 // Flat row shape returned by graph_list_recent_tool_invocations
 // (bd python-factory-c39g). Each row is a dict, NOT a Cypher
@@ -81,6 +82,7 @@ export function mapTimelineHistoryRows(
       principal_id,
       args_summary,
       caller,
+      origin: parseOrigin(row.origin),
       result_summary,
     };
   });

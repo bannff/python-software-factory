@@ -121,6 +121,8 @@ export interface TimelineEntry {
   args_summary?: Record<string, unknown>;
   /** Who invoked the tool (from envelope context) */
   caller?: string;
+  /** What caused the call; missing on rows stored before origins existed */
+  origin?: "workflow" | "agent" | "direct";
   /** Bounded extraction of key output fields */
   result_summary?: Record<string, unknown>;
 }
