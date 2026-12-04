@@ -1,7 +1,7 @@
 """The Games view shows each game once and only activity for games that still exist."""
 
 from factory.games.mcp.dashboard_summary import _live_activity
-from factory.games.mcp.views_streams import _activity_stream
+from factory.games.mcp.views_streams import _activity_stream, _graph_context_stream
 
 
 def test_activity_for_deleted_games_is_dropped_and_rows_name_the_game_type() -> None:
@@ -19,3 +19,7 @@ def test_activity_rows_show_the_game_type_and_no_run_field() -> None:
     props = _activity_stream()["props"]
     assert props["item_layout"]["subtitle"] == "$.game_type"
     assert "Run" not in [m["label"] for m in props["detail"]["metadata"]]
+
+
+def test_graph_context_hides_when_empty() -> None:
+    assert _graph_context_stream()["props"]["hide_when_empty"] is True
