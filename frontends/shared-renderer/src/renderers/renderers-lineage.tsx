@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, Link2 } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { cn } from "../lib/utils";
 import type { RendererProps } from "./renderer-types";
 import { resolve } from "./renderers-item-list-utils";
 import { useToolData } from "./use-tool-data";
+import { shortValue, typeLabel, words } from "./renderers-lineage-labels";
 
 const MAX_NODES = 100;
 
@@ -55,6 +56,9 @@ export function normalizeLineageData(raw: unknown): LineageData {
   };
 }
 
+const valueOf = (item: LineageNode) => item.entity_id ?? item.source_ref ?? item.node_id;
+const nameOf = (item: LineageNode | undefined) => item ? `${typeLabel(item.entity_type)} ${shortValue(valueOf(item))}` : "";
+
 function layersFor(data: LineageData): LineageNode[][] {
   const byId = new Map(data.nodes.map((node) => [node.node_id, node]));
   const incoming = new Map(data.nodes.map((node) => [node.node_id, 0]));
@@ -98,6 +102,7 @@ export function LineageRenderer({ node }: RendererProps) {
     ? resolve(raw as Record<string, unknown>, data_path) : raw;
   const data = normalizeLineageData(selected);
   const layers = layersFor(data);
+  const byId = new Map(data.nodes.map((item) => [item.node_id, item]));
 
   if (loading) return <div className="h-48 animate-pulse rounded-lg border bg-muted/40" />;
   if (error) return <p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">{error}</p>;
@@ -112,31 +117,35 @@ export function LineageRenderer({ node }: RendererProps) {
           Showing at most {MAX_NODES} nodes; {data.dropped_edges} dangling or truncated edges omitted.
         </div>
       )}
-      <div className="flex min-w-max items-start gap-6 overflow-x-auto" data-testid="lineage-layers">
+      <div className="flex items-start gap-6 overflow-x-auto pb-1" data-testid="lineage-layers">
         {layers.map((layer, index) => (
-          <div key={index} className="w-56 shrink-0 space-y-2" data-layer={index}>
+          <div key={index} className="w-48 shrink-0 space-y-2" data-layer={index}>
             {layer.map((item) => (
               <article key={item.node_id} className="rounded-md border bg-card p-3">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{item.entity_type ?? "Entity"}</p>
-                <p className="truncate text-sm font-semibold" title={item.source_ref}>{item.entity_id ?? item.source_ref ?? item.node_id}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{item.source}</p>
-                {item.evidence && <p className="mt-2 text-xs">{item.evidence}</p>}
+                <p className="text-xs text-muted-foreground">{typeLabel(item.entity_type)}</p>
+                <p className="truncate font-mono text-sm font-semibold" title={valueOf(item)}>{shortValue(valueOf(item))}</p>
               </article>
             ))}
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {data.edges.map((edge) => (
-          <span key={`${edge.source}:${edge.target}:${edge.relation}`} className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs">
-            <Link2 className="h-3 w-3" />{edge.relation ?? "RELATED"}
-          </span>
-        ))}
-      </div>
+      {data.edges.length > 0 && (
+        <ul className="space-y-1 text-xs" data-testid="lineage-links">
+          {data.edges.map((edge) => (
+            <li key={`${edge.source}:${edge.target}:${edge.relation}`} className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+              <span className="text-foreground">{nameOf(byId.get(edge.source))}</span>
+              <ArrowRight className="h-3 w-3" aria-hidden />
+              <span>{words(edge.relation ?? "related to")}</span>
+              <ArrowRight className="h-3 w-3" aria-hidden />
+              <span className="text-foreground">{nameOf(byId.get(edge.target))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {data.missing_links.length > 0 && (
-        <div className="text-xs text-muted-foreground">
-          Missing links: {data.missing_links.flatMap((item) => item.kinds ?? []).join(", ")}
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Not linked yet: {[...new Set(data.missing_links.flatMap((item) => item.kinds ?? []))].map(words).join(", ")}
+        </p>
       )}
     </section>
   );
