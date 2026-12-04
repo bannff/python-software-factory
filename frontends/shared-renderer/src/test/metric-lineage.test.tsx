@@ -63,7 +63,7 @@ describe("Lineage", () => {
     );
     expect(screen.getByText("run-a")).toBeTruthy();
     expect(screen.getByText("run-b")).toBeTruthy();
-    expect(screen.getByText(/Missing links: dataset/)).toBeTruthy();
+    expect(screen.getByText("Not linked yet: dataset")).toBeTruthy();
   });
 
   it("loads generic tool data through data_path", async () => {
