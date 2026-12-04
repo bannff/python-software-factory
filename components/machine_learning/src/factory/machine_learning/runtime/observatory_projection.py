@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .observatory_presentation import present_source, progress_series
 from .observatory_tracking import SOURCE_NAME, tracked_experiment_rows
 
 _PRIMARY = ("auroc", "f1", "accuracy")
@@ -162,12 +163,9 @@ def build_summary(sources: list[dict[str, Any]]) -> dict[str, Any]:
     health = "error" if all(value == "error" for value in healths) else (
         "degraded" if any(value != "healthy" for value in healths) else "healthy"
     )
-    series = [{"label": str(r.get("experiment_name") or r.get("run_id"))[:18], "value": r.get("primary_value", 0), "timestamp": r.get("timestamp", "")} for r in reversed(runs[:10])]
-    if not series and learning:
-        series = [{"label": str(r.get("display_title") or r.get("run_id"))[:18], "value": r.get("score"), "timestamp": r.get("updated_at", "")} for r in reversed(learning[:10]) if isinstance(r.get("score"), (int, float))]
     return {
         "population_state": state, "health": health, "message": message,
-        "sources": [{k: v for k, v in source.items() if k != "value"} for source in sources],
+        "sources": [present_source(source) for source in sources],
         "overview": {
             "training_runs": len(runs) if training_value is not None else None,
             "experiments": len(experiments) if experiments_known else None,
@@ -177,7 +175,7 @@ def build_summary(sources: list[dict[str, Any]]) -> dict[str, Any]:
             "regressions": sum(row["regression_state"] == "regressed" for row in experiments) if training_value is not None else None,
             "learning_runs": len(learning) if learning is not None else None,
         },
-        "series": series, "attention": _attention(runs, learning or []),
+        "series": progress_series(runs, learning), "attention": _attention(runs, learning or []),
         "training_runs": runs, "experiments": experiments, "models": models,
         "fine_tuning_jobs": fine_jobs or [], "learning_runs": learning or [],
     }
