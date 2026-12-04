@@ -8,7 +8,9 @@ import pytest
 from pydantic import ValidationError
 
 from factory.graph.runtime.adapters.networkx_adapter import NetworkXGraph
-from factory.graph.runtime.provenance_models import GraphRelationshipWrite, immutable_digest
+from factory.graph.runtime.provenance_models import (
+    DurableSourcePage, GraphRelationshipWrite, immutable_digest, source_page_digest,
+)
 
 
 def _write(**update: str) -> GraphRelationshipWrite:
@@ -29,7 +31,22 @@ def test_untyped_write_keeps_its_pre_kind_digest() -> None:
     assert immutable_digest(_write(target_kind="ToolCall")) != expected
 
 
-@pytest.mark.parametrize("kind", ["toolcall", "Tool Call", "X`) DETACH DELETE n //", "A" * 65])
+def test_untyped_rebuild_page_keeps_its_pre_kind_digest() -> None:
+    page = DurableSourcePage(
+        snapshot_id="s", snapshot_digest="d", ordinal_start=0, records=(_write(),),
+    )
+    legacy = {
+        "snapshot_id": "s", "snapshot_digest": "d", "ordinal_start": 0,
+        "records": [_write().model_dump(mode="json", exclude={"source_kind", "target_kind"})],
+        "next_cursor": None,
+    }
+    expected = hashlib.sha256(
+        json.dumps(legacy, sort_keys=True, separators=(",", ":"), default=str).encode()
+    ).hexdigest()
+    assert source_page_digest(page) == expected
+
+
+@pytest.mark.parametrize("kind", ["Node", "ProvenanceTombstone", "ProvenanceCheckpoint", "toolcall", "Tool Call", "X`) DETACH DELETE n //", "A" * 65])
 def test_kind_must_be_a_label_identifier(kind: str) -> None:
     with pytest.raises(ValidationError):
         _write(target_kind=kind)

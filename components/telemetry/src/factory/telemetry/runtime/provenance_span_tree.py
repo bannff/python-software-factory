@@ -17,11 +17,26 @@ _KEPT_ATTRIBUTES = (
 )
 
 
+# Evals tools that execute an evaluation; the rest are reads (lists, gets).
+_EVAL_RUN_TOOLS = ("evals_evaluate", "evals_run_", "evals_record_run",
+                   "evals_review_and_record", "evals_sop_run", "evaluate_output")
+
+
+def _is_eval_run(attributes: Mapping[str, Any]) -> bool:
+    tool = attributes.get("tool.name")
+    return (
+        attributes.get("brick.name") == "evals"
+        and isinstance(tool, str) and tool.startswith(_EVAL_RUN_TOOLS)
+    )
+
+
 def span_kind(name: str, attributes: Mapping[str, Any]) -> str:
     """Classify a span from its name and GenAI / MCP instrumentation attributes."""
     operation = attributes.get("gen_ai.operation.name")
-    if attributes.get("brick.name") == "evals":
+    if _is_eval_run(attributes):
         return "EvalRun"
+    if attributes.get("brick.name") == "agent" and attributes.get("tool.name") == "chat_stream":
+        return "ChatTurn"
     if operation == "invoke_agent" or name.startswith("invoke_agent"):
         return "AgentRun"
     if operation == "execute_tool" or name.startswith("execute_tool") or "tool.name" in attributes:
@@ -35,12 +50,14 @@ def span_kind(name: str, attributes: Mapping[str, Any]) -> str:
 
 def _is_polling_noise(record: TelemetryStoredRecord) -> bool:
     # A root MCP tool span has no agent or workflow above it: UI reads and
-    # health checks. Evals are kept because a run is meaningful on its own.
+    # health checks. Agent-brick roots (the AG-UI chat turn, which parents the
+    # Strands spans) and eval runs are meaningful on their own, so they stay.
     attributes = record.item.attributes
     return (
         record.item.parent_span_id is None
         and "brick.name" in attributes
-        and attributes.get("brick.name") != "evals"
+        and attributes.get("brick.name") != "agent"
+        and not _is_eval_run(attributes)
     )
 
 

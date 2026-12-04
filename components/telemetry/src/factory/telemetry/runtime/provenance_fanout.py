@@ -34,7 +34,12 @@ def _payload(
         payload = span_tree_payload(record, context)
     else:
         payload = GraphRelationshipPayload.from_record(record, context)
-    return None if payload is None else payload.model_dump(mode="json")
+    if payload is None:
+        return None
+    # Empty kinds are omitted so graph servers without endpoint kinds still accept it.
+    content = payload.model_dump(mode="json")
+    return {key: value for key, value in content.items()
+            if key not in ("source_kind", "target_kind") or value}
 
 
 def fan_out(

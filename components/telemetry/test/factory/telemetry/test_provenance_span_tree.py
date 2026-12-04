@@ -19,7 +19,7 @@ from factory.telemetry.runtime.provenance_runtime import TelemetryProvenanceRunt
 from factory.telemetry.runtime.provenance_span_tree import span_kind
 from factory.telemetry.runtime.provenance_store import JsonProvenanceStore
 
-AGENT, CYCLE, TOOL, MODEL, POLL = ("1" * 16, "2" * 16, "3" * 16, "4" * 16, "5" * 16)
+TURN, AGENT, CYCLE, TOOL, MODEL, POLL = ("6" * 16, "1" * 16, "2" * 16, "3" * 16, "4" * 16, "5" * 16)
 CONTEXT = AuthenticatedTelemetryContext(
     tenant_id="t", producer_id="p", principal_id="u",
     visibility="internal", source_namespace="ns",
@@ -32,7 +32,9 @@ CONTEXT = AuthenticatedTelemetryContext(
     ("chat", {"gen_ai.operation.name": "chat"}, "ModelCall"),
     ("execute_tool calculator", {"gen_ai.tool.name": "calculator"}, "ToolCall"),
     ("mcp.tool", {"brick.name": "memory", "tool.name": "memory_search"}, "ToolCall"),
-    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_run"}, "EvalRun"),
+    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_evaluate"}, "EvalRun"),
+    ("mcp.tool", {"brick.name": "evals", "tool.name": "evals_list_runs"}, "ToolCall"),
+    ("brick.tool.agent.chat_stream", {"brick.name": "agent", "tool.name": "chat_stream"}, "ChatTurn"),
     ("something.else", {}, "Span"),
 ])
 def test_span_kind(name: str, attributes: dict, kind: str) -> None:
@@ -79,7 +81,10 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
         ),),
     ))
     items = [
-        _span(trace, AGENT, None, "invoke_agent a", run_id="run-7",
+        # The AG-UI chat turn is a root MCP-style span that parents the Strands spans.
+        _span(trace, TURN, None, "brick.tool.agent.chat_stream", run_id="run-7",
+              **{"brick.name": "agent", "tool.name": "chat_stream"}),
+        _span(trace, AGENT, TURN, "invoke_agent a",
               **{"gen_ai.operation.name": "invoke_agent", "gen_ai.input.messages": "secret"}),
         _span(trace, CYCLE, AGENT, "execute_event_loop_cycle"),
         _span(trace, MODEL, CYCLE, "chat", **{"gen_ai.operation.name": "chat"}),
@@ -103,6 +108,7 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
     kinds = {node: data.get("type") for node, data in graph.nodes(data=True)}
     assert kinds == {
         f"trace:ns:{trace}": "Trace",
+        f"span:ns:{trace}:{TURN}": "ChatTurn",
         f"span:ns:{trace}:{AGENT}": "AgentRun",
         f"span:ns:{trace}:{CYCLE}": "AgentCycle",
         f"span:ns:{trace}:{MODEL}": "ModelCall",
@@ -111,9 +117,10 @@ def test_agent_trace_becomes_typed_tree_and_polling_is_skipped(
     edges = {(s.rsplit(":", 1)[-1], t.rsplit(":", 1)[-1], d["type"])
              for s, t, d in graph.edges(data=True)}
     assert edges == {
-        (trace, AGENT, "INVOKED"), (AGENT, CYCLE, "INVOKED"),
+        (trace, TURN, "INVOKED"), (TURN, AGENT, "INVOKED"), (AGENT, CYCLE, "INVOKED"),
         (CYCLE, MODEL, "INVOKED"), (CYCLE, TOOL, "INVOKED"),
     }
-    root = next(d for _s, t, d in graph.edges(data=True) if t.endswith(AGENT))
-    assert root["browse_metadata"]["run_id"] == "run-7"
-    assert "gen_ai.input.messages" not in root["browse_metadata"]["attributes"]
+    def into(span: str) -> dict:
+        return next(d for _s, t, d in graph.edges(data=True) if t.endswith(span))
+    assert into(TURN)["browse_metadata"]["run_id"] == "run-7"
+    assert "gen_ai.input.messages" not in into(AGENT)["browse_metadata"]["attributes"]

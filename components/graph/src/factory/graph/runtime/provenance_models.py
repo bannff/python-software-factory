@@ -14,6 +14,8 @@ from factory.mcp_utils.interface import is_bounded_json
 VisibilityScope = Annotated[
     str, StringConstraints(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
 ]
+# Labels the provenance machinery itself owns; data nodes must never carry them.
+_RESERVED_KINDS = frozenset({"Node", "ProvenanceTombstone", "ProvenanceCheckpoint"})
 # Empty means "leave the endpoint node untyped"; otherwise it becomes a label.
 EndpointKind = Annotated[
     str, StringConstraints(max_length=64, pattern=r"^(|[A-Z][A-Za-z0-9]*)$")
@@ -36,6 +38,13 @@ class GraphRelationshipWrite(GraphProvenanceModel):
     browse_metadata: dict[str, JsonValue] = Field(default_factory=dict)
     source_kind: EndpointKind = ""
     target_kind: EndpointKind = ""
+
+    @field_validator("source_kind", "target_kind")
+    @classmethod
+    def not_reserved(cls, value: str) -> str:
+        if value in _RESERVED_KINDS:
+            raise ValueError(f"endpoint kind {value!r} is reserved for graph internals")
+        return value
 
     @field_validator("browse_metadata")
     @classmethod
@@ -122,13 +131,17 @@ def relationship_id(write: GraphRelationshipWrite) -> str:
     return "rel-" + hashlib.sha256(_canonical(identity).encode()).hexdigest()
 
 
-def immutable_digest(write: GraphRelationshipWrite) -> str:
-    content = write.model_dump(mode="json")
-    # Untyped writes keep the digest they had before endpoint kinds existed.
+def _legacy_content(record: GraphProvenanceModel) -> dict:
+    content = record.model_dump(mode="json")
+    # Untyped writes keep the digests they had before endpoint kinds existed.
     for key in ("source_kind", "target_kind"):
-        if not content[key]:
+        if content.get(key) == "":
             del content[key]
-    return hashlib.sha256(_canonical(content).encode()).hexdigest()
+    return content
+
+
+def immutable_digest(write: GraphRelationshipWrite) -> str:
+    return hashlib.sha256(_canonical(_legacy_content(write)).encode()).hexdigest()
 
 
 def source_key(source_system: str, source_identity: str) -> str:
@@ -148,7 +161,7 @@ def source_page_digest(page: DurableSourcePage) -> str:
         "snapshot_id": page.snapshot_id,
         "snapshot_digest": page.snapshot_digest,
         "ordinal_start": page.ordinal_start,
-        "records": [record.model_dump(mode="json") for record in page.records],
+        "records": [_legacy_content(record) for record in page.records],
         "next_cursor": page.next_cursor,
     }
     return hashlib.sha256(_canonical(value).encode()).hexdigest()
