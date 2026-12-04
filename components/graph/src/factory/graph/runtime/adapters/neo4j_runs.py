@@ -27,7 +27,7 @@ _INVOCATION_FIELDS = (
     "t.args_summary AS args_summary, t.caller AS caller, "
     "t.result_summary AS result_summary, "
     "t.session_id AS invocation_session_id, "
-    "t.principal_id AS principal_id, "
+    "t.principal_id AS principal_id, t.origin AS origin, "
     "s.id AS session_id, s.agent_id AS session_agent_id, "
     "s.principal_id AS session_principal_id"
 )

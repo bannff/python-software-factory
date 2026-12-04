@@ -34,7 +34,7 @@ def _summarize_result(result: Any) -> dict[str, Any]:
     return summary
 
 
-def _read_live_context() -> tuple[str, str | None, str | None]:
+def _read_live_context() -> tuple[str, str | None, str | None, str]:
     try:
         from factory.mcp_utils.interface import get_envelope
         env = get_envelope() or {}
@@ -46,9 +46,11 @@ def _read_live_context() -> tuple[str, str | None, str | None]:
                 workflow_run_id = get_workflow_run_id()
             except Exception:
                 pass
-        return caller, env.get("session_id"), workflow_run_id
+        from factory.mcp_utils.interface import call_origin
+        origin = call_origin(run_id=workflow_run_id, session_id=env.get("session_id"), agent_id=env.get("agent_id"))
+        return caller, env.get("session_id"), workflow_run_id, origin
     except Exception:
-        return "unknown", None, None
+        return "unknown", None, None, "direct"
 
 
 def _span(brick: str, tool: str):
@@ -118,7 +120,7 @@ def _emit(brick_name: str, tool_name: str, success: bool, t0: float,
           exc: Exception | None = None, *, kwargs: dict | None = None,
           result: Any = None) -> None:
     """Send projections, never raw tool values or exception text, to sinks."""
-    caller, session_id, workflow_run_id = _read_live_context()
+    caller, session_id, workflow_run_id, origin = _read_live_context()
     args_summary = _summarize_args(kwargs or {})
     result_summary = _summarize_result(result) if result is not None else None
     error = type(exc).__name__ if exc else None
@@ -131,7 +133,7 @@ def _emit(brick_name: str, tool_name: str, success: bool, t0: float,
         pass
     try:
         event: dict[str, Any] = {"brick": brick_name, "tool": tool_name,
-            "success": success, "latency_ms": latency_ms, "ts": time.time()}
+            "success": success, "latency_ms": latency_ms, "ts": time.time(), "origin": origin}
         for key, value in (("args_summary", args_summary), ("caller", caller),
                            ("session_id", session_id), ("workflow_run_id", workflow_run_id),
                            ("result_summary", result_summary)):

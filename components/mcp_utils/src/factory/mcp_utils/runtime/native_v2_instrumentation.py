@@ -8,6 +8,7 @@ from typing import Any, Callable
 from uuid import uuid4
 
 from .. import event_bus
+from ..call_origin import call_origin
 from ..context import get_envelope
 from ..protected_persistence import (
     is_protected_operation,
@@ -101,6 +102,7 @@ def _context() -> dict[str, Any]:
         "workflow_run_id": run_id,
         "correlation_id": correlation or run_id,
         "parent_invocation_id": _INVOCATION.get(),
+        "origin": call_origin(run_id=run_id, session_id=env.get("session_id"), agent_id=env.get("agent_id")),
     }
 
 

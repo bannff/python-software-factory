@@ -57,11 +57,11 @@ def _normalize_event(props: dict[str, Any]) -> dict[str, Any] | None:
     if workflow_run_id is not None:
         evt["workflow_run_id"] = workflow_run_id
     # Pass through enrichment fields (parse JSON strings from Neo4j)
-    for key in ("args_summary", "caller", "result_summary"):
+    for key in ("args_summary", "caller", "result_summary", "origin"):
         val = props.get(key)
         if val is None:
             continue
-        if isinstance(val, str) and key != "caller":
+        if isinstance(val, str) and key in ("args_summary", "result_summary"):
             try:
                 import json
                 val = json.loads(val)

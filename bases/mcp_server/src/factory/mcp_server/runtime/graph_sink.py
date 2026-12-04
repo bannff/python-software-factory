@@ -19,7 +19,7 @@ from queue import SimpleQueue, Empty
 from typing import Any
 from uuid import uuid4
 
-from factory.mcp_utils.interface import graph_sink_enabled
+from factory.mcp_utils.interface import call_origin, graph_sink_enabled
 
 from . import _graph_sink_lineage as _lineage
 from . import _graph_sink_writers as _w
@@ -177,6 +177,7 @@ def materialize(
                 invocation_type, args_summary, caller, result_summary,
                 sequence=sequence,
             )
+            props["origin"] = call_origin(run_id=workflow_run_id, session_id=session_id, agent_id=agent_id)
             _lineage.write_invocation_with_lineage(
                 _proxy_call_graph, entity_id, props, brick_name,
                 session_id, principal_id, agent_id, workflow_run_id,
