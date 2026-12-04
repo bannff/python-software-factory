@@ -32,6 +32,9 @@ os.environ.setdefault(
     str(Path(__file__).resolve().parents[2] / ".storage" / "agent-config"),
 )
 os.environ.setdefault("TELEMETRY_REQUIRED", "1")
+# Tool invocations reach the graph through the legacy sink until typed
+# telemetry mappings cover agent runs, tool calls and evals (#543).
+os.environ.setdefault("TELEMETRY_GRAPH_SINK", "1")
 
 # bd:python-factory-gtyb7 — promote the namespaced deployment profile to
 # AWS_PROFILE before any brick import builds a boto3 default session.

@@ -101,12 +101,17 @@ def _matches_target(result: Any, target: MaterializationTarget) -> bool:
     if result is True:
         return True
     if isinstance(result, str):
-        return result == target.version
+        return _version_matches(result, target.version)
     payload = _success_payload(result)
     if isinstance(payload, Mapping):
         version = payload.get("version") or payload.get("target_version")
-        return version == target.version
+        return isinstance(version, str) and _version_matches(version, target.version)
     return False
+
+
+def _version_matches(actual: str, pinned: str) -> bool:
+    # A mapping pins a contract major ("1"); bricks report full semver ("1.0.0").
+    return actual == pinned or actual.startswith(pinned + ".")
 
 
 def _has_capability(schema: Any, target: MaterializationTarget) -> bool:
