@@ -86,7 +86,8 @@ export function useGraphData(scoped = false) {
       })).filter((link) => link.source && link.target);
       setData({ nodes, links });
     } catch (err) {
-      if (request === requestRef.current) setError(err instanceof Error ? err.message : "Failed to load run topology");
+      // The server's code (e.g. tool_execution_failed) means nothing to a person; the old graph would mislead.
+      if (request === requestRef.current) { setData({ nodes: [], links: [] }); setError("Couldn't open this run."); }
     } finally {
       if (request === requestRef.current) { setLoading(false); setHasLoaded(true); }
     }
@@ -150,6 +151,7 @@ export function useGraphData(scoped = false) {
     const result = unwrap(await callTool("graph_list_recent_runs", { limit })) as EntityPayload;
     return ((result?.runs ?? []) as EntityPayload[]).map((run) => ({
       run_id: String(run.run_id ?? ""), status: String(run.status ?? "unknown"), started_at: String(run.started_at ?? ""),
+      workflow: String(run.workflow_type || run.workflow_id || "") || undefined,
     })).filter((run) => run.run_id);
   }, []);
 

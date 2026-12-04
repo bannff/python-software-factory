@@ -11,6 +11,7 @@ export interface RunEntry {
   run_id: string;
   status: string;
   started_at: string;
+  workflow?: string;
 }
 
 interface RunsSelectorProps {
@@ -19,6 +20,9 @@ interface RunsSelectorProps {
   onFocusRun: (runId: string) => void;
   onClear: () => void;
 }
+
+const shortId = (runId: string) => `Run ${runId.slice(0, 8)}`;
+const runName = (run: RunEntry) => run.workflow ?? shortId(run.run_id);
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -43,6 +47,9 @@ export function RunsSelector({ listRecentRuns, focusedRunId, onFocusRun, onClear
     if (open) void refresh();
   }, [open, refresh]);
 
+  const focusedRun = runs.find((run) => run.run_id === focusedRunId);
+  const triggerLabel = focusedRunId ? (focusedRun ? runName(focusedRun) : shortId(focusedRunId)) : "Runs / Workflows";
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -57,7 +64,7 @@ export function RunsSelector({ listRecentRuns, focusedRunId, onFocusRun, onClear
           )}
         >
           <Circle className={cn("h-2 w-2 fill-current", focusedRunId ? "text-sky-400" : "text-muted-foreground/40")} />
-          <span className="truncate">{focusedRunId ? focusedRunId : "Runs / Workflows"}</span>
+          <span className="truncate" title={focusedRunId ?? undefined}>{triggerLabel}</span>
           <ChevronDown className="h-3 w-3 shrink-0" />
         </button>
       </Popover.Trigger>
@@ -99,7 +106,7 @@ export function RunsSelector({ listRecentRuns, focusedRunId, onFocusRun, onClear
                 )}
               >
                 <RunStatusIcon status={run.status} />
-                <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{run.run_id}</span>
+                <span className="min-w-0 flex-1 truncate text-[11px]">{runName(run)}</span>
                 <span className="text-[9px] text-muted-foreground">{formatTime(run.started_at)}</span>
               </button>
             ))}
