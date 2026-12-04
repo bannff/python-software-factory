@@ -16,8 +16,10 @@ const UPSTREAM_HOSTS = new Set([
 ]);
 const REQUEST_HEADERS = [
   "accept", "content-type", "last-event-id",
-  "mcp-protocol-version", "mcp-session-id",
+  "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name",
 ];
+// The server checks these against the request body; dropping them gets a 400.
+const REQUEST_HEADER_PREFIXES = ["mcp-param-"];
 const RESPONSE_HEADERS = [
   "content-type", "mcp-protocol-version", "mcp-session-id",
   "retry-after", "www-authenticate",
@@ -62,7 +64,7 @@ export async function proxyLocalApi(
     const target = new URL(pathname, config.apiUrl);
     target.search = req.nextUrl.search;
     const upstream = await fetchWithCredentials(target, {
-      method: req.method, headers: selectedHeaders(req.headers, REQUEST_HEADERS), body,
+      method: req.method, headers: selectedHeaders(req.headers, REQUEST_HEADERS, REQUEST_HEADER_PREFIXES), body,
       cache: "no-store", redirect: "manual", signal: req.signal,
     }, config.credentials);
     if (upstream === null) return failure(502, "Local backend is unavailable");
@@ -135,12 +137,15 @@ function localConfig(): { apiUrl: URL; credentials: LocalCredential[] } | NextRe
   }
 }
 
-function selectedHeaders(source: Headers, names: string[]): Headers {
+function selectedHeaders(source: Headers, names: string[], prefixes: string[] = []): Headers {
   const selected = new Headers();
   for (const name of names) {
     const value = source.get(name);
     if (value !== null) selected.set(name, value);
   }
+  source.forEach((value, name) => {
+    if (prefixes.some((prefix) => name.startsWith(prefix))) selected.set(name, value);
+  });
   return selected;
 }
 
