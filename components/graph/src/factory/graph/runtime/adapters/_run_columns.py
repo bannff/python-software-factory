@@ -22,5 +22,5 @@ _FINDING_SCALAR_PROPS = (
 _INVOCATION_SCALAR_PROPS = (
     "tool_name", "success", "latency_ms", "created_at",
     "error", "workflow_run_id", "args_summary", "caller", "result_summary",
-    "session_id", "principal_id", "sequence",
+    "session_id", "principal_id", "sequence", "origin",
 )

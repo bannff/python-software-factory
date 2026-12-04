@@ -66,6 +66,7 @@ from .runtime.tool_catalog import CatalogTool, ToolCatalog
 from .runtime.tool_failure import TypedToolFailure
 from .runtime.tool_result import ToolResult, fail, ok
 from .poll_noise import POLL_NOISE
+from .call_origin import CallOrigin, call_origin
 from .serialization import make_serializable
 from .server import make_lazy_runner
 from .tools import get_tool_map
@@ -115,7 +116,7 @@ __all__ = [
     "set_internal_invocation_claims", "reset_internal_invocation_claims",
     "get_internal_invocation_claims", "begin_service_invocation",
     "acquire_service_entry", "end_service_invocation", "authorize_service_boundary",
-    "cors_options", "cors_origins", "JsonObject", "JsonArray", "WireDatetime", "POLL_NOISE",
+    "cors_options", "cors_origins", "JsonObject", "JsonArray", "WireDatetime", "POLL_NOISE", "CallOrigin", "call_origin",
     "get_infra", "get_neo4j_config", "get_tool_map", "make_serializable",
     "make_lazy_runner", "normalize_correlation", "merge_correlation_fields",
     "correlation_attributes", "build_event_publish_input", "set_envelope",
