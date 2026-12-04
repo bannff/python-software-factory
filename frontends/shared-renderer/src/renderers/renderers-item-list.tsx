@@ -112,11 +112,15 @@ export function ItemListRenderer({ node }: RendererProps) {
   const statsText = useMemo(() => {
     if (!p.header?.stats_map || !statsRaw) return "";
     const parts: string[] = [];
+    let anyNonZero = false;
     for (const [label, path] of Object.entries(p.header.stats_map)) {
       const v = resolve(statsRaw as Record<string, unknown>, path);
-      if (v != null) parts.push(`${v} ${label}`);
+      if (v == null) continue;
+      if (v !== 0) anyNonZero = true;
+      parts.push(`${v} ${label}`);
     }
-    return parts.join(" · ");
+    // A row of zeros only repeats the empty state below it.
+    return anyNonZero ? parts.join(" · ") : "";
   }, [statsRaw, p.header?.stats_map]);
 
   const badgeColorMap = useMemo(() => {
