@@ -26,6 +26,7 @@ describe("ItemList header stats", () => {
     mount({ total: 0, rewarded: 0 });
     await screen.findByText("No learning runs yet.");
     expect(screen.queryByText(/0 runs/)).toBeNull();
+    expect(screen.queryByTestId("item-list-header")).toBeNull();
   });
 
   it("shows the stats line once any count is non-zero", async () => {
