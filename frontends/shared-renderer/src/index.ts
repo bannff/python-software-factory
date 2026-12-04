@@ -15,6 +15,7 @@ export type { ReactAdapterNode, RendererProps } from "./renderers/renderer-types
 
 // Data seam (new in Track 6).
 export { unwrapToolResult } from "./tool-result";
+export { LOAD_FAILED, readableToolError } from "./tool-error";
 export { useToolData } from "./renderers/use-tool-data";
 export type { BridgeAdapter } from "./bridge-adapter";
 export { BridgeAdapterProvider, useBridge, useBridgeOptional } from "./bridge-adapter-context";

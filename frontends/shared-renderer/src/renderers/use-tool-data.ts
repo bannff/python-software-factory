@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { unwrapToolResult } from "../tool-result";
+import { LOAD_FAILED, readableToolError } from "../tool-error";
 import { useBridge } from "../bridge-adapter-context";
 import { useRegisterRefetch } from "../actions/invalidation-context";
 
@@ -88,7 +89,9 @@ export function useToolData(
 
     // All attempts exhausted
     if (!controller.signal.aborted) {
-      setError(`${lastErr ?? `${toolName} failed`} (${attempts} attempts)`);
+      // The raw detail (bodies, tool names) helps a developer, not a reader.
+      console.warn(`[useToolData] ${toolName} failed after ${attempts} attempts:`, lastErr);
+      setError(readableToolError(lastErr) ?? LOAD_FAILED);
       setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
