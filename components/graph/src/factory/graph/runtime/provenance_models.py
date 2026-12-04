@@ -38,6 +38,8 @@ class GraphRelationshipWrite(GraphProvenanceModel):
     browse_metadata: dict[str, JsonValue] = Field(default_factory=dict)
     source_kind: EndpointKind = ""
     target_kind: EndpointKind = ""
+    # Human name for a typed target node, e.g. the tool or model it stands for.
+    target_name: str = Field(default="", max_length=256)
 
     @field_validator("source_kind", "target_kind")
     @classmethod
@@ -134,7 +136,7 @@ def relationship_id(write: GraphRelationshipWrite) -> str:
 def _legacy_content(record: GraphProvenanceModel) -> dict:
     content = record.model_dump(mode="json")
     # Untyped writes keep the digests they had before endpoint kinds existed.
-    for key in ("source_kind", "target_kind"):
+    for key in ("source_kind", "target_kind", "target_name"):
         if content.get(key) == "":
             del content[key]
     return content

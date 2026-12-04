@@ -26,6 +26,9 @@ def _key(record: TelemetryStoredRecord, mapping: MaterializationMapping, index: 
     return base if mapping.max_fan_out == 1 else f"{base}:{index}"
 
 
+_OPTIONAL_FIELDS = ("source_kind", "target_kind", "target_name")
+
+
 def _payload(
     mapping: MaterializationMapping, record: TelemetryStoredRecord,
     context: AuthenticatedTelemetryContext,
@@ -39,7 +42,7 @@ def _payload(
     # Empty kinds are omitted so graph servers without endpoint kinds still accept it.
     content = payload.model_dump(mode="json")
     return {key: value for key, value in content.items()
-            if key not in ("source_kind", "target_kind") or value}
+            if key not in _OPTIONAL_FIELDS or value}
 
 
 def fan_out(

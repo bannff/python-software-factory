@@ -158,15 +158,16 @@ def test_endpoint_kind_labels_and_upgrades_placeholders(graph_and_prefix) -> Non
     })
     second = _write(prefix, 2).model_copy(update={
         "source_endpoint": f"{prefix}trace", "target_endpoint": parent,
-        "source_kind": "Trace", "target_kind": "AgentRun",
+        "source_kind": "Trace", "target_kind": "AgentRun", "target_name": "helper",
     })
     assert graph.write_relationship(first).status == "created"
     assert graph.write_relationship(second).status == "created"
     with graph._get_driver().session(database=graph._database) as session:
         rows = session.run(
-            "MATCH (n) WHERE n.id STARTS WITH $p RETURN n.id AS id, labels(n) AS labels",
+            "MATCH (n) WHERE n.id STARTS WITH $p RETURN n.id AS id, labels(n) AS labels, n.name AS name",
             p=prefix,
         ).data()
-    assert {row["id"]: row["labels"] for row in rows} == {
-        child: ["ToolCall"], parent: ["AgentRun"], f"{prefix}trace": ["Trace"],
+    assert {row["id"]: (row["labels"], row["name"]) for row in rows} == {
+        child: (["ToolCall"], None), parent: (["AgentRun"], "helper"),
+        f"{prefix}trace": (["Trace"], None),
     }

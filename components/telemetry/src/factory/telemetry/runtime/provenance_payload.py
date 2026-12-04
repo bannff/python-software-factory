@@ -25,6 +25,7 @@ class GraphRelationshipPayload(ProvenanceModel):
     browse_metadata: dict[str, JsonValue] = Field(default_factory=dict)
     source_kind: str = Field(default="", max_length=64)
     target_kind: str = Field(default="", max_length=64)
+    target_name: str = Field(default="", max_length=256)
 
     @classmethod
     def from_record(

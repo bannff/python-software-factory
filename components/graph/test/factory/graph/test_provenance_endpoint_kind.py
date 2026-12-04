@@ -23,7 +23,7 @@ def _write(**update: str) -> GraphRelationshipWrite:
 
 def test_untyped_write_keeps_its_pre_kind_digest() -> None:
     write = _write()
-    legacy = write.model_dump(mode="json", exclude={"source_kind", "target_kind"})
+    legacy = write.model_dump(mode="json", exclude={"source_kind", "target_kind", "target_name"})
     expected = hashlib.sha256(
         json.dumps(legacy, sort_keys=True, separators=(",", ":"), default=str).encode()
     ).hexdigest()
@@ -37,7 +37,7 @@ def test_untyped_rebuild_page_keeps_its_pre_kind_digest() -> None:
     )
     legacy = {
         "snapshot_id": "s", "snapshot_digest": "d", "ordinal_start": 0,
-        "records": [_write().model_dump(mode="json", exclude={"source_kind", "target_kind"})],
+        "records": [_write().model_dump(mode="json", exclude={"source_kind", "target_kind", "target_name"})],
         "next_cursor": None,
     }
     expected = hashlib.sha256(
@@ -56,6 +56,6 @@ def test_networkx_types_placeholders_but_never_retypes_entities() -> None:
     graph = NetworkXGraph()
     nx_graph = graph._get_graph()
     nx_graph.add_node("a", type="WorkflowRun")
-    graph.write_relationship(_write(source_kind="Trace", target_kind="ToolCall"))
+    graph.write_relationship(_write(source_kind="Trace", target_kind="ToolCall", target_name="calc"))
     assert nx_graph.nodes["a"]["type"] == "WorkflowRun"
-    assert nx_graph.nodes["b"]["type"] == "ToolCall"
+    assert (nx_graph.nodes["b"]["type"], nx_graph.nodes["b"]["name"]) == ("ToolCall", "calc")
