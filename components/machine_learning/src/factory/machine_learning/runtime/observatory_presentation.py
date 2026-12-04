@@ -13,11 +13,11 @@ _SOURCE_LABELS = {
     "tracked_experiments": "Experiments",
 }
 _DURABILITY_LABELS = {"durable": "Saved", "event_backed": "Event log", "runtime": "This session"}
-# Raw reader errors name internal tools; the UI gets a typed code and a plain line.
+# Raw reader errors name internal tools; the UI gets a plain badge, a typed code and a plain line.
 _HEALTH_NOTES = {
-    "healthy": (None, None),
-    "degraded": ("source_partial", "Some records couldn't be read."),
-    "error": ("source_unavailable", "Couldn't read this source right now."),
+    "healthy": ("Healthy", None, None),
+    "degraded": ("Partial", "source_partial", "Some records couldn't be read."),
+    "error": ("Unavailable", "source_unavailable", "Couldn't read this source right now."),
 }
 
 
@@ -26,12 +26,12 @@ def present_source(source: dict[str, Any]) -> dict[str, Any]:
     name, health = source.get("name", ""), source.get("health", "error")
     if source.get("error"):
         logger.warning("ML Observatory source %s is %s: %s", name, health, source["error"])
-    code, note = _HEALTH_NOTES.get(health, _HEALTH_NOTES["error"])
+    health_label, code, note = _HEALTH_NOTES.get(health, _HEALTH_NOTES["error"])
     durability = source.get("durability", "")
     return {
         "name": name, "label": _SOURCE_LABELS.get(name, name.replace("_", " ").capitalize()),
         "durability": _DURABILITY_LABELS.get(durability, durability), "health": health,
-        "freshness": source.get("freshness"), "error_code": code, "note": note,
+        "health_label": health_label, "freshness": source.get("freshness"), "error_code": code, "note": note,
     }
 
 

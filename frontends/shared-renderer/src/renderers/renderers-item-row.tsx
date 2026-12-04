@@ -99,9 +99,9 @@ export function ItemRow({ item, itemKey, layout, detail, badgeColorMap, isExpand
             <span className="text-sm font-semibold">{displayValue}</span>
             {trendDir && <TrendBadgeInline direction={trendDir} change_pct={trendPct} positive_is_good={layout?.trend?.positive_is_good} />}
           </span>
-        ) : (
+        ) : layout?.value?.path ? (
           <span className="text-sm text-muted-foreground">—</span>
-        )}
+        ) : null}
         <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform shrink-0", isExpanded && "rotate-90")} />
       </button>
       <AnimatePresence>

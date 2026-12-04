@@ -49,7 +49,7 @@ def overview_view() -> dict[str, Any]:
                     "item_key": "name", "empty_message": "No data sources reported.",
                     "item_layout": {
                         "title": "$.label", "subtitle": "$.durability",
-                        "badge": {"field": "health"},
+                        "badge": {"field": "health_label"},
                     },
                     "detail": {"metadata": [
                         {"label": "Freshness", "path": "$.freshness"},
