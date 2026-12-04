@@ -12,7 +12,6 @@ from .contracts.views import (
 )
 from .dashboard_summary import build_dashboard_summary
 from .views_learning import _learning_progress_stream
-from .views_sessions import _game_sessions
 from .views_streams import _activity_stream, _graph_context_stream, _status_mix_chart
 
 
@@ -43,7 +42,7 @@ def register(mcp: Any, runtime: GamesRuntime) -> None:
     def games_get_views() -> ToolResult[ViewsOutput]:
         return {"views": [{"id": "games-play", "name": "Arena & Sessions",
             "brick": "games", "icon": "🎮", "layout": {"type": "flex", "direction": "column"},
-            "components": [_learning_progress_stream(), _status_mix_chart(), _game_sessions(),
-                           _activity_stream(), _graph_context_stream()],
+            "components": [_status_mix_chart(), _activity_stream(),
+                           _learning_progress_stream(), _graph_context_stream()],
             "metadata": {"description": "Playable sessions, move history, and RL training state",
                          "nav_label": "Games", "nav_order": 60}}]}
