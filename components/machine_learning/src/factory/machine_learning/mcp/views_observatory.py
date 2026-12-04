@@ -33,23 +33,27 @@ def overview_view() -> dict[str, Any]:
             {
                 "id": "ml-overview-progress", "type": "chart",
                 "props": {
-                    "title": "Recent Progress", "data_tool": "ml_get_observatory_summary",
+                    "title": "Recent runs: main score", "data_tool": "ml_get_observatory_summary",
                     "xKey": "label", "yKey": "value",
                     "empty_state": "Train or score a run to create a progress series.",
                 },
             },
             {
+                "id": "ml-overview-sources-heading", "type": "text",
+                "props": {"text": "Data sources", "variant": "h3"},
+            },
+            {
                 "id": "ml-overview-sources", "type": "item_list",
                 "props": {
                     "data_tool": "ml_get_observatory_summary", "data_path": "$.sources",
-                    "item_key": "name", "empty_message": "No source diagnostics available.",
+                    "item_key": "name", "empty_message": "No data sources reported.",
                     "item_layout": {
-                        "title": "$.name", "subtitle": "$.durability",
+                        "title": "$.label", "subtitle": "$.durability",
                         "badge": {"field": "health"},
                     },
                     "detail": {"metadata": [
                         {"label": "Freshness", "path": "$.freshness"},
-                        {"label": "Diagnostic", "path": "$.error"},
+                        {"label": "Status", "path": "$.note"},
                     ]},
                 },
             },
