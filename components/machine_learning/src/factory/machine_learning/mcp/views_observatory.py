@@ -40,7 +40,7 @@ def overview_view() -> dict[str, Any]:
             },
             {
                 "id": "ml-overview-sources-heading", "type": "text",
-                "props": {"text": "Data sources", "variant": "h3"},
+                "props": {"text": "Data sources", "variant": "large"},
             },
             {
                 "id": "ml-overview-sources", "type": "item_list",

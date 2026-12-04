@@ -58,6 +58,6 @@ def test_overview_view_reads_the_plain_fields():
     components = {c["id"]: c for c in overview_view()["components"]}
     layout = components["ml-overview-sources"]["props"]["item_layout"]
     assert (layout["title"], layout["badge"]["field"]) == ("$.label", "health_label")
-    assert components["ml-overview-sources-heading"]["props"]["text"] == "Data sources"
+    assert components["ml-overview-sources-heading"]["props"] == {"text": "Data sources", "variant": "large"}
     paths = [m["path"] for m in components["ml-overview-sources"]["props"]["detail"]["metadata"]]
     assert "$.error" not in paths
