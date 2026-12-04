@@ -183,7 +183,7 @@ Memory for agents lives in the `memory` brick (`memory_store` / `memory_retrieve
 
 ## License
 
-**Business Source License 1.1** — see [LICENSE](LICENSE). Free for personal, academic, and evaluation use; commercial or production use requires a separate license. Converts to Apache 2.0 on 2030-03-03.
+**Apache License 2.0**. See [LICENSE](LICENSE).
 
 ---
 
