@@ -124,3 +124,15 @@ def test_rebuild_applies_a_page_then_replays_it_idempotently(graph_and_prefix) -
         "cursor": first.next_cursor, "checkpoint": first.checkpoint,
     }), page)
     assert replay.duplicates == 3 and replay.applied == 0
+
+
+def test_entity_with_nested_properties_is_stored(graph_and_prefix) -> None:
+    """A WorkflowRun carries map-valued input/result; Neo4j used to reject the write (#543)."""
+    from factory.graph.runtime.ports import Entity
+
+    graph, prefix = graph_and_prefix
+    run_id = f"{prefix}workflow-run"
+    graph.add_entity(Entity(run_id, "WorkflowRun", {"status": "succeeded", "input": {"a": 1}}))
+    stored = graph.get_entity(run_id)
+    assert stored is not None and stored.type == "WorkflowRun"
+    assert stored.properties["status"] == "succeeded" and stored.properties["input"] == '{"a": 1}'
