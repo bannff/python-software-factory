@@ -6,6 +6,7 @@ from ..entity_contract import normalize_entity_properties
 from ..models import TaxonomyEdgeSpec
 from ..ports import Entity, Relationship, GraphPath, GraphHealth, KnowledgeGraph, QueryResult
 from .neo4j_provenance import Neo4jProvenanceMixin
+from .neo4j_props import storable_properties
 from . import neo4j_runs
 from ..neighbor_limits import DEFAULT_NEIGHBOR_LIMIT, validate_neighbor_limit
 
@@ -31,7 +32,7 @@ class Neo4jGraph(Neo4jProvenanceMixin):
     def add_entity(self, entity: Entity) -> Entity:
         driver = self._get_driver()
         labels = ":".join([entity.type] + entity.labels) if entity.labels else entity.type
-        props = {**normalize_entity_properties(entity), "id": entity.id}  # cig73: reserved keys -> prop_*
+        props = storable_properties({**normalize_entity_properties(entity), "id": entity.id})  # cig73: reserved keys -> prop_*
         with driver.session(database=self._database) as session:
             session.run(f"MERGE (n:{labels} {{id: $id}}) SET n += $props", id=entity.id, props=props)
         return entity
@@ -60,7 +61,7 @@ class Neo4jGraph(Neo4jProvenanceMixin):
 
     def add_relationship(self, relationship: Relationship) -> Relationship:
         driver = self._get_driver()
-        props = {**relationship.properties, "id": relationship.id}
+        props = storable_properties({**relationship.properties, "id": relationship.id})
         with driver.session(database=self._database) as session:
             session.run(
                 f"MATCH (a {{id: $src}}), (b {{id: $tgt}}) "

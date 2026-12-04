@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 from uuid import uuid4
 
 from factory.mcp_utils.interface import normalize_correlation
+
+logger = logging.getLogger(__name__)
 
 
 def _get_invoker():
@@ -25,9 +28,14 @@ def _invoke(tool_name: str, **kwargs: Any) -> Any:
     if invoker is None:
         return None
     try:
-        return invoker(tool_name, **kwargs)
+        result = invoker(tool_name, **kwargs)
     except Exception:
+        # Graph sync must never fail a run, but a dropped write must be visible (#543).
+        logger.warning("workflow graph sync %s failed", tool_name, exc_info=True)
         return None
+    if isinstance(result, dict) and (result.get("ok") is False or result.get("error")):
+        logger.warning("workflow graph sync %s rejected: %s", tool_name, result.get("error"))
+    return result
 
 
 def workflow_entity_id(run_id: str) -> str:
