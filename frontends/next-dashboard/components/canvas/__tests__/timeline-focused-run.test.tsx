@@ -22,19 +22,21 @@ describe("focused Timeline states", () => {
     focused.state = { ...focused.state, loading: true };
     const { container } = render(<TimelineFocusedRun runId="run-a" onClear={vi.fn()} />);
     expect(container.querySelector(".animate-spin")).not.toBeNull();
-    expect(screen.queryByText(/No attributed invocations/i)).toBeNull();
+    expect(screen.queryByText(/Nothing recorded/i)).toBeNull();
   });
 
   it("distinguishes unavailable without showing broad rows", () => {
     focused.state = { entries: [], loading: false, error: "exact API offline", available: false };
     render(<TimelineFocusedRun runId="run-a" onClear={vi.fn()} />);
-    expect(screen.getByText(/Timeline unavailable for this run/i)).toBeTruthy();
-    expect(screen.getByText("exact API offline")).toBeTruthy();
+    expect(screen.getByText("Couldn't load this run's activity.")).toBeTruthy();
+    expect(screen.queryByText("exact API offline")).toBeNull();
   });
 
   it("distinguishes authoritative empty", () => {
     render(<TimelineFocusedRun runId="run-a" onClear={vi.fn()} />);
-    expect(screen.getByText(/No attributed invocations for this run/i)).toBeTruthy();
+    expect(screen.getByText("Nothing recorded for this run yet.")).toBeTruthy();
+    expect(screen.getByText("Activity for this run")).toBeTruthy();
+    expect(screen.queryByText(/exact|attributed|durable|retained/i)).toBeNull();
     expect(screen.queryByText("exact trace")).toBeNull();
   });
 });
