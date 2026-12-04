@@ -79,6 +79,8 @@ export type ItemListProps = {
   empty_message?: string;
   /** A prompt for the host's chat agent, offered as a one-click action when empty. */
   empty_action?: string;
+  /** Secondary lists: render nothing once loaded empty, instead of an empty state. */
+  hide_when_empty?: boolean;
   header?: {
     icon?: string;
     stats_tool?: string;

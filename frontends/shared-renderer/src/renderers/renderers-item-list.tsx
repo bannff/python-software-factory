@@ -129,6 +129,8 @@ export function ItemListRenderer({ node }: RendererProps) {
     return {};
   }, [item_layout?.badge?.color_map, filters?.colors]);
 
+  if (p.hide_when_empty && !loading && !error && enrichedItems.length === 0) return null;
+
   return (
     <div className="flex h-full flex-col">
       {(statsText || enrichedItems.length > 0) && (
