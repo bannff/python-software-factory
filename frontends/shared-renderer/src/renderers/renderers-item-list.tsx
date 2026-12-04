@@ -112,11 +112,15 @@ export function ItemListRenderer({ node }: RendererProps) {
   const statsText = useMemo(() => {
     if (!p.header?.stats_map || !statsRaw) return "";
     const parts: string[] = [];
+    let anyNonZero = false;
     for (const [label, path] of Object.entries(p.header.stats_map)) {
       const v = resolve(statsRaw as Record<string, unknown>, path);
-      if (v != null) parts.push(`${v} ${label}`);
+      if (v == null) continue;
+      if (v !== 0) anyNonZero = true;
+      parts.push(`${v} ${label}`);
     }
-    return parts.join(" · ");
+    // A row of zeros only repeats the empty state below it.
+    return anyNonZero ? parts.join(" · ") : "";
   }, [statsRaw, p.header?.stats_map]);
 
   const badgeColorMap = useMemo(() => {
@@ -127,7 +131,8 @@ export function ItemListRenderer({ node }: RendererProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/50 bg-card/10 px-4 py-2">
+      {(statsText || enrichedItems.length > 0) && (
+      <div data-testid="item-list-header" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/50 bg-card/10 px-4 py-2">
         <HeaderIcon name={p.header?.icon} />
         {statsText && <span className="text-xs font-medium text-muted-foreground">{statsText}</span>}
         {filters && (
@@ -136,6 +141,7 @@ export function ItemListRenderer({ node }: RendererProps) {
           </div>
         )}
       </div>
+      )}
       <div className="flex-1 overflow-auto p-4">
         {loading ? (
           <div className="flex h-full items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
