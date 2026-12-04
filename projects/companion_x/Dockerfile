@@ -29,10 +29,12 @@ COPY pyproject.toml uv.lock /build/
 # `projects/circuitron` is NOT a workspace member (root pyproject.toml
 # [tool.uv.workspace].exclude, no uv.lock references) — do not COPY it.
 COPY projects/companion_x/pyproject.toml /build/projects/companion_x/pyproject.toml
+# pylock.toml keeps each wheel's URL, so Linux gets the CPU-only torch from the
+# PyTorch index the lock pins (a requirements.txt export would lose the index).
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv export --project projects/companion_x --no-emit-project --no-dev --locked \
-        --no-hashes --output-file /tmp/requirements.txt && \
-    uv pip install --system -r /tmp/requirements.txt
+        --format pylock.toml --output-file /tmp/pylock.toml && \
+    uv pip install --system -r /tmp/pylock.toml
 
 # Copy the Polylith sources only after third-party dependencies are cached.
 COPY BRICKS_INDEX.yaml /build/BRICKS_INDEX.yaml
