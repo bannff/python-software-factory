@@ -117,11 +117,11 @@ export function ItemListRenderer({ node }: RendererProps) {
       const v = resolve(statsRaw as Record<string, unknown>, path);
       if (v == null) continue;
       if (v !== 0) anyNonZero = true;
-      parts.push(`${v} ${label}`);
+      parts.push(`${v} ${v === 1 ? p.header.stats_singular?.[label] ?? label : label}`);
     }
     // A row of zeros only repeats the empty state below it.
     return anyNonZero ? parts.join(" · ") : "";
-  }, [statsRaw, p.header?.stats_map]);
+  }, [statsRaw, p.header?.stats_map, p.header?.stats_singular]);
 
   const badgeColorMap = useMemo(() => {
     if (!item_layout?.badge?.color_map) return filters?.colors ?? {};
