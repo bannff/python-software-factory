@@ -87,7 +87,7 @@ def test_resources_prompts_complete_view_and_representative_envelopes_are_frozen
     ).model_dump(mode="json")
     view = tools["blockchain_get_views"].fn().data.views
     assert _digest(_normalize({"success": success, "missing": missing, "negative": negative})) == "d09f7965bef57e92142c43300b08462c43597decd2aa65e8dd40d7d744cf8d34"
-    assert _digest(view) == "59926f5a19c992638ede1b93039a401fda77d7afeeaee23bdd032d1c0cbbefc8"
+    assert _digest(view) == "28e60253783b45478e74f6a1b5768acc39442b89cc81a84a19773952b74bc09f"
 
 
 def test_normal_negative_envelopes_are_frozen(monkeypatch) -> None:

@@ -38,7 +38,7 @@ def _activity_stream() -> dict[str, Any]:
                 "stats_map": {
                     "activity": "$.overview.activity",
                     "games": "$.overview.games",
-                },
+                }, "stats_singular": {"games": "game"},
             },
             "filters": {
                 "field": "event_type",
@@ -88,7 +88,7 @@ def _graph_context_stream() -> dict[str, Any]:
                 "stats_map": {
                     "entities": "$.overview.graph_entities",
                     "games": "$.overview.games",
-                },
+                }, "stats_singular": {"entities": "entity", "games": "game"},
             },
             "filters": {
                 "field": "entity_type",

@@ -22,7 +22,7 @@ def finetuning_jobs() -> dict[str, Any]:
             "header": {
                 "icon": "cpu-chip",
                 "stats_tool": "ml_list_finetuning_jobs",
-                "stats_map": {"jobs": "$.count"},
+                "stats_map": {"jobs": "$.count"}, "stats_singular": {"jobs": "job"},
             },
             "item_layout": {
                 "status_dot": {

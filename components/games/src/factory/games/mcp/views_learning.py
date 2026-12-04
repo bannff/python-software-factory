@@ -26,7 +26,7 @@ def _learning_progress_stream() -> dict[str, Any]:
                     "best F1": "$.overview.best_f1",
                     "reward": "$.overview.cumulative_reward",
                     "stored": "$.overview.learning_stored",
-                },
+                }, "stats_singular": {"runs": "run"},
             },
             "filters": {
                 "field": "trend_direction",
