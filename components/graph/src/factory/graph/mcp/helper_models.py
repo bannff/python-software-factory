@@ -54,6 +54,8 @@ class RecentRunData(BaseModel):
     run_id: str
     status: str
     started_at: str
+    workflow_id: str = ""
+    workflow_type: str = ""
 
 
 class RecentRunsData(BaseModel):

@@ -4,20 +4,21 @@ from __future__ import annotations
 from typing import Any, TYPE_CHECKING
 
 from ..ports import Entity, QueryResult, Relationship
-from ..run_topology import assemble_topology, select_seed_entities, topology_caps
+from ..run_topology import (
+    assemble_topology, relationship_matches_run, select_seed_entities, topology_caps,
+)
 
 if TYPE_CHECKING:
     from .neo4j_adapter import Neo4jGraph
 
-_RUN_EXPR = (
-    "coalesce("
-    "CASE WHEN r.run_id <> '' THEN r.run_id END, "
-    "CASE WHEN r.workflow_run_id <> '' THEN r.workflow_run_id END, "
-    "CASE WHEN r.browse_metadata.run_id <> '' THEN r.browse_metadata.run_id END, "
-    "CASE WHEN r.browse_metadata.workflow_run_id <> '' "
-    "THEN r.browse_metadata.workflow_run_id END, "
-    "CASE WHEN r.browse_metadata.`managed_graph.run_id` <> '' "
-    "THEN r.browse_metadata.`managed_graph.run_id` END)"
+# Neo4j cannot store maps, so ``browse_metadata`` is always a JSON string there.
+# Cypher only pre-selects candidates; ``run_topology`` decides exact membership.
+_RUN_CANDIDATE = (
+    "(r.run_id = $run_id OR r.workflow_run_id = $run_id OR "
+    "(r.browse_metadata IS :: STRING AND r.browse_metadata CONTAINS $run_id))"
+)
+_NOT_FOREIGN = (
+    "coalesce(r.run_id, $run_id) = $run_id AND coalesce(r.workflow_run_id, $run_id) = $run_id"
 )
 _EDGE_RETURN = (
     "coalesce(r.id, elementId(r)) AS id, type(r) AS type, "
@@ -39,22 +40,24 @@ def get_run_topology(adapter: "Neo4jGraph", run_id: str, limit: int) -> QueryRes
     seed_ids = [entity.id for entity in seeds]
 
     relationship_rows = _rows(adapter, (
-        f"MATCH (a)-[r]->(b) WHERE {_RUN_EXPR} = $run_id RETURN {_EDGE_RETURN}"
+        f"MATCH (a)-[r]->(b) WHERE {_RUN_CANDIDATE} RETURN {_EDGE_RETURN}"
         "ORDER BY id, source_id, target_id LIMIT $candidate_limit"
     ), {"run_id": run_id, "candidate_limit": caps.candidates})
     incident_rows = []
     if seed_ids:
         incident_rows = _rows(adapter, (
             "MATCH (a)-[r]->(b) WHERE (a.id IN $seed_ids OR b.id IN $seed_ids) "
-            f"AND ({_RUN_EXPR} IS NULL OR {_RUN_EXPR} = $run_id) "
+            f"AND {_NOT_FOREIGN} "
             f"RETURN {_EDGE_RETURN}ORDER BY id, source_id, target_id "
             "LIMIT $candidate_limit"
         ), {
             "run_id": run_id, "seed_ids": seed_ids,
             "candidate_limit": caps.candidates,
         })
+    run_edges = (edge for edge in map(_edge, relationship_rows)
+                 if relationship_matches_run(edge[0], run_id))
     return assemble_topology(
-        seeds, (_edge(row) for row in relationship_rows),
+        seeds, run_edges,
         (_edge(row) for row in incident_rows), run_id, limit,
     )
 
