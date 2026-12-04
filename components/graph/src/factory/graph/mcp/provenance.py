@@ -36,7 +36,7 @@ def register(mcp: Any, get_runtime: Callable[[], "GraphRuntime"]) -> None:
         source_system: str, source_identity: str, source_digest: str,
         relation_type: str, source_endpoint: str, target_endpoint: str,
         source_ref: str, visibility: str, browse_metadata: dict | None = None,
-        backend: str = "",
+        backend: str = "", source_kind: str = "", target_kind: str = "",
     ) -> ToolResult[GraphWriteResult]:
         parsed = GraphWriteInput(
             source_system=source_system, source_identity=source_identity,
@@ -44,6 +44,7 @@ def register(mcp: Any, get_runtime: Callable[[], "GraphRuntime"]) -> None:
             source_endpoint=source_endpoint, target_endpoint=target_endpoint,
             source_ref=source_ref, visibility=visibility,
             browse_metadata=browse_metadata or {}, backend=backend,
+            source_kind=source_kind, target_kind=target_kind,
         )
         write = GraphRelationshipWrite.model_validate(
             parsed.model_dump(exclude={"backend"}),

@@ -45,6 +45,8 @@ class MaterializationMapping(ProvenanceModel):
     )
     max_fan_out: PositiveInt
     output_provenance: Literal["telemetry-materialized"] = "telemetry-materialized"
+    # observed: one OBSERVED edge per signal; span_tree: typed parent→child spans.
+    projection: Literal["observed", "span_tree"] = "observed"
 
     @field_validator("accepted_signals")
     @classmethod
@@ -113,7 +115,7 @@ class MappingActivationRecord(ProvenanceModel):
             visit(node)
         canonical = {
             "registry_version": self.registry_version,
-            "mappings": [item.model_dump(mode="json") for item in mappings],
+            "mappings": [_canonical_mapping(item) for item in mappings],
             "edges": [edge.model_dump(mode="json") for edge in edges],
         }
         digest = hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -123,6 +125,14 @@ class MappingActivationRecord(ProvenanceModel):
         object.__setattr__(self, "edges", edges)
         object.__setattr__(self, "graph_digest", digest)
         return self
+
+
+def _canonical_mapping(mapping: MaterializationMapping) -> dict:
+    content = mapping.model_dump(mode="json")
+    # The default projection keeps digests from before projections existed.
+    if content["projection"] == "observed":
+        del content["projection"]
+    return content
 
 
 __all__ = [

@@ -23,6 +23,8 @@ class GraphRelationshipPayload(ProvenanceModel):
     source_ref: str = Field(min_length=1, max_length=512)
     visibility: str = Field(min_length=1, max_length=64)
     browse_metadata: dict[str, JsonValue] = Field(default_factory=dict)
+    source_kind: str = Field(default="", max_length=64)
+    target_kind: str = Field(default="", max_length=64)
 
     @classmethod
     def from_record(
@@ -49,7 +51,7 @@ class GraphRelationshipPayload(ProvenanceModel):
             "source_namespace": context.source_namespace,
             "attributes": record.item.attributes,
         }
-        run_id = _canonical_run_id(record.item.attributes)
+        run_id = canonical_run_id(record.item.attributes)
         if run_id is not None:
             metadata["run_id"] = run_id
         return cls(
@@ -72,7 +74,7 @@ class GraphRelationshipPayload(ProvenanceModel):
         return value
 
 
-def _canonical_run_id(attributes: dict[str, JsonValue]) -> str | None:
+def canonical_run_id(attributes: dict[str, JsonValue]) -> str | None:
     aliases = {
         key: value.strip()
         for key in ("run_id", "workflow_run_id", "managed_graph.run_id")
@@ -101,4 +103,4 @@ def _canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
 
 
-__all__ = ["GraphRelationshipPayload"]
+__all__ = ["GraphRelationshipPayload", "canonical_run_id"]

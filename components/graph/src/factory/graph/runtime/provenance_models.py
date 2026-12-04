@@ -14,6 +14,10 @@ from factory.mcp_utils.interface import is_bounded_json
 VisibilityScope = Annotated[
     str, StringConstraints(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
 ]
+# Empty means "leave the endpoint node untyped"; otherwise it becomes a label.
+EndpointKind = Annotated[
+    str, StringConstraints(max_length=64, pattern=r"^(|[A-Z][A-Za-z0-9]*)$")
+]
 
 
 class GraphProvenanceModel(BaseModel):
@@ -30,6 +34,8 @@ class GraphRelationshipWrite(GraphProvenanceModel):
     source_ref: str = Field(min_length=1, max_length=512)
     visibility: VisibilityScope
     browse_metadata: dict[str, JsonValue] = Field(default_factory=dict)
+    source_kind: EndpointKind = ""
+    target_kind: EndpointKind = ""
 
     @field_validator("browse_metadata")
     @classmethod
@@ -117,7 +123,12 @@ def relationship_id(write: GraphRelationshipWrite) -> str:
 
 
 def immutable_digest(write: GraphRelationshipWrite) -> str:
-    return hashlib.sha256(_canonical(write.model_dump(mode="json")).encode()).hexdigest()
+    content = write.model_dump(mode="json")
+    # Untyped writes keep the digest they had before endpoint kinds existed.
+    for key in ("source_kind", "target_kind"):
+        if not content[key]:
+            del content[key]
+    return hashlib.sha256(_canonical(content).encode()).hexdigest()
 
 
 def source_key(source_system: str, source_identity: str) -> str:
