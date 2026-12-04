@@ -107,7 +107,7 @@ function BroadTimeline({ onFocusRun }: { onFocusRun: (runId: string) => void }) 
           {buckets.now.length > 0 && <TimelineSpineSection label="NOW" dot entries={buckets.now} newIds={newIds} onFilterBrick={filterBrick} onFilterRun={onFocusRun} onFilterSession={filterSession} />}
           {buckets.lastHour.length > 0 && <TimelineSpineSection label="LAST HOUR" entries={buckets.lastHour} newIds={newIds} onFilterBrick={filterBrick} onFilterRun={onFocusRun} onFilterSession={filterSession} />}
           {buckets.earlier.length > 0 && <TimelineSpineSection label="EARLIER" entries={buckets.earlier} newIds={newIds} onFilterBrick={filterBrick} onFilterRun={onFocusRun} onFilterSession={filterSession} />}
-          {!loading && filtered.length === 0 && <TimelineEmptyState filter={activeFilter} historyAvailable={available} focusTitle={focusSelection?.title} />}
+          {!loading && filtered.length === 0 && <TimelineEmptyState filter={activeFilter} historyAvailable={available} focusTitle={focusSelection?.title} readsHidden={!showDirect && hiddenCount > 0} />}
           {loading && history.length === 0 && <TimelineLoadingState />}
         </div>
       </div>

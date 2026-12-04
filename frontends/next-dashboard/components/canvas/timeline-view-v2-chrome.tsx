@@ -25,20 +25,25 @@ export function TimelineEmptyState({
   filter,
   historyAvailable,
   focusTitle,
+  readsHidden = false,
 }: {
   filter: TimelineFilterId;
   historyAvailable: boolean;
   focusTitle?: string;
+  /** Dashboard reads are hidden, so "nothing recorded" would be untrue. */
+  readsHidden?: boolean;
 }) {
   const msg = focusTitle
-    ? `No retained live events currently match ${focusTitle}.`
+    ? `Nothing matches ${focusTitle} right now.`
     : !historyAvailable
     ? "Live timeline is active. Historical activity is unavailable in lightweight mode."
     : filter === "failed"
     ? "No failed tool calls found."
     : filter === "recent"
     ? "No tool calls in the last hour."
-    : "No tool invocations recorded yet.";
+    : readsHidden
+    ? "No agent or workflow activity yet."
+    : "No tool calls recorded yet.";
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
       <GitBranch className="h-6 w-6 text-muted-foreground/30" />
