@@ -73,8 +73,8 @@ describe("Settings disclosure panels", () => {
   it("discloses current Security limits", async () => {
     open("Security");
     expect(screen.getByText("Local commands")).toBeTruthy();
-    expect(screen.getByText(/Only tools you add below ask you/i)).toBeTruthy();
-    expect(await screen.findByText(/No tools require approval. Agents run unattended/i)).toBeTruthy();
+    expect(screen.getByText(/anything that changes definitions/i)).toBeTruthy();
+    expect(await screen.findByText(/No extra tools listed/i)).toBeTruthy();
   });
   it("discloses Developer status without fake switches", () => {
     open("Developer");

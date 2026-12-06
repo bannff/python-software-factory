@@ -14,6 +14,9 @@ rules:
       - key: context.is_operator
         op: eq
         value: false
+      - key: context.approved
+        op: eq
+        value: false
   - id: allow-authenticated-tools
     effect: allow
     actions: ["mcp:discover", "mcp:execute"]

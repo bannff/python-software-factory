@@ -16,6 +16,7 @@ from factory.mcp_utils.interface import (
     ScopedCapabilityClientPort,
 )
 
+from ..approval_gate import attested, gate_for
 from ..approval_policy import ApprovalPolicyStore
 from ..runtime_contracts import RuntimeInvocation
 
@@ -81,12 +82,11 @@ def _correlation(request: RuntimeInvocation) -> dict[str, str]:
 def _approval_decision(
     store: ApprovalPolicyStore | None, request: RuntimeInvocation,
     name: str, arguments: dict[str, Any], tool_call_id: str,
-) -> bool:
-    """Return approval decision; empty/missing-owner policy preserves autonomy."""
-    if store is None or request.tenant_id is None or request.owner_id is None:
-        return True
-    if name not in store.get(request.tenant_id, request.owner_id).tool_names:
-        return True
+) -> tuple[bool, bool]:
+    """Return ``(allowed, attest)``; no policy or identity preserves autonomy."""
+    gate = gate_for(store, request.tenant_id, request.owner_id, name)
+    if not gate.ask:
+        return True, gate.attest
     import langgraph.types
 
     preview = json.dumps(arguments, sort_keys=True, default=str)
@@ -97,7 +97,8 @@ def _approval_decision(
         "tool": name,
         "command": preview[:300],
     })
-    return bool(isinstance(reply, dict) and reply.get("approved") is True)
+    approved = bool(isinstance(reply, dict) and reply.get("approved") is True)
+    return approved, approved and gate.attest
 
 
 def _memory_mode_decision(request: RuntimeInvocation, name: str) -> str | None:
@@ -139,9 +140,10 @@ async def build_langchain_tools(
                     structured_content={"ok": False, "error": mode_denial},
                     is_error=True,
                 ))
-            if not _approval_decision(
+            allowed, attest = _approval_decision(
                 approval_store, request, _name, arguments, call_id,
-            ):
+            )
+            if not allowed:
                 return asdict(CapabilityResult(
                     content=({"type": "text", "text": "Tool call denied by owner"},),
                     structured_content={"ok": False, "error": "approval_denied"},
@@ -153,7 +155,7 @@ async def build_langchain_tools(
                     name=_name,
                     arguments=arguments,
                     idempotency_key=call_id,
-                    correlation=_correlation(request),
+                    correlation=attested(_correlation(request), attest),
                 ))
                 return asdict(result)
             finally:

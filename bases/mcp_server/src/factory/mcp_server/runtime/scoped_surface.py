@@ -6,6 +6,7 @@ from typing import Any
 
 from factory.mcp_utils.interface import CapabilityScope
 
+from .category_lookup import read_category
 from .native_v2_bootstrap import build_configured_native_server
 from .public_admission import project_public_tools
 
@@ -30,6 +31,14 @@ def public_aliases(aggregator: Any) -> dict[str, str]:
         aliases[item.source_name] = item.public_name
         aliases[item.source_name.replace(".", "_")] = item.public_name
     return aliases
+
+
+def authoring_public_names(aggregator: Any) -> frozenset[str]:
+    """Canonical names of every admitted tool in the authoring category."""
+    return frozenset(
+        item.public_name for item in _public_projection(aggregator).admitted
+        if read_category(item.tool) == "authoring"
+    )
 
 
 def resolve_public_names(aggregator: Any, requested: Iterable[str]) -> frozenset[str]:

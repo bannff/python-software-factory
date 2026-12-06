@@ -37,5 +37,5 @@ blockchain_cancel_bounty(bounty_id="...")
 - `blockchain_reconcile(wallet_id="...")` — recompute a wallet from its history
 - Reward escrow (`blockchain_reward_escrow` / `blockchain_reward_release`)
   is driven by eval runs; do not call it by hand.
-- `blockchain_authoring_seed_economy` is an authoring tool. If it is
-  denied, tell the user it needs authoring mode.
+- `blockchain_authoring_seed_economy` is an authoring tool: calling it
+  asks the user to approve first. If they decline, say so and stop.

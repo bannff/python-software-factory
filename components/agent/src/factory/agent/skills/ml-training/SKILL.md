@@ -34,7 +34,7 @@ machine_learning_ml_get_job_status(job_id="...")
 Base models and datasets: `machine_learning_ml_list_base_models()`,
 `machine_learning_ml_list_datasets()`,
 `machine_learning_ml_get_dataset(dataset_id="...")`. Registering a base
-model is an authoring tool; if it is denied, tell the user.
+model is an authoring tool; calling it asks the user to approve first.
 
 ## Run control
 These take the training `attempt_id`:

@@ -19,7 +19,7 @@ _PUBLIC_EXPORTS = {
     "set_workflow_run_id", "get_workflow_run_id",
     "get_native_v2_selected_registrations", "get_native_v2_view",
     "get_brick_tool_map", "get_op_kind_lookup", "get_tool_catalog",
-    "build_streamable_http_app", "resolve_public_mcp_names",
+    "build_streamable_http_app", "resolve_public_mcp_names", "authoring_public_mcp_names",
     "create_exact_flat_native_scope",
 }
 

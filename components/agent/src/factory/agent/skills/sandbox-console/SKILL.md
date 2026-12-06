@@ -34,4 +34,4 @@ failure: read `exit_code` and `stderr`.
 
 - Files to and from the host: `sandbox_upload_file(...)`, `sandbox_download_file(...)`
 - Artifact staging: `sandbox_workspace_dir(env_id="...")`
-- Templates (`sandbox_authoring_*`) are authoring tools; if denied, tell the user.
+- Templates (`sandbox_authoring_*`) are authoring tools; calling one asks the user to approve first.
