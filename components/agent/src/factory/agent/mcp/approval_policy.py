@@ -37,6 +37,7 @@ def register(
             policy = store.get(*_authority())
             return ok(ApprovalPolicyOutput(
                 tool_names=list(policy.tool_names), revision=policy.revision,
+                mode=policy.mode,
             ))
         except (OSError, ValueError):
             return fail(_ERROR)
@@ -45,9 +46,10 @@ def register(
     @operational(input_model=ApprovalPolicyUpdateInput, output_model=ApprovalPolicyOutput)
     def update_approval_policy(
         tool_names: list[str], expected_revision: int,
+        mode: str | None = None,
     ) -> ToolResult[ApprovalPolicyOutput]:
         parsed = ApprovalPolicyUpdateInput(
-            tool_names=tool_names, expected_revision=expected_revision,
+            tool_names=tool_names, expected_revision=expected_revision, mode=mode,
         )
         try:
             canonical = tuple(sorted(normalize(parsed.tool_names)))
@@ -55,10 +57,11 @@ def register(
                 return fail("agent_approval_unknown_tool")
             policy = store.update(
                 *_authority(), parsed.expected_revision,
-                tool_names=canonical,
+                tool_names=canonical, mode=parsed.mode,
             )
             return ok(ApprovalPolicyOutput(
                 tool_names=list(policy.tool_names), revision=policy.revision,
+                mode=policy.mode,
             ))
         except StaleApprovalPolicy:
             return fail("agent_approval_conflict")

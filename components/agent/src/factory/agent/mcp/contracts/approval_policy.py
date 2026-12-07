@@ -1,6 +1,8 @@
 """Strict MCP contracts for the owner tool approval list."""
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field, field_validator
 
 from .discovery import StrictDTO
@@ -15,6 +17,7 @@ class ApprovalPolicyGetInput(StrictDTO):
 class ApprovalPolicyUpdateInput(StrictDTO):
     tool_names: list[str] = Field(max_length=128)
     expected_revision: int = Field(ge=0)
+    mode: Literal["ask", "yolo"] | None = None
 
     @field_validator("tool_names")
     @classmethod
@@ -30,6 +33,7 @@ class ApprovalPolicyUpdateInput(StrictDTO):
 class ApprovalPolicyOutput(StrictDTO):
     tool_names: list[str]
     revision: int = Field(ge=0)
+    mode: Literal["ask", "yolo"] = "ask"
 
 
 __all__ = [

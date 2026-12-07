@@ -144,6 +144,16 @@ def resolve_public_mcp_names(requested: list[str]) -> frozenset[str]:
     return resolve_public_names(aggregator, requested)
 
 
+def authoring_public_mcp_names() -> frozenset[str]:
+    """Canonical public names whose category is authoring."""
+    get_server()
+    aggregator = get_aggregator()
+    if aggregator is None:
+        raise RuntimeError("MCP aggregator is not initialized")
+    from .runtime.scoped_surface import authoring_public_names
+    return authoring_public_names(aggregator)
+
+
 def create_exact_flat_native_scope(
     tool_names: set[str] | None = None, *, parent_scope: Any | None = None,
     policy_id: str = "companion-x-agent",
@@ -182,5 +192,6 @@ __all__ = [
     "get_tool_catalog",
     "build_streamable_http_app",
     "resolve_public_mcp_names",
+    "authoring_public_mcp_names",
     "create_exact_flat_native_scope",
 ]

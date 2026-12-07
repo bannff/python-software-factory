@@ -9,6 +9,8 @@ from factory.mcp_utils.interface import (
     AccessDecision, AccessOperation, AccessPrincipal, reset_envelope, set_envelope,
 )
 
+from factory.mcp_utils.runtime.approval_attestation import is_approved
+
 from .workload_access import workload_context
 
 
@@ -49,6 +51,7 @@ class GatewayAccessController:
                     "brick": operation.brick, "source_name": operation.source_name,
                     "category": operation.category,
                     "is_operator": "operator" in principal.roles,
+                    "approved": is_approved(),
                     "scopes": list(principal.scopes),
                     "roles": list(principal.roles),
                     **workload_context_data,

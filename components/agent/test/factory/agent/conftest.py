@@ -17,6 +17,18 @@ from factory.mcp_server.runtime.brick_selection import resolve_brick_names
 
 
 @pytest.fixture(autouse=True)
+def _no_leaked_authoring_provider():
+    """Server construction registers a process-global provider that would rebuild
+    the MCP server inside unrelated rail tests; each test starts without one."""
+    from factory.agent.runtime.approval_gate import AUTHORING_SERVICE
+    from factory.mcp_utils.interface import set_service
+
+    set_service(AUTHORING_SERVICE, None)
+    yield
+    set_service(AUTHORING_SERVICE, None)
+
+
+@pytest.fixture(autouse=True)
 def _isolated_strands_sessions_db(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "COMPANION_X_STRANDS_SESSIONS_DB_PATH",

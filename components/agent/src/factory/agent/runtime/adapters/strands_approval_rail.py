@@ -25,10 +25,12 @@ from typing import Any
 
 from strands.hooks import BeforeToolCallEvent, HookProvider, HookRegistry
 
+from ..approval_gate import gate_for
 from ..approval_policy import ApprovalPolicyStore
 
 _INTERRUPT_NAME = "tool_approval"
 _MAX_COMMAND = 300
+ATTESTED_KEY = "approval_attested_tool_use_ids"
 
 
 class StrandsApprovalRail(HookProvider):
@@ -44,16 +46,20 @@ class StrandsApprovalRail(HookProvider):
         from .strands_agent_factory import _CURRENT_INVOCATION
 
         request = _CURRENT_INVOCATION.get()
-        name = str(event.tool_use.get("name", ""))
-        if (
-            self._store is None or request is None
-            or request.tenant_id is None or request.owner_id is None
-            or name not in self._store.get(request.tenant_id, request.owner_id).tool_names
-        ):
+        if request is None:
             return
-        reply = event.interrupt(_INTERRUPT_NAME, reason=_pending_payload(event.tool_use))
-        if not (isinstance(reply, dict) and reply.get("approved") is True):
-            event.cancel_tool = "tool approval was not granted"
+        name = str(event.tool_use.get("name", ""))
+        gate = gate_for(self._store, request.tenant_id, request.owner_id, name)
+        if gate.ask:
+            reply = event.interrupt(_INTERRUPT_NAME, reason=_pending_payload(event.tool_use))
+            if not (isinstance(reply, dict) and reply.get("approved") is True):
+                event.cancel_tool = "tool approval was not granted"
+                return
+        if gate.attest:
+            # Runtime-owned: the tool wrapper reads this to stamp the call.
+            event.invocation_state.setdefault(ATTESTED_KEY, set()).add(
+                str(event.tool_use.get("toolUseId", "")),
+            )
 
 
 def _pending_payload(tool_use: dict[str, Any]) -> dict[str, Any]:
@@ -69,4 +75,4 @@ def _pending_payload(tool_use: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-__all__ = ["StrandsApprovalRail"]
+__all__ = ["ATTESTED_KEY", "StrandsApprovalRail"]

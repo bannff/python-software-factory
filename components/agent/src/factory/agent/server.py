@@ -138,6 +138,11 @@ def _register_tools(registry: Any, agent: "SuperAgent") -> None:
     from factory.mcp_utils.interface import set_service
 
     set_service("agent_skill_policy_store", agent.skill_policy_store)
+    from functools import cache
+    from factory.mcp_server.interface import authoring_public_mcp_names
+    from .runtime.approval_gate import AUTHORING_SERVICE
+
+    set_service(AUTHORING_SERVICE, cache(authoring_public_mcp_names))
 
 
 def create_tool_catalog(agent: "SuperAgent | None" = None) -> Any:

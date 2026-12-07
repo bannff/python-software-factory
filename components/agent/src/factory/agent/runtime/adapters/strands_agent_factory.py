@@ -14,7 +14,9 @@ from strands.tools.tools import AgentTool
 from strands.types._events import ToolResultEvent
 from strands.types.tools import ToolResult, ToolUse
 
+from ..approval_gate import attested
 from ..runtime_contracts import RuntimeInvocation
+from .strands_approval_rail import ATTESTED_KEY
 from .capability_policy import effective_persona_scope
 
 _CURRENT_INVOCATION: ContextVar[RuntimeInvocation | None] = ContextVar(
@@ -104,19 +106,19 @@ class _CapabilityAgentTool(AgentTool):
     async def stream(  # type: ignore[override]
         self, tool_use: ToolUse, invocation_state: dict[str, Any], **_: Any,
     ) -> Any:
-        del invocation_state
         request = _CURRENT_INVOCATION.get()
         if request is None:
             raise RuntimeError("capability called outside a runtime invocation")
         arguments = dict(tool_use.get("input", {}))
         call_id = _idempotency_key(request, self._descriptor.name, arguments)
+        approved = str(tool_use.get("toolUseId", "")) in invocation_state.get(ATTESTED_KEY, ())
         token = bind_capability_scope(self._scope)
         try:
             result = await self._client.invoke(CapabilityInvocation(
                 name=self._descriptor.name,
                 arguments=arguments,
                 idempotency_key=call_id,
-                correlation=_correlation(request),
+                correlation=attested(_correlation(request), approved),
             ))
             yield ToolResultEvent(_tool_result(tool_use, result))
         finally:
