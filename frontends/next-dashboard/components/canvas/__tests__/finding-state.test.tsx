@@ -23,10 +23,23 @@ describe("FindingState", () => {
     await waitFor(() => expect(callTool).toHaveBeenCalledWith("graph_set_finding_state", { finding_id: "f1", state: "verified" }));
   });
 
-  it("reports a failure instead of pretending it worked", async () => {
-    callTool.mockImplementation(async () => { throw Object.assign(new Error("finding_not_found"), { reason: "finding_not_found" }); });
+  it.each([
+    ["finding_not_found", "That finding no longer exists."],
+    ["invalid_finding_state", "That state isn’t available."],
+    ["unknown_backend", "Findings can’t be changed on this server."],
+  ])("explains %s in plain words", async (code, copy) => {
+    callTool.mockImplementation(async () => { throw Object.assign(new Error(code), { reason: code }); });
     render(<FindingState findingId="f1" state="candidate" />);
     fireEvent.click(screen.getByRole("button", { name: "Dismissed" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("finding_not_found");
+    const alert = (await screen.findByRole("alert")).textContent ?? "";
+    expect(alert).toContain(copy);
+    expect(alert).not.toContain(code);
+  });
+
+  it("never prints an unknown machine code", async () => {
+    callTool.mockImplementation(async () => { throw Object.assign(new Error("some_new_code"), { reason: "some_new_code" }); });
+    render(<FindingState findingId="f1" state="candidate" />);
+    fireEvent.click(screen.getByRole("button", { name: "Dismissed" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Couldn’t change the state.");
   });
 });
