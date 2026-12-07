@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { callTool } from "@/lib/api";
+import { formatWhen } from "@/lib/format-when";
 import { errorReason, withReason } from "@/lib/error-reason";
 import { parseRunDetail, type WorkflowRunDetail } from "./workflow-library-types";
 
@@ -38,8 +39,8 @@ export function WorkflowRunDetailPanel({ runId }: { runId: string }) {
       <Row label="Status" value={detail.status} />
       {detail.currentStepId && <Row label="Current step" value={detail.currentStepId} mono />}
       {detail.waitingForEventType && <Row label="Waiting for event" value={detail.waitingForEventType} mono />}
-      <Row label="Started" value={detail.startedAt} />
-      <Row label="Updated" value={detail.updatedAt} />
+      <Row label="Started" value={formatWhen(detail.startedAt)} />
+      <Row label="Updated" value={formatWhen(detail.updatedAt)} />
       {detail.error && <Row label="Error" value={detail.error} />}
       {Object.keys(detail.input).length > 0 && <Json label="Input" value={detail.input} />}
       {detail.result && <Json label="Result" value={detail.result} />}
