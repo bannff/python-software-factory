@@ -196,8 +196,8 @@ describe("AgentTemplatesView", () => {
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "Bad ID!" } });
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Bad" } });
     fireEvent.change(screen.getByLabelText("System prompt"), { target: { value: "Hi" } });
-    expect(await screen.findByText("ID does not match the allowed format.")).toBeTruthy();
-    expect(screen.getByText("^[a-z0-9][a-z0-9_-]{0,127}$")).toBeTruthy();
+    expect(await screen.findByText("That ID is not allowed.")).toBeTruthy();
+    expect(screen.getByText("Use lowercase letters, digits, hyphens and underscores, up to 128 characters.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "good-id" } });
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false);
