@@ -31,6 +31,14 @@ beforeEach(() => {
 });
 
 describe("HooksView", () => {
+  it("lists the person's own hooks before the read-only system ones", async () => {
+    const system = { ...hook, id: "auto-system", origin: "system" as const };
+    mocks.list.mockResolvedValue([system, hook]);
+    render(<HooksView />);
+    const names = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent);
+    expect(names.indexOf("on-fail-notify")).toBeLessThan(names.indexOf("auto-system"));
+  });
+
   it("creates a hook by picking a real event and a real tool, not free text", async () => {
     render(<HooksView />);
     fireEvent.click(await screen.findByRole("button", { name: "New hook" }));
