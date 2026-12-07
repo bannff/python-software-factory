@@ -27,7 +27,7 @@ Every capability in this repo is a *brick*: a self-contained Python package with
 
 ## Quickstart
 
-**Prerequisites:** Python ≥ 3.11, [`uv`](https://github.com/astral-sh/uv), Node 20+, and an [OpenRouter](https://openrouter.ai) API key (any OpenAI-compatible endpoint, Ollama, or Bedrock also work — see `.env.example`).
+**Prerequisites:** Python ≥ 3.11, [`uv`](https://github.com/astral-sh/uv), Node 20+, and an [OpenRouter](https://openrouter.ai) API key (Ollama works too). Once the app is running, pick your provider and paste the key in **Settings → Model**; it is stored in your OS keychain, not in a file. Environment variables (see `.env.example`) still work for CI and headless runs, and are the path for Bedrock and custom OpenAI-compatible endpoints.
 
 ```bash
 git clone https://github.com/bannff/python-factory.git

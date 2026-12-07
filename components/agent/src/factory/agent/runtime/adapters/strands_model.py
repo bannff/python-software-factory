@@ -11,7 +11,7 @@ def build_strands_model(model_id: str, session_id: str = "") -> Any:
     """Build the configured model through an official Strands integration."""
     profile = resolve_chat_profile(model_id)
     if profile.provider in ("openrouter", "openai-compat"):
-        api_key = os.getenv(profile.api_key_env or "", "").strip()
+        api_key = profile.api_key()
         if not api_key:
             raise ValueError("chat profile unavailable")
         from openai import AsyncOpenAI

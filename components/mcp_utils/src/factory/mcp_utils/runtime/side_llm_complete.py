@@ -32,7 +32,7 @@ def _build_model(profile: Any) -> Any:
     if profile.provider in ("openrouter", "openai-compat"):
         # Both are OpenAI-shaped endpoints; the profile never carries the
         # secret itself, only the name of the variable holding it.
-        api_key = os.getenv(profile.api_key_env or "", "").strip()
+        api_key = profile.api_key()
         if not api_key:
             raise ValueError(
                 f"{profile.api_key_env} is required for {profile.provider} chat",

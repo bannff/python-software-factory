@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+from .credential_store import resolve_credential
+from .inference_settings import saved_or_env
 from .openai_compat_policy import resolve_profile_inputs, session_token
 
 _OPENROUTER_PREFIX = "openrouter/"
@@ -24,6 +26,10 @@ class ChatProfile:
     default_headers: dict[str, str] = field(default_factory=dict)
     max_retries: int = 2
     session_header: str | None = None
+
+    def api_key(self) -> str:
+        """The credential in force for this profile ('' when none resolves)."""
+        return resolve_credential(self.api_key_env).value if self.api_key_env else ""
 
     def headers_for(self, session_id: str = "") -> dict[str, str]:
         """Declared headers merged with the generated per-session header.
@@ -97,7 +103,7 @@ def _ollama_profile(model: str) -> ChatProfile:
     return ChatProfile(
         provider="ollama",
         model=_required_model(model),
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip(),
+        base_url=saved_or_env("ollama_base_url", "OLLAMA_BASE_URL") or "http://localhost:11434",
     )
 
 
