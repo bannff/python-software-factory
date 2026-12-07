@@ -42,7 +42,8 @@ describe("Settings Overview", () => {
     render(<OverviewPanel />);
     expect(screen.getByText("light")).toBeTruthy();
     expect(screen.getByText("compact")).toBeTruthy();
-    expect(screen.getByText("de")).toBeTruthy();
+    expect(screen.getByText("Deutsch")).toBeTruthy();
+    expect(screen.queryByText("de")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open Display →" }));
     expect(mocks.switchView).toHaveBeenCalledWith("settings");
   });

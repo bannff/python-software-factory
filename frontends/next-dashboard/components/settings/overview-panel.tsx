@@ -6,6 +6,7 @@ import { useSessionList } from "@/lib/hooks/use-session-list";
 import { useSchedules } from "@/lib/hooks/use-schedules";
 import { useOptionalWorkbenchContext } from "@/lib/workbench-context";
 import { useDisplayPreferences } from "@/components/settings/use-display-preferences";
+import { languageLabel } from "@/components/settings/display-preferences-api";
 import { useExternalServerCount } from "@/components/connections/use-external-server-count";
 import type { CanvasViewId } from "@/lib/types";
 
@@ -62,7 +63,7 @@ export default function OverviewPanel() {
       <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
         <Row label="Theme" value={prefsLoading ? "…" : preferences.theme} />
         <Row label="Density" value={prefsLoading ? "…" : preferences.density} />
-        <Row label="Language" value={prefsLoading ? "…" : preferences.language} />
+        <Row label="Language" value={prefsLoading ? "…" : languageLabel(preferences.language)} />
       </dl>
     </section>
   </div>;

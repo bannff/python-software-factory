@@ -9,6 +9,9 @@ export const DISPLAY_LANGUAGES: ReadonlyArray<{ tag: string; label: string }> = 
   { tag: "it", label: "Italiano" }, { tag: "nl", label: "Nederlands" }, { tag: "ja", label: "日本語" },
   { tag: "ko", label: "한국어" }, { tag: "zh-CN", label: "中文 (简体)" }, { tag: "hi", label: "हिन्दी" },
 ];
+/** What a person calls a tag; an unlisted (but well-formed) tag is shown as stored. */
+export const languageLabel = (tag: string): string =>
+  DISPLAY_LANGUAGES.find((item) => item.tag === tag)?.label ?? tag;
 export interface DisplayPreferences {
   theme: DisplayTheme;
   terminalFontSize: number;
