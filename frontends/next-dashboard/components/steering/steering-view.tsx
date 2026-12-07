@@ -1,5 +1,6 @@
 "use client";
 
+import { IdRuleHint } from "@/components/ui/id-rule-hint";
 import { errorReason, withReason } from "@/lib/error-reason";
 import { useCallback, useEffect, useState } from "react";
 import { Compass, Loader2, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
@@ -85,8 +86,7 @@ export default function SteeringView() {
       {creating || active ? <div className="grid gap-3"><h3 className="font-semibold">{creating ? "New steering document" : active?.title}</h3>
         <label className="grid gap-1 text-xs text-muted-foreground">ID<input value={id} onChange={(event) => setId(event.target.value)} disabled={!creating}
           className="rounded-md border border-border/60 bg-background/50 px-3 py-2 text-foreground" /></label>
-        {creating && idPattern && <p className={`-mt-2 text-[11px] ${idInvalid ? "text-destructive" : "text-muted-foreground"}`}>
-          {idInvalid && <span role="alert">ID does not match the allowed format.</span>} Allowed: <code>{idPattern}</code></p>}
+        {creating && <IdRuleHint pattern={idPattern} invalid={idInvalid} />}
         <label className="grid gap-1 text-xs text-muted-foreground">Markdown<textarea value={content} onChange={(event) => setContent(event.target.value)}
           readOnly={!saving} rows={15} className="rounded-md border border-border/60 bg-background/50 px-3 py-2 font-mono text-xs text-foreground" /></label>
         {caps && !saving && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "steering", creating ? "create" : "update")}</p>}

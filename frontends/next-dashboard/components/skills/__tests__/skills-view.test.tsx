@@ -80,14 +80,15 @@ describe("SkillsView", () => {
   it("states the allowed ID format and blocks an ID the backend would reject", async () => {
     render(<SkillsView />);
     fireEvent.click(await screen.findByRole("button", { name: "Add skill" }));
-    expect(screen.getByText(/\^\[a-z0-9\]\[a-z0-9-\]\{0,63\}\$/)).toBeTruthy();
+    expect(screen.getByText("Use lowercase letters, digits and hyphens, up to 64 characters.")).toBeTruthy();
+    expect(screen.queryByText(/\[a-z0-9\]/)).toBeNull();
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "Bad ID!" } });
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Bad" } });
     fireEvent.change(screen.getByLabelText("Instructions"), { target: { value: "Body." } });
-    expect(screen.getByText("ID does not match the allowed format.")).toBeTruthy();
+    expect(screen.getByText("That ID is not allowed.")).toBeTruthy();
     expect((screen.getAllByRole("button", { name: "Add skill" })[1] as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "lc-skill" } });
-    expect(screen.queryByText("ID does not match the allowed format.")).toBeNull();
+    expect(screen.queryByText("That ID is not allowed.")).toBeNull();
     expect((screen.getAllByRole("button", { name: "Add skill" })[1] as HTMLButtonElement).disabled).toBe(false);
   });
 

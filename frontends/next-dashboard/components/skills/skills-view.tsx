@@ -1,5 +1,6 @@
 "use client";
 
+import { IdRuleHint } from "@/components/ui/id-rule-hint";
 import { errorReason, withReason } from "@/lib/error-reason";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, Loader2, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
@@ -103,8 +104,7 @@ export default function SkillsView() {
         {busy && <Loader2 className="mb-3 h-4 w-4 animate-spin text-muted-foreground" />}
         {creating ? <div className="grid gap-3"><h3 className="font-semibold">Add skill</h3>
           <Field label="ID"><input value={form.skillId} onChange={set("skillId")} placeholder="review-evidence" aria-invalid={idInvalid} /></Field>
-          {idPattern && <p className={`-mt-2 text-[11px] ${idInvalid ? "text-destructive" : "text-muted-foreground"}`}>
-            {idInvalid && <span role="alert">ID does not match the allowed format.</span>} Allowed: <code>{idPattern}</code></p>}
+          <IdRuleHint pattern={idPattern} invalid={idInvalid} />
           <Field label="Name"><input value={form.name} onChange={set("name")} /></Field>
           <Field label="Description"><input value={form.description} onChange={set("description")} /></Field>
           <Field label="Instructions"><textarea value={form.body} onChange={set("body")} rows={10} /></Field>

@@ -61,13 +61,13 @@ describe("SteeringView", () => {
 
   it("states the allowed ID format and blocks an ID the backend would reject", async () => {
     render(<SteeringView />); fireEvent.click(await screen.findByRole("button", { name: "New steering document" }));
-    expect(screen.getByText(/\^\[a-z0-9\]\[a-z0-9-\]\{0,63\}\$/)).toBeTruthy();
+    expect(screen.getByText("Use lowercase letters, digits and hyphens, up to 64 characters.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "Bad ID!" } });
     fireEvent.change(screen.getByLabelText("Markdown"), { target: { value: "# Bad" } });
-    expect(screen.getByText("ID does not match the allowed format.")).toBeTruthy();
+    expect(screen.getByText("That ID is not allowed.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("ID"), { target: { value: "good-id" } });
-    expect(screen.queryByText("ID does not match the allowed format.")).toBeNull();
+    expect(screen.queryByText("That ID is not allowed.")).toBeNull();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false);
   });
 

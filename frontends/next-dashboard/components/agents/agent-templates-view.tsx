@@ -13,7 +13,7 @@ import {
   deleteUserTemplate, forkTemplate, getTemplateIdPattern, listUserTemplates,
   readUserTemplate, resetTemplate, saveUserTemplate,
 } from "./agent-template-api";
-import { TemplateIdHint } from "./template-id-hint";
+import { IdRuleHint } from "@/components/ui/id-rule-hint";
 
 const EMPTY = { id: "", name: "", description: "", model: "", system_prompt: "" };
 type Form = typeof EMPTY;
@@ -166,7 +166,7 @@ export default function AgentTemplatesView() {
             <h3 className="font-semibold">{selected === null ? "New agent template" : form.name}</h3>
             {caps && !canCreate && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "agent_templates", "create")}</p>}
             <Field label="ID"><input value={form.id} onChange={set("id")} disabled={!canCreate || selected !== null} /></Field>
-            <TemplateIdHint pattern={selected === null ? idPattern : null} invalid={idInvalid} />
+            <IdRuleHint pattern={selected === null ? idPattern : null} invalid={idInvalid} />
             <Field label="Name"><input value={form.name} onChange={set("name")} disabled={!canCreate} /></Field>
             <Field label="Description"><input value={form.description} onChange={set("description")} disabled={!canCreate} /></Field>
             <Field label="Model"><input value={form.model} onChange={set("model")} disabled={!canCreate} /></Field>
