@@ -34,13 +34,13 @@ name_st = st.text(
 )
 latency_st = st.floats(min_value=0.0, max_value=1e6, allow_nan=False, allow_infinity=False)
 error_st = st.one_of(st.none(), st.text(min_size=0, max_size=100))
-recursive_tool_st = st.sampled_from([
-    "graph_add_entity", "graph_add_relation", "graph_add_node",
-    "graph_query_nodes", "graph_query_all",
-])
+recursive_tool_st = st.sampled_from(["graph_add_entity", "graph_add_relation", "graph_add_node",
+                                      "graph_query_nodes", "graph_query_all"])
 
 ENTITY_RE = re.compile(r"^tool-inv-[0-9a-f]{12}$")
 REQUIRED_KEYS = {"id", "brick_name", "tool_name", "success", "latency_ms", "error", "created_at"}
+# Direct (dashboard) calls are not projected, so tests that expect a write run as an agent turn.
+AGENT_CALL = patch.object(graph_sink, "_read_envelope", return_value=("s1", None, "agent-1", None))
 
 
 def _enable_env():
@@ -156,7 +156,7 @@ def test_non_graph_brick_not_blocked(tool, success, lat):
     mock_call = MagicMock(return_value=None)
     _set_runtime_truthy()
     try:
-        with _enable_env(), \
+        with _enable_env(), AGENT_CALL, \
              patch.object(graph_sink, "_call_graph", mock_call), \
              patch.object(graph_sink, "_ensure_drain_thread"):
             graph_sink.materialize("cache", tool, success=success, latency_ms=lat, error=None)
@@ -212,7 +212,7 @@ def test_entity_id_format(brick, tool, success, lat, err):
     mock_call = MagicMock(return_value=None)
     _set_runtime_truthy()
     try:
-        with _enable_env(), \
+        with _enable_env(), AGENT_CALL, \
              patch.object(graph_sink, "_call_graph", mock_call), \
              patch.object(graph_sink, "_ensure_drain_thread"):
             graph_sink.materialize(brick, tool, success=success, latency_ms=lat, error=err)
@@ -233,7 +233,7 @@ def test_properties_contain_all_required_keys(brick, tool, success, lat, err):
     mock_call = MagicMock(return_value=None)
     _set_runtime_truthy()
     try:
-        with _enable_env(), \
+        with _enable_env(), AGENT_CALL, \
              patch.object(graph_sink, "_call_graph", mock_call), \
              patch.object(graph_sink, "_ensure_drain_thread"):
             graph_sink.materialize(brick, tool, success=success, latency_ms=lat, error=err)
