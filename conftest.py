@@ -53,6 +53,18 @@ def _pin_memory_tracker_backend(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_inference_config(monkeypatch, tmp_path_factory):
+    """Never read the developer's real keychain or saved inference choice.
+
+    Tests drive credentials through the environment; a key a person saved in
+    Settings (#8) must not change what a test resolves.
+    """
+    monkeypatch.setenv("COMPANION_X_CREDENTIAL_STORE", "file")
+    monkeypatch.setenv("COMPANION_X_CONFIG_DIR", str(tmp_path_factory.mktemp("cx-config")))
+    monkeypatch.delenv("COMPANION_X_INFERENCE_SETTINGS", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_mcp_service_registry():
     """Snapshot and restore the mcp_utils service registry around each test.
 

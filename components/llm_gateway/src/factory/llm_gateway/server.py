@@ -5,7 +5,7 @@ from typing import Any
 
 from factory.mcp_utils.server import make_lazy_runner
 
-from .mcp import deterministic, operational, prompts, resources
+from .mcp import deterministic, inference, operational, prompts, resources
 from .runtime.runtime import LLMRuntime, get_runtime
 
 
@@ -13,6 +13,7 @@ def _register_tools(registry: Any, runtime: LLMRuntime) -> None:
     get_current = lambda: runtime
     deterministic.register(registry, get_current)
     operational.register(registry, get_current)
+    inference.register(registry, get_current)
 
 
 def create_tool_catalog(runtime: LLMRuntime | None = None) -> Any:

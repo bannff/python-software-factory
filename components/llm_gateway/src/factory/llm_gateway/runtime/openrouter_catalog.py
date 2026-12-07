@@ -65,7 +65,7 @@ def _catalog(*, refresh: bool) -> tuple[tuple[str, ...], dict[str, ModelPricing]
 
 def _fetch() -> tuple[tuple[str, ...], dict[str, ModelPricing]]:
     profile = resolve_chat_profile("openrouter/catalog")
-    api_key = os.getenv(profile.api_key_env or "", "").strip()
+    api_key = profile.api_key()
     if not profile.base_url or not api_key:
         raise ValueError("openrouter catalog unavailable")
     headers = {"Authorization": f"Bearer {api_key}", **profile.default_headers}

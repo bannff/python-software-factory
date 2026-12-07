@@ -60,7 +60,7 @@ describe("SettingsView", () => {
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Overview", "Import & Export", "Chat", "Display", "Notifications",
       "Shortcuts", "Skills", "Browser",
-      "Privacy", "Security", "Secrets", "Usage", "Developer", "About",
+      "Privacy", "Security", "Model", "Secrets", "Usage", "Developer", "About",
     ]);
   });
 

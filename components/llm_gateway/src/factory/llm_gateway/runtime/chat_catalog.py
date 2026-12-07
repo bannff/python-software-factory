@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 from .catalog_errors import CatalogUnavailable
 from .chat_profile import resolve_chat_profile
+from .credential_store import resolve_credential
+from .inference_settings import saved_or_env
 from .openai_compat_policy import configured_profile_names
 from .openrouter_catalog import ModelPricing, openrouter_models, openrouter_pricing
 
@@ -30,7 +32,7 @@ _FULL_ENV_VALUE = "full"
 
 def configured_chat_model_id() -> str:
     """Return the configured chat model selector ("" when unset)."""
-    return os.getenv(CONFIGURED_CHAT_MODEL_ENV, "").strip()
+    return saved_or_env("chat_model", CONFIGURED_CHAT_MODEL_ENV)
 
 
 #: Last-resort chat model when ``COMPANION_X_CHAT_MODEL`` is unset.
@@ -182,7 +184,7 @@ def _serves_full_scope(scope: str) -> bool:
 
 
 def _openrouter_configured(default: str) -> bool:
-    if not os.getenv("OPENROUTER_API_KEY", "").strip():
+    if not resolve_credential("OPENROUTER_API_KEY").value:
         return False
     return default == "openrouter" or default.startswith("openrouter/")
 

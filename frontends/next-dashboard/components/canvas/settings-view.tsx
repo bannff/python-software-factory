@@ -13,6 +13,7 @@ import BrowserSettingsPanel from "@/components/settings/browser-settings-panel";
 import PrivacySettingsPanel from "@/components/settings/privacy-settings-panel";
 import SecuritySettingsPanel from "@/components/settings/security-settings-panel";
 import SecretsSettingsPanel from "@/components/settings/secrets-settings-panel";
+import InferenceSettingsPanel from "@/components/settings/inference-settings-panel";
 import DeveloperSettingsPanel from "@/components/settings/developer-settings-panel";
 import AboutSettingsPanel from "@/components/settings/about-settings-panel";
 import OverviewPanel from "@/components/settings/overview-panel";
@@ -30,7 +31,7 @@ const TABS = [
   { id: "shortcuts", label: "Shortcuts" }, { id: "skills", label: "Skills" },
   { id: "browser", label: "Browser" },
   { id: "privacy", label: "Privacy" }, { id: "security", label: "Security" },
-  { id: "secrets", label: "Secrets" }, { id: "usage", label: "Usage" },
+  { id: "model", label: "Model" }, { id: "secrets", label: "Secrets" }, { id: "usage", label: "Usage" },
   { id: "developer", label: "Developer" }, { id: "about", label: "About" },
 ] as const;
 
@@ -128,6 +129,7 @@ export default function SettingsView() {
         {active === "browser" && <BrowserSettingsPanel />}
         {active === "privacy" && <PrivacySettingsPanel />}
         {active === "security" && <SecuritySettingsPanel />}
+        {active === "model" && <InferenceSettingsPanel />}
         {active === "secrets" && <SecretsSettingsPanel />}
         {active === "usage" && <UsageSettingsPanel />}
         {active === "developer" && <DeveloperSettingsPanel />}

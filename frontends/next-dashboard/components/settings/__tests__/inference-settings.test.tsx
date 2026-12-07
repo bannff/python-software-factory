@@ -1,0 +1,56 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+const mocks = vi.hoisted(() => ({ call: vi.fn() }));
+vi.mock("@/lib/api", () => ({ callTool: mocks.call }));
+import InferenceSettingsPanel from "../inference-settings-panel";
+
+const status = (over: Record<string, unknown> = {}) => ({
+  tool: "x", result: { ok: true, data: {
+    chat_model: "", store: "macOS Keychain", ollama_base_url: "http://localhost:11434",
+    credentials: [{ provider: "openrouter", env_name: "OPENROUTER_API_KEY", source: "none" }], ...over,
+  } },
+});
+
+beforeEach(() => { mocks.call.mockReset(); mocks.call.mockResolvedValue(status()); });
+
+describe("Model settings", () => {
+  it("says no model is configured yet and where keys will be kept", async () => {
+    render(<InferenceSettingsPanel />);
+    expect(await screen.findByText(/No model chosen yet/i)).toBeTruthy();
+    expect(screen.getByText(/macOS Keychain/)).toBeTruthy();
+  });
+
+  it("saves provider, model and key through the tool, then clears the key field", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByRole("textbox", { name: "Model" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Model" }), { target: { value: "openai/gpt-4o" } });
+    fireEvent.change(screen.getByLabelText("API key"), { target: { value: "sk-test" } });
+    mocks.call.mockResolvedValueOnce(status({
+      chat_model: "openrouter/openai/gpt-4o",
+      credentials: [{ provider: "openrouter", env_name: "OPENROUTER_API_KEY", source: "keychain" }],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mocks.call).toHaveBeenCalledWith("inference_configure",
+      { provider: "openrouter", model: "openai/gpt-4o", api_key: "sk-test" }));
+    expect(await screen.findByText(/Using openrouter\/openai\/gpt-4o/)).toBeTruthy();
+    expect((screen.getByLabelText("API key") as HTMLInputElement).value).toBe("");
+    expect(screen.queryByDisplayValue("sk-test")).toBeNull();
+  });
+
+  it("shows the server's reason when a save is refused", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByRole("textbox", { name: "Model" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Model" }), { target: { value: "a/b" } });
+    mocks.call.mockResolvedValueOnce({ tool: "x", result: { ok: false, error: "An API key is required for openrouter." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("An API key is required");
+  });
+
+  it("Ollama asks for an endpoint, not a key", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByLabelText("Provider");
+    fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "ollama" } });
+    expect(screen.queryByLabelText("API key")).toBeNull();
+    expect(screen.getByLabelText("Endpoint")).toBeTruthy();
+  });
+});

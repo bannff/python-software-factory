@@ -23,6 +23,7 @@ class TestServerIntegration:
         assert names == {
             "get_capabilities", "health_check", "describe_config_schema",
             "llm_list_backends", "llm_complete", "llm_chat", "llm_embed",
+            "inference_status", "inference_configure", "inference_clear_key",
         }
 
     def test_resources_and_prompts_remain_native_transports(self) -> None:

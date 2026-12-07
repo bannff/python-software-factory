@@ -12,7 +12,7 @@ def build_langchain_chat_model(model_id: str) -> Any:
     """Build the configured model through an official LangChain integration."""
     profile = resolve_chat_profile(model_id)
     if profile.provider == "openrouter":
-        api_key = os.getenv(profile.api_key_env or "", "").strip()
+        api_key = profile.api_key()
         if not api_key:
             raise ValueError("OPENROUTER_API_KEY is required for OpenRouter chat")
         from langchain_openai import ChatOpenAI
@@ -24,7 +24,7 @@ def build_langchain_chat_model(model_id: str) -> Any:
             max_retries=profile.max_retries,
         )
     if profile.provider == "openai-compat":
-        api_key = os.getenv(profile.api_key_env or "", "").strip()
+        api_key = profile.api_key()
         if not api_key:
             raise ValueError("chat profile unavailable")
         from langchain_openai import ChatOpenAI

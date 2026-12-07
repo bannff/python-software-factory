@@ -9,6 +9,6 @@ This package contains:
 - templates.py: Prompt templates
 """
 
-from . import deterministic, operational, resources, prompts
+from . import deterministic, inference, operational, resources, prompts
 
-__all__ = ["deterministic", "operational", "resources", "prompts"]
+__all__ = ["deterministic", "inference", "operational", "resources", "prompts"]

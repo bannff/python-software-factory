@@ -8,6 +8,8 @@ import re
 import socket
 from urllib.parse import urlsplit
 
+from .credential_store import resolve_credential
+
 _PROFILE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 # Session headers are new-style, non-credential names only: the x- prefix plus
 # a bounded lowercase token excludes Authorization/Host/Cookie and the entire
@@ -77,7 +79,7 @@ def resolve_profile_inputs(name: str) -> tuple[str, str, str, str | None]:
     stem = profile_env_stem(name)
     base_url = os.getenv(f"{stem}_BASE_URL", "").strip()
     api_key_env = f"{stem}_API_KEY"
-    api_key = os.getenv(api_key_env, "").strip()
+    api_key = resolve_credential(api_key_env).value
     model = os.getenv(f"{stem}_MODEL", "").strip()
     if not base_url or not api_key or not model:
         raise ValueError(SAFE_PROFILE_ERROR)

@@ -23,6 +23,9 @@ mcp_tools:
 - llm_complete
 - llm_chat
 - llm_embed
+- inference_status
+- inference_configure
+- inference_clear_key
 mcp_resources:
 - llm://schemas/config
 - llm://schemas/message
