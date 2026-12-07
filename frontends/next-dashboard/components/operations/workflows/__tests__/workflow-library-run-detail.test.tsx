@@ -46,6 +46,16 @@ describe("run detail", () => {
     expect(panel.textContent).toMatch(/"summary": "done"/);
   });
 
+  it("shows Started and Updated as readable times, not raw ISO strings", async () => {
+    serve(record());
+    render(<WorkflowLibraryView />);
+    await screen.findByText("run_1");
+    fireEvent.click(screen.getByRole("button", { name: "Show details for run run_1" }));
+    const panel = await screen.findByRole("region", { name: "Run run_1 details" });
+    expect(panel.textContent).not.toMatch(/2026-09-15T/);
+    expect(panel.textContent).toMatch(/Sep 1[45]/);
+  });
+
   it("shows what a waiting run is waiting for", async () => {
     serve(record({ status: "waiting", waiting_for_event_type: "approval.granted", result: null }));
     render(<WorkflowLibraryView />);

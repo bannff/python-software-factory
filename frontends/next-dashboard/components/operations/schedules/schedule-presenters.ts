@@ -1,4 +1,7 @@
 import type { FireOutcome, Schedule, ScheduleState } from "./schedule-types";
+import { formatWhen } from "@/lib/format-when";
+
+export { formatWhen };
 
 /**
  * Plain-language presenters for the Schedules surface. Every mapping turns a
@@ -68,16 +71,6 @@ export function listOutcome(schedule: Schedule): { label: string; tone: string }
   }
   if (schedule.fireSequence > 0) return { label: "Ran cleanly", tone: "text-emerald-400" };
   return { label: "Not run yet", tone: "text-muted-foreground" };
-}
-
-/** Absolute local time; falsy input renders an em dash. */
-export function formatWhen(iso: string | null): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString(undefined, {
-    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-  });
 }
 
 /** Relative time such as "in 5 min" / "3 h ago"; stable, no seconds churn. */
