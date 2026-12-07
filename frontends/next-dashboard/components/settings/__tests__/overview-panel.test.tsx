@@ -19,6 +19,12 @@ import OverviewPanel from "../overview-panel";
 beforeEach(() => { mocks.switchView.mockReset(); mocks.health.connected = true; mocks.health.lastChecked = 1_700_000_000_000; });
 
 describe("Settings Overview", () => {
+  it("names the language instead of showing its tag", () => {
+    render(<OverviewPanel />);
+    expect(screen.getByText("Deutsch")).toBeTruthy();
+    expect(screen.queryByText("de")).toBeNull();
+  });
+
   it("shows a live health hero and truthful stat cards", () => {
     render(<OverviewPanel />);
     expect(screen.getByRole("heading", { name: "Companion X is connected" })).toBeTruthy();
