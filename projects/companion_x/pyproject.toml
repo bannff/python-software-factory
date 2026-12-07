@@ -37,7 +37,7 @@ dependencies = [
     # sklearn adapter imports joblib+sklearn at module level, lightgbm at train.
     "joblib>=1.3.0",
     "lightgbm==4.7.0",
-    "mlflow==3.17.2",
+    "mlflow==3.18.0",
     "mlx==0.31.1; platform_system == 'Darwin' and platform_machine == 'arm64'",
     "mlx-lm==0.31.2; platform_system == 'Darwin' and platform_machine == 'arm64'",
     "chronos-forecasting==2.3.1",
