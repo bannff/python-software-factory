@@ -90,12 +90,10 @@ export function resetAuthoringCapabilities(): void {
   capabilitiesPromise = null;
 }
 
-/** Reason text for a disabled affordance: names the variable AND the write root. */
-export function authoringGateNotice(
-  capabilities: AuthoringCapabilities, surface: AuthoringSurface, action: string,
-): string {
+/** Reason text for a disabled affordance: names the variable and the folder, never a local path. */
+export function authoringGateNotice(surface: AuthoringSurface, action: string): string {
   const variable = AUTHORING_SURFACE_VARIABLE[surface];
-  const root = capabilities.roots[SURFACE_ROOT[surface]];
+  const folder = SURFACE_ROOT[surface];
   return `Disabled by the Agent authoring gate: set ${variable}=${action} `
-    + `(comma-separated; 'all' opens ${surface}) to enable it. Writes go to ${root.path}.`;
+    + `(comma-separated; 'all' opens ${surface}) to enable it. Changes are stored in the project's ${folder} folder.`;
 }

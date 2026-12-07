@@ -78,7 +78,7 @@ export default function SteeringView() {
           onClick={() => void select(document)} aria-current={active?.id === document.id}
           className={`w-full rounded-md px-3 py-2 text-left ${active?.id === document.id ? "bg-violet-500/15" : "hover:bg-accent/30"}`}>
           <span className="block truncate text-sm font-medium">{document.title}</span><code className="text-[10px] text-muted-foreground">{document.id}</code></button>)}</div>}
-      {caps && !caps.steering.create && ready && !loading && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice(caps, "steering", "create")}</p>}
+      {caps && !caps.steering.create && ready && !loading && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice("steering", "create")}</p>}
     </div>
     <div className="min-h-72 rounded-xl border border-border/60 bg-card/20 p-5">
       {error && <p role="alert" className="mb-3 rounded-md border border-destructive/30 p-3 text-xs text-destructive">{error}</p>}
@@ -89,13 +89,13 @@ export default function SteeringView() {
         {creating && <IdRuleHint pattern={idPattern} invalid={idInvalid} />}
         <label className="grid gap-1 text-xs text-muted-foreground">Markdown<textarea value={content} onChange={(event) => setContent(event.target.value)}
           readOnly={!saving} rows={15} className="rounded-md border border-border/60 bg-background/50 px-3 py-2 font-mono text-xs text-foreground" /></label>
-        {caps && !saving && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "steering", creating ? "create" : "update")}</p>}
+        {caps && !saving && <p className="text-[11px] text-muted-foreground">{authoringGateNotice("steering", creating ? "create" : "update")}</p>}
         {(saving || (!creating && active && caps?.steering.delete)) && <div className="flex gap-2">{saving && <button type="button" onClick={() => void save()} disabled={busy || !id || idInvalid || !content.trim()}
           className="inline-flex w-fit items-center gap-2 rounded-md bg-violet-500 px-3 py-2 text-xs text-white disabled:opacity-40"><Save className="h-3.5 w-3.5" /> Save</button>}
           {!creating && active && caps?.steering.delete && <ConfirmDelete label="Delete steering document" onConfirm={() => void remove()} disabled={busy}
             className="inline-flex w-fit items-center gap-2 rounded-md border border-destructive/40 px-3 py-2 text-xs text-destructive disabled:opacity-40">
             <Trash2 className="h-3.5 w-3.5" /> Delete</ConfirmDelete>}</div>}
-        {!creating && active && caps && !caps.steering.delete && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "steering", "delete")}</p>}</div>
+        {!creating && active && caps && !caps.steering.delete && <p className="text-[11px] text-muted-foreground">{authoringGateNotice("steering", "delete")}</p>}</div>
         : <div className="flex min-h-56 flex-col items-center justify-center text-center text-muted-foreground"><Compass className="mb-3 h-8 w-8 text-violet-400" />
           <p className="text-sm">{documents.length === 0 ? (caps?.steering.create ? "Use + to write the first one." : "Nothing to read yet.") : "Select a steering document to read or edit it."}</p></div>}
     </div>

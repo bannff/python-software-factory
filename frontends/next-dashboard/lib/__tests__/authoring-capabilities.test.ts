@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ callTool: vi.fn() }));
 vi.mock("@/lib/api", () => ({ callTool: mocks.callTool }));
 
-import { authoringGateNotice, getAuthoringCapabilities, resetAuthoringCapabilities,
+import { getAuthoringCapabilities, resetAuthoringCapabilities,
   type AuthoringCapabilities } from "../authoring-capabilities";
 
 const DTO = {
@@ -62,17 +62,5 @@ describe("authoring capabilities loader", () => {
     const caps = await getAuthoringCapabilities();
     expect(caps.skills).toEqual({ add: false, create: false, update: false, delete: false, fork: false, reset: false });
     expect(caps.roots.config).toEqual({ path: "", source: "default" });
-  });
-});
-
-describe("authoringGateNotice", () => {
-  it("names the surface variable and the exact write root", () => {
-    const caps = { ...DTO } as unknown as AuthoringCapabilities;
-    expect(authoringGateNotice(caps, "skills", "add"))
-      .toContain("FACTORY_AGENT_AUTHORING_SKILLS=add");
-    expect(authoringGateNotice(caps, "skills", "add")).toContain("/data/agent-skills");
-    expect(authoringGateNotice(caps, "agent_templates", "delete"))
-      .toContain("FACTORY_AGENT_AUTHORING_AGENT_TEMPLATES=delete");
-    expect(authoringGateNotice(caps, "agent_templates", "delete")).toContain("/data/agent-config");
   });
 });

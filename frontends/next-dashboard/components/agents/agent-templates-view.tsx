@@ -146,7 +146,7 @@ export default function AgentTemplatesView() {
           <span className="block truncate text-[10px] text-muted-foreground">{templates.has(persona.id)
             ? <><span>User template</span> · <code>{persona.id}</code></> : "Built-in"}</span>
         </button>)}</div>}
-      {caps && !caps.config.read && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice(caps, "config", "read")}</p>}
+      {caps && !caps.config.read && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice("config", "read")}</p>}
       </div>
       <div className="rounded-xl border border-border/60 bg-card/20 p-5">
         {busy && <Loader2 className="mb-2 h-4 w-4 animate-spin text-muted-foreground" />}
@@ -154,17 +154,17 @@ export default function AgentTemplatesView() {
           <p className="mt-2 text-sm text-muted-foreground">{capabilities.message}</p></div>
           : capabilities.status === "checking" ? <p className="text-sm text-muted-foreground">Checking authoring access…</p>
           : selected === null && !canCreate ? <div><h3 className="font-semibold">New agent template</h3>
-          <p className="mt-2 text-[11px] text-muted-foreground">{authoringGateNotice(capabilities.caps, "agent_templates", "create")}</p></div>
+          <p className="mt-2 text-[11px] text-muted-foreground">{authoringGateNotice("agent_templates", "create")}</p></div>
           : !showEditor ? <div><h3 className="font-semibold">{form.name}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{form.description || "Built-in template"}</p>
           <p className="mt-4 text-xs text-muted-foreground">Built-in templates are read-only.</p>
           {canFork && selected && <button type="button" onClick={() => void fork()} disabled={busy}
             aria-label="Fork this template" className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:bg-accent/30 hover:text-foreground">
             <GitFork className="h-3.5 w-3.5" /> Fork to edit a copy</button>}
-          {caps && !canFork && selected && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice(caps, "agent_templates", "fork")}</p>}</div>
+          {caps && !canFork && selected && <p className="mt-3 text-[11px] text-muted-foreground">{authoringGateNotice("agent_templates", "fork")}</p>}</div>
           : <div className="grid gap-3">
             <h3 className="font-semibold">{selected === null ? "New agent template" : form.name}</h3>
-            {caps && !canCreate && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "agent_templates", "create")}</p>}
+            {caps && !canCreate && <p className="text-[11px] text-muted-foreground">{authoringGateNotice("agent_templates", "create")}</p>}
             <Field label="ID"><input value={form.id} onChange={set("id")} disabled={!canCreate || selected !== null} /></Field>
             <IdRuleHint pattern={selected === null ? idPattern : null} invalid={idInvalid} />
             <Field label="Name"><input value={form.name} onChange={set("name")} disabled={!canCreate} /></Field>
@@ -177,8 +177,8 @@ export default function AgentTemplatesView() {
                 className="inline-flex items-center gap-1.5 rounded-md border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:bg-accent/30 hover:text-foreground"><RotateCcw className="h-3.5 w-3.5" /> Reset</ConfirmDelete>}
               {selected && canDelete && <ConfirmDelete label="Delete" onConfirm={() => void remove()} disabled={busy}
                 className="inline-flex items-center gap-1.5 rounded-md border border-destructive/40 px-3 py-2 text-xs text-destructive"><Trash2 className="h-3.5 w-3.5" /> Delete</ConfirmDelete>}</div>
-            {selected && caps && !canReset && templates.get(selected) && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "agent_templates", "reset")}</p>}
-            {selected && caps && !canDelete && <p className="text-[11px] text-muted-foreground">{authoringGateNotice(caps, "agent_templates", "delete")}</p>}
+            {selected && caps && !canReset && templates.get(selected) && <p className="text-[11px] text-muted-foreground">{authoringGateNotice("agent_templates", "reset")}</p>}
+            {selected && caps && !canDelete && <p className="text-[11px] text-muted-foreground">{authoringGateNotice("agent_templates", "delete")}</p>}
           </div>}
         {notice && <p role="status" className="mt-3 text-xs text-muted-foreground">{notice}</p>}
       </div>
