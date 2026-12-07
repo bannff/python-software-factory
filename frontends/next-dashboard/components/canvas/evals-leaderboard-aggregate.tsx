@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Inbox, Loader2, Search, TriangleAlert } from "lucid
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { readableReason } from "@/lib/error-reason";
+import { plural } from "@/lib/plural";
 import { cn } from "@/lib/utils";
 import {
   deriveStatusCounts, filterExperiments, matchesEvalsSearch, sortExperiments,
@@ -39,7 +40,7 @@ export function EvalsLeaderboardAggregate() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 flex-col gap-1.5 border-b border-border/20 px-3 py-2">
-        <div className="flex items-center gap-3 text-[11px]"><span className="text-muted-foreground"><b className="text-foreground/80">{dashboard.overview.experiments}</b> experiments · <b className="text-foreground/80">{dashboard.overview.saved_configs}</b> configs</span><div className="flex-1" />{counts.improved > 0 && <span className="inline-flex items-center text-[10px] font-medium text-emerald-400"><ArrowUp className="h-2.5 w-2.5" />{counts.improved} improved</span>}{counts.regressed > 0 && <span className="inline-flex items-center text-[10px] font-medium text-red-400"><ArrowDown className="h-2.5 w-2.5" />{counts.regressed} regressed</span>}</div>
+        <div className="flex items-center gap-3 text-[11px]"><span className="text-muted-foreground"><b className="text-foreground/80">{dashboard.overview.experiments}</b> {plural(dashboard.overview.experiments, "experiment")} · <b className="text-foreground/80">{dashboard.overview.saved_configs}</b> {plural(dashboard.overview.saved_configs, "config")}</span><div className="flex-1" />{counts.improved > 0 && <span className="inline-flex items-center text-[10px] font-medium text-emerald-400"><ArrowUp className="h-2.5 w-2.5" />{counts.improved} improved</span>}{counts.regressed > 0 && <span className="inline-flex items-center text-[10px] font-medium text-red-400"><ArrowDown className="h-2.5 w-2.5" />{counts.regressed} regressed</span>}</div>
         <div className="text-[10px] text-muted-foreground/60">Finished runs only. Runs still in progress show in Timeline.</div>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xs flex-1"><Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /><Input type="search" aria-label="Search experiments" placeholder="Search model, technique, experiment…" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-7 border-border/30 bg-background/50 pl-7 pr-2 text-[11px]" /></div>
