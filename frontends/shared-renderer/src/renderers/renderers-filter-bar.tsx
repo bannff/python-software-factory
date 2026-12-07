@@ -18,6 +18,12 @@ const PILL_COLORS: Record<string, string> = {
   indigo: "bg-indigo-500/10 text-indigo-400",
 };
 
+/** Dotted event codes keep their meaning; snake_case values read as words (capitalize styles the rest). */
+const chipLabel = (value: string): string => {
+  const label = eventCodeLabel(value);
+  return label === value ? value.replace(/_/g, " ") : label;
+};
+
 export type FilterBarProps = {
   field?: string;
   values?: string[];
@@ -75,7 +81,7 @@ export function FilterBarInline({ values, colors, show_counts, counts, onFilter 
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", pillCls.split(" ")[0].replace("text", "bg"))} />
-            <span className={eventCodeLabel(val) === val ? "capitalize" : undefined}>{eventCodeLabel(val)}</span>
+            <span className={eventCodeLabel(val) === val ? "capitalize" : undefined}>{chipLabel(val)}</span>
             {show_counts && counts?.[val] != null ? <span className="text-[10px] text-muted-foreground/70">{counts[val]}</span> : null}
           </button>
         );
