@@ -7,6 +7,7 @@ import {
   type PromptCatalog, type RenderedPromptMessage,
 } from "./prompts-api";
 import { errorReason, withReason } from "@/lib/error-reason";
+import { plural } from "@/lib/plural";
 import { AuthoredPromptsPanel } from "./authored-prompts-panel";
 
 const EMPTY: PromptCatalog = { prompts: [], failedBricks: [] };
@@ -74,10 +75,10 @@ export default function PromptsView() {
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input aria-label="Search prompts" value={query} onChange={(event) => setQuery(event.target.value)}
               placeholder="Search prompts and registries" className="w-full rounded-md border bg-background/50 py-2 pl-9 pr-3 text-sm" /></label>
-          <span className="text-xs text-muted-foreground">{catalog.prompts.length} prompts · {brickCount} registries</span>
+          <span className="text-xs text-muted-foreground">{catalog.prompts.length} {plural(catalog.prompts.length, "prompt")} · {brickCount} {plural(brickCount, "registry", "registries")}</span>
         </div>
         {catalog.failedBricks.length > 0 && <p className="mb-3 rounded-md border border-amber-500/30 p-3 text-xs text-amber-300">
-          {catalog.failedBricks.length} registries could not be inspected: {catalog.failedBricks.join(", ")}</p>}
+          {catalog.failedBricks.length} {plural(catalog.failedBricks.length, "registry", "registries")} could not be inspected: {catalog.failedBricks.join(", ")}</p>}
         <div className="grid min-h-[28rem] gap-4 @3xl:grid-cols-[minmax(0,0.9fr)_minmax(20rem,1.1fr)]">
           <div className="grid content-start gap-2 overflow-y-auto pr-1 @3xl:max-h-[38rem]">
             {filtered.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No matching prompts.</p>
@@ -87,7 +88,7 @@ export default function PromptsView() {
                 <span className="text-[10px] font-medium uppercase tracking-wider text-violet-300">{prompt.brick}</span>
                 <h3 className="mt-1 font-mono text-sm font-semibold">{prompt.name}</h3>
                 <p className="mt-2 text-xs text-muted-foreground">{prompt.description || "No description provided."}</p>
-                <p className="mt-2 text-[10px] text-muted-foreground">{prompt.arguments.length} arguments</p>
+                <p className="mt-2 text-[10px] text-muted-foreground">{prompt.arguments.length} {plural(prompt.arguments.length, "argument")}</p>
               </button>)}
           </div>
           <div className="rounded-xl border border-border/60 bg-card/20 p-5">
