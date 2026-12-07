@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { readableToolError } from "@companion-x/shared-renderer";
 import { callTool } from "@/lib/api";
+import { readableReason } from "@/lib/error-reason";
 import type { BoundedGraphContext, GraphNode } from "@/lib/types";
 import {
   collectNeighbors, DEFAULT_NEIGHBOR_LIMIT, graphNodeFromEntity, positiveLimit, unwrap,
@@ -13,6 +15,10 @@ export type { GraphData, GraphStats } from "@/lib/graph-data-utils";
 
 const EXCLUDED_TYPES = new Set(["Document", "__Entity__", "Memory", "memory"]);
 type EntityPayload = Record<string, unknown>;
+
+/** What a person can read of a failure; codes and transport noise become `fallback`. */
+const failure = (err: unknown, fallback: string): string =>
+  readableReason(readableToolError(err instanceof Error ? err.message : undefined)) ?? fallback;
 
 function entityFromResult(result: EntityPayload | null): EntityPayload | null {
   if (!result || result.ok === false || result.found === false) return null;
@@ -68,7 +74,7 @@ export function useGraphData(scoped = false) {
       }
       setData({ nodes, links: [] });
     } catch (err) {
-      if (request === requestRef.current) setError(err instanceof Error ? err.message : "Failed to load graph");
+      if (request === requestRef.current) setError(failure(err, "Couldn't load the graph. Try again in a moment."));
     } finally {
       if (request === requestRef.current) { setLoading(false); setHasLoaded(true); }
     }
@@ -121,7 +127,7 @@ export function useGraphData(scoped = false) {
       setData({ nodes: allNodes, links: additions.links });
       return selected;
     } catch (err) {
-      if (request === requestRef.current) setError(err instanceof Error ? err.message : "Failed to restore graph context");
+      if (request === requestRef.current) setError(failure(err, "Couldn't restore the graph. Try again in a moment."));
       return null;
     } finally {
       if (request === requestRef.current) { setLoading(false); setHasLoaded(true); }
@@ -142,7 +148,7 @@ export function useGraphData(scoped = false) {
       }
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to expand node");
+      setError(failure(err, "Couldn't expand this node. Try again in a moment."));
       return false;
     } finally { setExpanding(false); }
   }, [scoped]);
