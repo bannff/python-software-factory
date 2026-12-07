@@ -1,5 +1,6 @@
 "use client";
 
+import { shortSessionId } from "@/lib/short-session-id";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import * as Collapsible from "@radix-ui/react-collapsible";
@@ -127,7 +128,7 @@ export function TimelineBubbleRow({
             {entry.session_id && (
               <EntityChip
                 kind="session"
-                value={entry.session_id.slice(0, 8)}
+                value={shortSessionId(entry.session_id)}
                 onClick={onFilterSession ? (e) => { e.stopPropagation(); onFilterSession(entry.session_id!); } : undefined}
               />
             )}
