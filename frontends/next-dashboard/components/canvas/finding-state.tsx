@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { callTool } from "@/lib/api";
-import { errorReason, withReason } from "@/lib/error-reason";
+import { errorReason, readableReason, withReason } from "@/lib/error-reason";
 import { notifyFindingsChanged } from "@/lib/hooks/use-findings";
 import { unwrapToolData } from "@/lib/tool-result-data";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,19 @@ import { cn } from "@/lib/utils";
 export const STATE_LABELS: Readonly<Record<string, string>> = {
   candidate: "Open", verifying: "Verifying", verified: "Confirmed", refuted: "Dismissed",
 };
+
+/** Typed codes graph_set_finding_state can return, in plain words. */
+const FAILURE_COPY: Readonly<Record<string, string>> = {
+  finding_not_found: "That finding no longer exists.",
+  invalid_finding_state: "That state isn’t available.",
+  unknown_backend: "Findings can’t be changed on this server.",
+};
+
+function failureNotice(cause: unknown): string {
+  const reason = errorReason(cause);
+  const known = reason ? FAILURE_COPY[reason] : undefined;
+  return known ?? withReason("Couldn’t change the state.", readableReason(reason));
+}
 
 export function FindingState({ findingId, state }: { findingId: string; state?: string }) {
   const [current, setCurrent] = useState(state ?? "candidate");
@@ -23,7 +36,7 @@ export function FindingState({ findingId, state }: { findingId: string; state?: 
     try {
       unwrapToolData(await callTool("graph_set_finding_state", { finding_id: findingId, state: next }));
       setCurrent(next); notifyFindingsChanged();
-    } catch (cause) { setNotice(withReason("Couldn’t change the state.", errorReason(cause))); }
+    } catch (cause) { setNotice(failureNotice(cause)); }
     finally { setBusy(false); }
   };
 
