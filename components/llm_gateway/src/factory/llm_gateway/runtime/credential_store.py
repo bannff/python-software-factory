@@ -56,7 +56,7 @@ class MemoryCredentialStore:
 class FileCredentialStore:
     """Owner-only (0600) JSON file: the documented fallback off macOS."""
 
-    label = "owner-only file"
+    label = "an owner-only file"
 
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -92,7 +92,7 @@ class MacKeychainStore:
     ``security`` accepts it; it is never logged or echoed back.
     """
 
-    label = "macOS Keychain"
+    label = "the macOS Keychain"
 
     def get(self, name: str) -> str | None:
         done = _security("find-generic-password", "-s", _SERVICE, "-a", name, "-w")

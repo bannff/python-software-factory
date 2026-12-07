@@ -6,7 +6,7 @@ import InferenceSettingsPanel from "../inference-settings-panel";
 
 const status = (over: Record<string, unknown> = {}) => ({
   tool: "x", result: { ok: true, data: {
-    chat_model: "", store: "macOS Keychain", ollama_base_url: "http://localhost:11434",
+    chat_model: "", store: "the macOS Keychain", ollama_base_url: "http://localhost:11434",
     credentials: [{ provider: "openrouter", env_name: "OPENROUTER_API_KEY", source: "none" }], ...over,
   } },
 });
@@ -17,7 +17,14 @@ describe("Model settings", () => {
   it("says no model is configured yet and where keys will be kept", async () => {
     render(<InferenceSettingsPanel />);
     expect(await screen.findByText(/No model chosen yet/i)).toBeTruthy();
-    expect(screen.getByText(/macOS Keychain/)).toBeTruthy();
+    expect(screen.getByText(/the macOS Keychain/)).toBeTruthy();
+  });
+
+  it("shows the saved provider and model so they can be edited", async () => {
+    mocks.call.mockResolvedValue(status({ chat_model: "ollama/llama3.1" }));
+    render(<InferenceSettingsPanel />);
+    expect((await screen.findByRole("combobox", { name: "Provider" }) as HTMLSelectElement).value).toBe("ollama");
+    expect((screen.getByRole("textbox", { name: "Model" }) as HTMLInputElement).value).toBe("llama3.1");
   });
 
   it("saves provider, model and key through the tool, then clears the key field", async () => {

@@ -19,7 +19,11 @@ export default function InferenceSettingsPanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const adopt = (next: InferenceStatus) => { setStatus(next); setBaseUrl(next.ollamaBaseUrl); };
+  const adopt = (next: InferenceStatus) => {
+    setStatus(next); setBaseUrl(next.ollamaBaseUrl);
+    const [saved, ...rest] = next.chatModel.split("/");
+    if (saved === "openrouter" || saved === "ollama") { setProvider(saved); setModel(rest.join("/")); }
+  };
   useEffect(() => {
     getInferenceStatus().then(adopt)
       .catch((cause) => setError(withReason("Model settings are unavailable.", errorReason(cause))));
