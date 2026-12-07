@@ -151,6 +151,9 @@ def materialize(
             return
 
         session_id, principal_id, agent_id, workflow_run_id = _read_envelope()
+        origin = call_origin(run_id=workflow_run_id, session_id=session_id, agent_id=agent_id)
+        if origin == "direct":
+            return  # dashboard polling would otherwise write a node per read
         entity_id = f"tool-inv-{uuid4().hex[:12]}"
         safe_error = error[:200] if error else None
 
@@ -177,7 +180,7 @@ def materialize(
                 invocation_type, args_summary, caller, result_summary,
                 sequence=sequence,
             )
-            props["origin"] = call_origin(run_id=workflow_run_id, session_id=session_id, agent_id=agent_id)
+            props["origin"] = origin
             _lineage.write_invocation_with_lineage(
                 _proxy_call_graph, entity_id, props, brick_name,
                 session_id, principal_id, agent_id, workflow_run_id,
