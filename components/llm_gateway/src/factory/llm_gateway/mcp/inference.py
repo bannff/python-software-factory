@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from factory.mcp_utils.interface import ToolResult, deterministic, fail, get_envelope, ok, operational
+from factory.mcp_utils.interface import ToolResult, call_origin, deterministic, fail, get_envelope, ok, operational
 from factory.mcp_utils.registration import typed_tool
 
 from ..runtime import inference_config
@@ -20,8 +20,19 @@ _DENIED = "inference_owner_required"
 
 
 def _owner_present() -> bool:
+    """An identified caller acting directly (the dashboard), never an agent or workflow.
+
+    Agent and workflow calls carry a principal too; letting them through would let
+    a prompt-injected agent replace the machine's key, model or endpoint.
+    """
     envelope = get_envelope() or {}
-    return bool(str(envelope.get("tenant_id") or "").strip() and str(envelope.get("principal_id") or "").strip())
+    if not (str(envelope.get("tenant_id") or "").strip() and str(envelope.get("principal_id") or "").strip()):
+        return False
+    origin = call_origin(
+        run_id=envelope.get("workflow_run_id") or envelope.get("run_id"),
+        session_id=envelope.get("session_id"), agent_id=envelope.get("agent_id"),
+    )
+    return origin == "direct"
 
 
 def register(mcp: Any, _get_runtime: Any = None) -> None:
