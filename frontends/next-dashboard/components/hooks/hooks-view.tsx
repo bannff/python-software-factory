@@ -12,6 +12,10 @@ import { AGENT_LIFECYCLE_EVENTS, deleteHook, hookAuthoringAvailable, listHooks,
 
 const EMPTY: Hook = { id: "", eventType: AGENT_LIFECYCLE_EVENTS[0].value, tool: "", description: "", enabled: true, origin: "authored" };
 
+// Platform subscriptions are many and read-only; the person's own hooks lead so a new one is visible.
+const userHooksFirst = (rows: Hook[]): Hook[] =>
+  [...rows].sort((a, b) => Number(a.origin === "system") - Number(b.origin === "system"));
+
 export default function HooksView() {
   const { ready, status } = useMcpConnection();
   const [hooks, setHooks] = useState<Hook[]>([]);
@@ -32,7 +36,7 @@ export default function HooksView() {
     setLoading(true); setError(null);
     try {
       const [rows, writable, invocable] = await Promise.all([listHooks(), hookAuthoringAvailable(), listInvocableTools()]);
-      setHooks(rows); setCanWrite(writable); setTools(invocable);
+      setHooks(userHooksFirst(rows)); setCanWrite(writable); setTools(invocable);
     } catch (cause) { setError(withReason("Hooks unavailable.", errorReason(cause))); }
     finally { setLoading(false); }
   }, [ready]);
