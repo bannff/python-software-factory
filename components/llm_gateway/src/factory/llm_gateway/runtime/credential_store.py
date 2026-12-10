@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Protocol
@@ -62,18 +63,27 @@ class FileCredentialStore:
         self._path = path
 
     def _read(self) -> dict[str, str]:
+        # Only a missing file is empty: treating a damaged one as empty would let
+        # the next write drop every other stored key.
         try:
             data = json.loads(self._path.read_text())
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return {}
-        return {k: v for k, v in data.items() if isinstance(v, str)} if isinstance(data, dict) else {}
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            raise OSError("The credential file is damaged; repair or remove it.")
+        return {k: v for k, v in data.items() if isinstance(v, str)}
 
     def _write(self, data: dict[str, str]) -> None:
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor = os.open(self._path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(descriptor, "w") as handle:
-            json.dump(data, handle)
-        os.chmod(self._path, 0o600)
+        self._path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        descriptor, temporary = tempfile.mkstemp(dir=self._path.parent)  # created 0600
+        try:
+            with os.fdopen(descriptor, "w") as handle:
+                json.dump(data, handle)
+            os.replace(temporary, self._path)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
 
     def get(self, name: str) -> str | None:
         return self._read().get(name)
