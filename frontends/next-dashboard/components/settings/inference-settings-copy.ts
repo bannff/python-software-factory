@@ -1,6 +1,6 @@
 import { errorReason, readableReason, withReason } from "@/lib/error-reason";
 
-const MODEL_PHRASE: Readonly<Record<string, (name: string) => string>> = {
+const MODEL_PHRASE: Readonly<Partial<Record<string, (name: string) => string>>> = {
   openrouter: (name) => `${name} via OpenRouter`,
   ollama: (name) => `${name} on Ollama (local)`,
   "openai-compat": (name) => `the ${name} OpenAI-compatible endpoint`,
