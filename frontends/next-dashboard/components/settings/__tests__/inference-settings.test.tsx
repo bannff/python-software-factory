@@ -39,7 +39,7 @@ describe("Model settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mocks.call).toHaveBeenCalledWith("inference_configure",
       { provider: "openrouter", model: "openai/gpt-4o", api_key: "sk-test" }));
-    expect(await screen.findByText(/Using openrouter\/openai\/gpt-4o/)).toBeTruthy();
+    expect(await screen.findByText(/Using openai\/gpt-4o via OpenRouter/)).toBeTruthy();
     expect((screen.getByLabelText("API key") as HTMLInputElement).value).toBe("");
     expect(screen.queryByDisplayValue("sk-test")).toBeNull();
   });
@@ -59,5 +59,24 @@ describe("Model settings", () => {
     fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "ollama" } });
     expect(screen.queryByLabelText("API key")).toBeNull();
     expect(screen.getByLabelText("Endpoint")).toBeTruthy();
+  });
+
+  it("names the model in use without internal ids, and labels whose key is missing", async () => {
+    mocks.call.mockResolvedValue(status({ chat_model: "openai-compat/localollama" }));
+    render(<InferenceSettingsPanel />);
+    expect(await screen.findByText("Using the localollama OpenAI-compatible endpoint.")).toBeTruthy();
+    expect(screen.queryByText(/openai-compat\//)).toBeNull();
+    expect(screen.getByText("OpenRouter key: not set.")).toBeTruthy();
+  });
+
+  it("explains an owner refusal instead of printing its code", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByRole("textbox", { name: "Model" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Model" }), { target: { value: "a/b" } });
+    mocks.call.mockResolvedValueOnce({ tool: "x", result: { ok: false, error: "inference_owner_required" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("only be changed by you");
+    expect(alert.textContent).not.toContain("inference_owner_required");
   });
 });
