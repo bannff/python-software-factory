@@ -47,16 +47,17 @@ describe("CrewsView card gallery", () => {
     expect(screen.getByText("Default")).toBeTruthy();
     // Summaries: persona + project + inherit fallback for the empty model.
     expect(screen.getAllByText("redteam").length).toBeGreaterThan(0);
-    expect(screen.getByText("/work/bt")).toBeTruthy();
+    expect(screen.getByText("bt")).toBeTruthy();
+    expect(screen.queryByText("/work/bt")).toBeNull();
     expect(screen.getByText("Inherit")).toBeTruthy();
     expect(screen.getByText("Red Team").getAttribute("title")).toBe("Red Team");
     expect(screen.getAllByText("Persona")[0].tagName).toBe("DT");
-    expect(screen.getByText("/work/bt").tagName).toBe("DD");
+    expect(screen.getByText("bt").tagName).toBe("DD");
     expect(screen.getAllByText("Persona")[0].getAttribute("title"))
       .toBe("Which assistant personality this crew uses");
     expect(screen.getAllByText("Model")[0].getAttribute("title"))
       .toBe("Which AI engine this crew uses");
-    expect(screen.getByText("/work/bt").getAttribute("title")).toBe("/work/bt");
+    expect(screen.getByText("bt").getAttribute("title")).toBe("/work/bt");
     // Dashed New-crew affordance.
     expect(screen.getByRole("button", { name: "New crew" })).toBeTruthy();
   });

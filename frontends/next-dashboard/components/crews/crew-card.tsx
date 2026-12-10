@@ -1,11 +1,12 @@
 "use client";
 
+import { projectLabel } from "@/lib/project-label";
 import { Cpu, Database, FolderGit2, Loader2, Play, Sparkles, Users } from "lucide-react";
 import { CrewDelete } from "./crew-delete";
 import type { Crew } from "./crew-types";
 
-function SummaryRow({ icon: Icon, label, value, hint }: {
-  icon: typeof Cpu; label: string; value: string; hint: string;
+function SummaryRow({ icon: Icon, label, value, hint, title = value }: {
+  icon: typeof Cpu; label: string; value: string; hint: string; title?: string;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs">
@@ -13,7 +14,7 @@ function SummaryRow({ icon: Icon, label, value, hint }: {
       <dt className="shrink-0 text-muted-foreground/60" title={hint}>
         {label}<span className="sr-only"> — {hint}.</span>
       </dt>
-      <dd className="m-0 min-w-0 flex-1 truncate font-medium text-foreground/90" title={value}>{value}</dd>
+      <dd className="m-0 min-w-0 flex-1 truncate font-medium text-foreground/90" title={title}>{value}</dd>
     </div>
   );
 }
@@ -54,7 +55,7 @@ export function CrewCard({ crew, isDefault, starting, onOpen, onStart, onDeleted
       <dl className="grid min-w-0 gap-1.5 border-t border-border/40 pt-3">
         <SummaryRow icon={Sparkles} label="Persona" value={crew.persona_id}
           hint="Which assistant personality this crew uses" />
-        <SummaryRow icon={FolderGit2} label="Project" value={crew.project}
+        <SummaryRow icon={FolderGit2} label="Project" value={projectLabel(crew.project)} title={crew.project}
           hint="Which project folder this crew works in" />
         <SummaryRow icon={Cpu} label="Model" value={crew.model || "Inherit"}
           hint="Which AI engine this crew uses" />
