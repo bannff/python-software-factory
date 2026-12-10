@@ -4,7 +4,9 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from factory.llm_gateway.interface import credential_gate, resolve_chat_profile
+from factory.llm_gateway.interface import (
+    AgentCredentialError, credential_gate, resolve_chat_profile,
+)
 
 
 def build_strands_model(model_id: str, session_id: str = "") -> Any:
@@ -13,7 +15,7 @@ def build_strands_model(model_id: str, session_id: str = "") -> Any:
     if profile.provider in ("openrouter", "openai-compat"):
         api_key = profile.api_key()
         if not api_key:
-            raise ValueError("chat profile unavailable")
+            raise AgentCredentialError(f"no API key for {profile.provider}")
         from openai import AsyncOpenAI
 
         from strands.models.openai import OpenAIModel

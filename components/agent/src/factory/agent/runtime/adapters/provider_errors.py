@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import logging
 
+from ..models import ErrorEvent
+
 logger = logging.getLogger(__name__)
 
 _GENERIC = "Chat is temporarily unavailable. Please retry."
@@ -59,4 +61,10 @@ def log_stream_failure(exc: Exception) -> None:
         )
 
 
-__all__ = ["provider_error_message", "log_stream_failure"]
+def failed_event(exc: Exception) -> ErrorEvent:
+    """Log a failed turn and describe it for the person waiting on it."""
+    log_stream_failure(exc)
+    return ErrorEvent(message=provider_error_message(exc))
+
+
+__all__ = ["failed_event", "provider_error_message", "log_stream_failure"]
