@@ -41,9 +41,9 @@ describe("CrewEditor required fields", () => {
     open();
     await waitFor(() => expect(screen.getByLabelText("Project path").tagName).toBe("SELECT"));
     const picker = screen.getByLabelText("Project path");
-    expect(Array.from(picker.querySelectorAll("option")).map((o) => o.textContent)).toEqual(
-      ["Select a project…", "/work/a", "/work/b"],
-    );
+    const options = Array.from(picker.querySelectorAll("option"));
+    expect(options.map((o) => o.textContent)).toEqual(["Select a project…", "a", "b"]);
+    expect(options.map((o) => o.getAttribute("value"))).toEqual(["", "/work/a", "/work/b"]);
   });
 
   it("falls back to a text input when no projects are admissible", async () => {
