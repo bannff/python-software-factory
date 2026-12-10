@@ -63,4 +63,7 @@ def register(mcp: Any, _get_runtime: Any = None) -> None:
         """Remove the stored key for a provider; an environment key, if any, still applies."""
         if not _owner_present():
             return fail(_DENIED)
-        return ok(inference_config.clear_key(provider))  # type: ignore[arg-type]
+        try:
+            return ok(inference_config.clear_key(provider))  # type: ignore[arg-type]
+        except OSError:
+            return fail("The credential store refused the write.")
