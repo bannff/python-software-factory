@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { errorReason, withReason } from "@/lib/error-reason";
 import {
   clearInferenceKey, configureInference, getInferenceStatus,
   type InferenceProvider, type InferenceStatus,
 } from "./inference-settings-api";
+import { chatModelLabel, inferenceFailure } from "./inference-settings-copy";
 
 const FIELD = "w-full rounded-md border border-border/60 bg-background/50 px-3 py-2 text-xs outline-none";
 const KEY_NOTE = { keychain: "saved on this machine", env: "provided by the environment", none: "not set" } as const;
@@ -26,13 +26,13 @@ export default function InferenceSettingsPanel() {
   };
   useEffect(() => {
     getInferenceStatus().then(adopt)
-      .catch((cause) => setError(withReason("Model settings are unavailable.", errorReason(cause))));
+      .catch((cause) => setError(inferenceFailure("Model settings are unavailable.", cause)));
   }, []);
 
   const run = async (task: () => Promise<InferenceStatus>, failure: string) => {
     setBusy(true); setError(null);
     try { adopt(await task()); setApiKey(""); }
-    catch (cause) { setError(withReason(failure, errorReason(cause))); }
+    catch (cause) { setError(inferenceFailure(failure, cause)); }
     finally { setBusy(false); }
   };
   const save = () => run(() => configureInference({
@@ -46,8 +46,7 @@ export default function InferenceSettingsPanel() {
       Choose where chat runs. Keys are kept in {status?.store ?? "your system keychain"} and never shown again.
     </p>
     {status && <p className="mt-3 text-xs">{status.chatModel
-      ? <>Using {status.chatModel}.</> : <>No model chosen yet — pick one below.</>}
-      {provider === "openrouter" && <> API key: {KEY_NOTE[status.keySource]}.</>}</p>}
+      ? <>Using {chatModelLabel(status.chatModel)}.</> : <>No model chosen yet — pick one below.</>}</p>}
     {error && <p role="alert" className="mt-3 text-xs text-destructive">{error}</p>}
     <div className="mt-4 grid gap-3 sm:max-w-md">
       <label className="grid gap-1 text-xs">Provider
@@ -63,7 +62,8 @@ export default function InferenceSettingsPanel() {
       {provider === "openrouter" ? <label className="grid gap-1 text-xs">API key
         <input aria-label="API key" type="password" autoComplete="off" value={apiKey} disabled={busy}
           className={FIELD} placeholder={status?.keySource === "none" ? "sk-or-…" : "Leave blank to keep the current key"}
-          onChange={(event) => setApiKey(event.target.value)} /></label>
+          onChange={(event) => setApiKey(event.target.value)} />
+        {status && <span className="text-[11px] text-muted-foreground">OpenRouter key: {KEY_NOTE[status.keySource]}.</span>}</label>
         : <label className="grid gap-1 text-xs">Endpoint
           <input aria-label="Endpoint" value={baseUrl} disabled={busy} className={FIELD}
             onChange={(event) => setBaseUrl(event.target.value)} /></label>}
