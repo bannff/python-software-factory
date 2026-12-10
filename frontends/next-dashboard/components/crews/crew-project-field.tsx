@@ -1,5 +1,6 @@
 "use client";
 
+import { projectLabel } from "@/lib/project-label";
 import { useProjectDirectories } from "@/lib/hooks/use-project-directories";
 import { Field, FIELD } from "./crew-field";
 
@@ -16,7 +17,7 @@ export function CrewProjectField({ value, onChange, error }: {
       {roots.length > 0 ? (
         <select className={FIELD} value={value} onChange={onChange}>
           <option value="">Select a project…</option>
-          {options.map((root) => <option key={root} value={root}>{root}</option>)}
+          {options.map((root) => <option key={root} value={root} title={root}>{projectLabel(root, options)}</option>)}
         </select>
       ) : (
         <input className={FIELD} value={value} onChange={onChange} placeholder="/abs/path/to/project" />
