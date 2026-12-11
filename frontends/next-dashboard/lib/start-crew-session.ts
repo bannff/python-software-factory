@@ -2,6 +2,7 @@ import { callTool } from "@/lib/api";
 import { parseResolvedCrew, type ResolvedCrew } from "@/components/crews/crew-types";
 import { parseSession, type SessionSummary } from "@/lib/hooks/use-session-list";
 import { requestQuestion } from "@/lib/mcp-question";
+import { sessionsChanged } from "@/lib/session-changes";
 import { parseAllowedRoots } from "@/lib/project-roots";
 
 type Caller = typeof callTool;
@@ -51,6 +52,7 @@ export async function startCrewSession(
   });
   try {
     const session = parseSession(await create(crew.project));
+    sessionsChanged();
     return { crew, session };
   } catch (error) {
     // The crew was deleted between resolve and create; retrying cannot help.
@@ -64,6 +66,7 @@ export async function startCrewSession(
     if (!replacement) throw new Error("Crew session could not be created");
     try {
       const session = parseSession(await create(replacement));
+      sessionsChanged();
       return { crew, session };
     } catch {
       throw new Error("Crew session could not be created");

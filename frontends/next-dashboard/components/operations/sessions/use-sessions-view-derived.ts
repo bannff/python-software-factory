@@ -12,7 +12,11 @@ export function useSessionsViewDerived(
   query: string, filter: string, selectedId: string | null,
 ) {
   const merged = useMemo(
-    () => sessions.map((session) => overrides[session.session_id] ?? session),
+    // A local override only bridges the reload; a newer server row wins.
+    () => sessions.map((session) => {
+      const local = overrides[session.session_id];
+      return local && local.revision >= session.revision ? local : session;
+    }),
     [sessions, overrides],
   );
   const tagFilters = useMemo(() => [...new Set(merged.flatMap((session) => session.tags))].sort(), [merged]);

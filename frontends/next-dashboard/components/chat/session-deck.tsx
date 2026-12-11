@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { Archive, ChevronDown, ChevronUp, MessageSquare, Pin, Plus, Search } from "lucide-react";
 import { useSessionList, type SessionSummary } from "@/lib/hooks/use-session-list";
 import { setSessionPinned } from "@/components/operations/sessions/session-actions";
+import { sessionsChanged } from "@/lib/session-changes";
 import { useSessionRuntime } from "@/lib/hooks/use-session-runtime";
 import { useAutoTitle } from "@/lib/hooks/use-auto-title";
 import { usePersonas } from "@/lib/hooks/use-personas";
@@ -65,8 +66,9 @@ export function SessionDeck({ agentId }: { agentId: string }) {
     [personas],
   );
   useEffect(() => {
-    if (!agent.isRunning && agent.messages.length > 0) void refresh();
-  }, [agent.isRunning, agent.messages.length, refresh]);
+    // A finished run creates or touches a session, so every list is stale, not just this one.
+    if (!agent.isRunning && agent.messages.length > 0) sessionsChanged();
+  }, [agent.isRunning, agent.messages.length]);
   const active = sessions.find((session) => session.thread_id === agent.threadId);
   useAutoTitle(active, agent.messages, agent.isRunning, refresh);
   const visible = useMemo(() => sessions.filter((session) =>

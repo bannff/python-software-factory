@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { callTool } from "@/lib/api";
+import { onSessionsChanged } from "@/lib/session-changes";
 import { unwrapToolData } from "@/lib/tool-result-data";
 
 export interface SessionSummary {
@@ -70,19 +71,29 @@ export function useSessionList(includeArchived: boolean) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const latest = useRef(0);
+
+  const load = useCallback(async () => {
+    const request = ++latest.current;
     try {
       const raw = await callTool("session_list", { include_archived: includeArchived });
+      if (request !== latest.current) return;
       setSessions(parseSessions(raw));
       setError(null);
     } catch {
-      setError("Sessions unavailable");
+      if (request === latest.current) setError("Sessions unavailable");
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, [includeArchived]);
 
+  const refresh = useCallback(() => {
+    setLoading(true);
+    return load();
+  }, [load]);
+
   useEffect(() => { void refresh(); }, [refresh]);
+  // A change made elsewhere reloads quietly: no loading flash over a visible list.
+  useEffect(() => onSessionsChanged(() => { void load(); }), [load]);
   return { sessions, loading, error, refresh };
 }
