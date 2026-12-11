@@ -6,6 +6,8 @@ import type { Message } from "@ag-ui/core";
 import { InlineView } from "@/components/chat/inline-view";
 import { McpUiFrame } from "@/components/chat/mcp-ui-frame";
 import { ToolCallCard, parseResult } from "./tool-call-card";
+import { describeTool } from "./tool-friendly-names";
+import { cardResult } from "./wildcard-result";
 import {
   useKbSearchRenderer,
   useCacheGetRenderer,
@@ -254,7 +256,8 @@ export function WildcardRender({
   messages = [],
 }: WildcardRenderProps) {
   const carrier = detectCarrier(parsed);
-  const preview = computeWildcardPreview(status, parsed);
+  const result = cardResult(parsed);
+  const preview = result.failure ?? computeWildcardPreview(status, result.data);
   // Sub-agent tool calls now render INSIDE the sub-agent containment box
   // (via SubAgentToolRows in the spawn card). Suppress the duplicate
   // wildcard pill entirely — the box owns this pill (bd:python-factory-esb6n,
@@ -266,10 +269,11 @@ export function WildcardRender({
       <ToolCallCard
         name={name}
         status={status}
+        title={describeTool(name).label}
         previewLine={preview}
         icon={icon ?? undefined}
       >
-        <GenericToolBody parameters={parameters} parsed={parsed} status={status} />
+        <GenericToolBody parameters={parameters} parsed={result.failure ?? result.data} status={status} />
       </ToolCallCard>
     </div>
   );
