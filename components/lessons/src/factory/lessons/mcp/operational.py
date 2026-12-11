@@ -14,7 +14,7 @@ from .contracts import (
     LessonWriteOutput, ProposalLessonInput, RemovedOutput,
 )
 from .events import emit_lesson_event
-from .support import authority, verify_session
+from .support import authority, curation_authority, verify_session
 
 
 def register(mcp: Any, get_runtime: Callable[[], Any]) -> None:
@@ -76,8 +76,7 @@ def register(mcp: Any, get_runtime: Callable[[], Any]) -> None:
             lesson_id: str, expected_revision: int,
             envelope: dict | None = None,
         ) -> ToolResult[LessonOutput]:
-            tenant, owner, thread, context = authority(envelope)
-            await verify_session(thread, context)
+            tenant, owner = await curation_authority(envelope)
             lesson = get_runtime().lifecycle.curate(
                 tenant, owner, lesson_id, expected_revision, status,
             )
@@ -94,8 +93,7 @@ def register(mcp: Any, get_runtime: Callable[[], Any]) -> None:
         lesson_id: str, expected_revision: int,
         envelope: dict | None = None,
     ) -> ToolResult[RemovedOutput]:
-        tenant, owner, thread, context = authority(envelope)
-        await verify_session(thread, context)
+        tenant, owner = await curation_authority(envelope)
         lesson = get_runtime().lifecycle.get(tenant, owner, lesson_id)
         get_runtime().lifecycle.remove(
             tenant, owner, lesson_id, expected_revision,

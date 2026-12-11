@@ -5,7 +5,7 @@ import { parseLesson, type Lesson } from "./lesson-types";
 
 /**
  * Ambient-authorized Lessons curation actions. Each call carries ``lesson_id`` + ``expected_revision`` and the active
- * ``session_id`` needed for curation verification. Tenant/owner remain ambient.
+ * ``session_id`` so an archived chat can be refused. Tenant/owner remain ambient.
  *
  * The Lessons lifecycle only supports three curation moves today:
  *   • accept  — a Suggested lesson becomes Active   (proposed → accepted)
@@ -19,12 +19,9 @@ export const LESSON_CONFLICT_MESSAGE =
   "This lesson changed since you opened it. We refreshed it to the latest — take another look.";
 export const LESSON_REMOVED_MESSAGE = "This lesson has been deleted.";
 export const LESSON_ACTION_FAILED = "That action didn't go through. Try again.";
-export const LESSON_CHAT_UNSAVED = "Send a message first so this chat is saved, then try again.";
 
-/** Curation needs a persisted chat thread; retrying cannot help until one message is saved. */
 export function lessonActionFailure(error: unknown): string {
-  const reason = errorReason(error);
-  return reason === "lesson_session_not_found" ? LESSON_CHAT_UNSAVED : withReason(LESSON_ACTION_FAILED, reason);
+  return withReason(LESSON_ACTION_FAILED, errorReason(error));
 }
 /**
  * True when ``current`` differs from what the user saw only by revision. The

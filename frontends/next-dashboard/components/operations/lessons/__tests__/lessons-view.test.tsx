@@ -115,14 +115,14 @@ describe("LessonsView curation", () => {
   it("does not call a failed delete 'removed': the lesson stays and the reason shows", async () => {
     route({
       lessons_list: async () => wrap({ lessons: [proposed] }),
-      lessons_remove: async () => ({ ok: false, error: { message: "lesson_session_not_found" } }),
+      lessons_remove: async () => ({ ok: false, error: { message: "lesson_session_restricted" } }),
       lessons_get: async () => wrap({ lesson: proposed }),
     });
     await open();
     fireEvent.click(screen.getByRole("button", { name: /Delete/ }));
     fireEvent.click(screen.getByRole("button", { name: /Confirm delete/i }));
-    const notice = await screen.findByText(/Send a message first so this chat is saved, then try again/i);
-    expect(notice.textContent).not.toMatch(/lesson_session_not_found|changed since|has been deleted/i);
+    const notice = await screen.findByText(/That action didn't go through/i);
+    expect(notice.textContent).not.toMatch(/changed since|has been deleted/i);
     expect(screen.getByRole("heading", { name: "Prefer dark mode" })).toBeTruthy();
   });
 

@@ -104,3 +104,47 @@ def test_thread_id_wins_over_session_id_when_both_are_sent() -> None:
                "session_id": "s_" + "a" * 32, "thread_id": "t_" + "b" * 32}
     assert authority(context)[2] == "t_" + "b" * 32
     assert authority({**context, "thread_id": None})[2] == "s_" + "a" * 32
+
+
+_ARCHIVED = {"ok": True, "data": {"session": {"archived_at": "2026-11-01T00:00:00Z"}}}
+_UNSAVED = {"ok": False, "error": "session_not_found"}
+_BROKEN = {"ok": False, "error": "session_store_error"}
+
+
+@pytest.mark.parametrize(("ambient", "explicit", "chats", "refusal"), [
+    ({}, {"session_id": "new"}, {}, None),
+    ({}, {"session_id": "old"}, {"old": _ARCHIVED}, "lesson_session_restricted"),
+    ({}, {"session_id": "old", "thread_id": "bogus"}, {"old": _ARCHIVED},
+     "lesson_session_restricted"),
+    ({}, {"session_id": "new"}, {"new": _BROKEN}, "lesson_session_unavailable"),
+    ({"agent_id": "developer"}, {}, {}, "lesson_owner_context_required"),
+    ({"run_id": "run"}, {"session_id": "new"}, {}, "lesson_session_not_found"),
+])
+@pytest.mark.parametrize("name", ["lessons_accept", "lessons_reject", "lessons_remove"])
+def test_only_the_owner_acting_directly_curates_without_a_saved_chat(
+    tmp_path, name, ambient, explicit, chats, refusal,
+) -> None:
+    runtime = _runtime(tmp_path)
+    lesson = runtime.lifecycle.add(
+        "tenant", "owner", "Candidate", source=LessonSource.FEEDBACK, confidence=0.5,
+    ).lesson
+
+    def invoke(target, **kwargs):
+        found = chats.get(kwargs["arguments"]["thread_id"], _UNSAVED)
+        return {"ok": True, "result": {"structured_content": found}}
+
+    previous = get_service("tool_invoker_for_caller")
+    set_service("tool_invoker_for_caller", lambda _caller: invoke)
+    token = set_envelope({"tenant_id": "tenant", "principal_id": "owner", **ambient})
+    try:
+        tool = asyncio.run(create_mcp_server(runtime).get_tool(name))
+        result = asyncio.run(tool.fn(
+            lesson_id=lesson.lesson_id, expected_revision=lesson.revision,
+            envelope=explicit,
+        ))
+    finally:
+        reset_envelope(token)
+        set_service("tool_invoker_for_caller", previous)
+    assert result.ok is (refusal is None)
+    if refusal:
+        assert refusal in str(result.error)
