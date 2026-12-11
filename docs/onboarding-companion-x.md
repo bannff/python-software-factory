@@ -107,7 +107,7 @@ root env satisfies companion_x tests; run them with plain `uv run` + the env var
 ## Critical path (chat → tools)
 
 1. Browser → CopilotKit v2 chat sidebar (`selfManagedAgents` local registration, bd:python-factory-sopw)
-2. → Next BFF `/ag-ui/run` → AG-UI SSE stream → API `stream_chat` via `factory.agent.interface.get_chat_agent_stream` (CHAT_STREAMING-gated)
+2. → Next BFF `/ag-ui/run` → AG-UI SSE stream → API `stream_chat` via `factory.agent.interface.get_chat_agent_stream` (default; `CHAT_STREAMING=off` opts out)
 3. → `agent` brick **Strands runtime** (default, route flip GH #89, 2026-10-02: `components/agent/.../adapters/strands_chat.py` + `strands_runtime.py`) — strands-agents 1.56 / MCP v2 streamable HTTP. Dormant LangChain/LangGraph route selectable via `AGENT_RUNTIME_ADAPTER=langchain` (deps in `langgraph-legacy` group)
 4. → platform tool invoker reaches MCP aggregator → capability bricks (curated tool set)
 5. → persona selected via registry: `COMPANION_X_CHAT_AGENT_ID` (default `companion-x-default`, LOUD-FAIL on miss)
