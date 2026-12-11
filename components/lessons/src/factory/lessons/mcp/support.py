@@ -34,7 +34,7 @@ def authority(explicit: dict[str, Any] | None) -> tuple[str, str, str, dict[str,
     return tenant, owner, thread, context
 
 
-async def verify_session(thread_id: str, context: dict[str, Any]) -> None:
+async def _resolve_session(thread_id: str, context: dict[str, Any]) -> dict | None:
     factory = get_service("tool_invoker_for_caller")
     invoke = factory("lessons") if callable(factory) else None
     if not callable(invoke):
@@ -49,11 +49,32 @@ async def verify_session(thread_id: str, context: dict[str, Any]) -> None:
     structured = raw.get("result", {}).get("structured_content") if isinstance(raw, dict) else None
     data = structured.get("data") if isinstance(structured, dict) and structured.get("ok") else None
     session = data.get("session") if isinstance(data, dict) else None
-    if not isinstance(session, dict):
-        raise TypedToolFailure("lesson_session_not_found")
+    return session if isinstance(session, dict) else None
+
+
+def _refuse_archived(session: dict) -> None:
     # SessionRecord has no state field; an archived session is the restricted one.
     if session.get("archived_at") is not None:
         raise TypedToolFailure("lesson_session_restricted")
 
 
-__all__ = ["authority", "owner_authority", "verify_session"]
+async def verify_session(thread_id: str, context: dict[str, Any]) -> None:
+    """Require a saved, active chat: lesson creation is attributed to one."""
+    session = await _resolve_session(thread_id, context)
+    if session is None:
+        raise TypedToolFailure("lesson_session_not_found")
+    _refuse_archived(session)
+
+
+async def curation_authority(explicit: dict[str, Any] | None) -> tuple[str, str]:
+    """Ownership is enough to curate; a supplied archived chat is still refused."""
+    tenant, owner, context = owner_authority(explicit)
+    thread = context.get("thread_id") or context.get("session_id")
+    if isinstance(thread, str) and thread:
+        session = await _resolve_session(thread, context)
+        if session is not None:
+            _refuse_archived(session)
+    return tenant, owner
+
+
+__all__ = ["authority", "curation_authority", "owner_authority", "verify_session"]

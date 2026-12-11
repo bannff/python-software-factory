@@ -104,3 +104,36 @@ def test_thread_id_wins_over_session_id_when_both_are_sent() -> None:
                "session_id": "s_" + "a" * 32, "thread_id": "t_" + "b" * 32}
     assert authority(context)[2] == "t_" + "b" * 32
     assert authority({**context, "thread_id": None})[2] == "s_" + "a" * 32
+
+
+@pytest.mark.parametrize(("session", "refusal"), [
+    (None, None),
+    ({"archived_at": "2026-11-01T00:00:00Z"}, "lesson_session_restricted"),
+])
+@pytest.mark.parametrize("name", ["lessons_accept", "lessons_reject", "lessons_remove"])
+def test_owner_curates_without_a_saved_chat_but_not_from_an_archived_one(
+    tmp_path, name, session, refusal,
+) -> None:
+    runtime = _runtime(tmp_path)
+    lesson = runtime.lifecycle.add(
+        "tenant", "owner", "Candidate", source=LessonSource.FEEDBACK, confidence=0.5,
+    ).lesson
+    previous = get_service("tool_invoker_for_caller")
+    set_service("tool_invoker_for_caller", lambda _caller: lambda target, **kw: {
+        "ok": True, "result": {"structured_content": {
+            "ok": session is not None, "data": {"session": session},
+        }},
+    })
+    token = set_envelope({"tenant_id": "tenant", "principal_id": "owner"})
+    try:
+        tool = asyncio.run(create_mcp_server(runtime).get_tool(name))
+        result = asyncio.run(tool.fn(
+            lesson_id=lesson.lesson_id, expected_revision=lesson.revision,
+            envelope={"session_id": "unsaved-thread"},
+        ))
+    finally:
+        reset_envelope(token)
+        set_service("tool_invoker_for_caller", previous)
+    assert result.ok is (refusal is None)
+    if refusal:
+        assert refusal in str(result.error)
