@@ -8,6 +8,7 @@ import BackupCard from "./backup-card";
 import MemoryFilterBar from "./memory-filter-bar";
 import MemoryRow from "./memory-row";
 import { useCanCorrect } from "./use-can-correct";
+import { MEMORY_TYPE_LABELS, type MemoryType } from "./memory-types";
 
 /**
  * Memory browser (feature-map row 43 — read path, single correction, and
@@ -47,7 +48,7 @@ export default function MemoryView() {
           </div>
           {Object.entries(stats.byType).map(([type, count]) => (
             <div key={type} className="rounded-lg border border-border/60 bg-card/30 p-3">
-              <p className="text-xs text-muted-foreground">{type.replace("_", " ")}</p>
+              <p className="text-xs text-muted-foreground">{MEMORY_TYPE_LABELS[type as MemoryType] ?? type}</p>
               <p className="text-lg font-semibold">{count}</p>
             </div>
           ))}

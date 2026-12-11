@@ -10,6 +10,10 @@ import { unwrapToolData } from "@/lib/tool-result-data";
  */
 export type MemoryType = "short_term" | "long_term" | "episodic";
 
+export const MEMORY_TYPE_LABELS: Record<MemoryType, string> = {
+  short_term: "Short-term", long_term: "Long-term", episodic: "Episodic",
+};
+
 export interface MemoryRecord {
   id: string;
   userId: string;
