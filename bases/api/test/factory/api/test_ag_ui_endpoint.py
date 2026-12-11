@@ -5,15 +5,17 @@ import json
 import os
 from unittest.mock import MagicMock, patch
 
+import pytest
 
-def _parse_sse(raw: str) -> list[dict]:
-    """Parse SSE text into list of event dicts."""
-    events = []
-    for line in raw.strip().split("\n"):
-        line = line.strip()
-        if line.startswith("data: "):
-            events.append(json.loads(line[6:]))
-    return events
+
+@pytest.fixture(autouse=True)
+def _legacy_path(monkeypatch):  # these cover agent_reason, which now needs opting out
+    monkeypatch.setenv("CHAT_STREAMING", "off")
+
+
+def _parse_sse(raw: str) -> list[dict]:  # SSE text → event dicts
+    lines = (line.strip() for line in raw.split("\n"))
+    return [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
 
 
 def _make_client():
@@ -30,12 +32,10 @@ def _make_client():
 def _mock_call_tool(**overrides):
     """Create an async mock for _call_tool that returns sensible defaults."""
     agent_result = overrides.get("agent_result", {"text": "Hello from agent"})
-
     async def fake_call(tool_name: str, arguments: dict):
         if tool_name == "agent_reason":
             return agent_result
         return None
-
     return fake_call
 
 

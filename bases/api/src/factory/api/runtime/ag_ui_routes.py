@@ -2,9 +2,9 @@
 
 Two paths share this route:
 
-* ``CHAT_STREAMING=on`` drives the chat agent via
+* Default (``CHAT_STREAMING=off`` opts out) drives the chat agent via
   ``factory.agent.interface.get_chat_agent_stream`` and the AG-UI
-  mapper from the ui brick. Token streaming + inline tool-call cards.
+  mapper from the ui brick. Tool-call cards; chats are saved as sessions.
 * Legacy: ``agent_reason`` blocking call mapped at the end. Kept for
   callers that haven't migrated (dashboard ``agent_reason`` route).
 
@@ -36,8 +36,8 @@ _STREAM_HEADERS = {
 
 
 def _streaming_enabled() -> bool:
-    return os.environ.get("CHAT_STREAMING", "").lower() in (
-        "1", "on", "true", "yes",
+    return os.environ.get("CHAT_STREAMING", "").lower() not in (
+        "0", "off", "false", "no",
     )
 
 
