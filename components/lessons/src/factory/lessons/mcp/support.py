@@ -5,7 +5,9 @@ import asyncio
 from typing import Any
 from uuid import uuid4
 
-from factory.mcp_utils.interface import TypedToolFailure, get_envelope, get_service
+from factory.mcp_utils.interface import (
+    TypedToolFailure, call_origin, get_envelope, get_service,
+)
 
 
 def owner_authority(explicit: dict[str, Any] | None) -> tuple[str, str, dict[str, Any]]:
@@ -47,9 +49,15 @@ async def _resolve_session(thread_id: str, context: dict[str, Any]) -> dict | No
         idempotency_key=f"lessons-session:{thread_id}:{uuid4().hex}", envelope=context,
     )
     structured = raw.get("result", {}).get("structured_content") if isinstance(raw, dict) else None
-    data = structured.get("data") if isinstance(structured, dict) and structured.get("ok") else None
+    structured = structured if isinstance(structured, dict) else {}
+    data = structured.get("data") if structured.get("ok") else None
     session = data.get("session") if isinstance(data, dict) else None
-    return session if isinstance(session, dict) else None
+    if isinstance(session, dict):
+        return session
+    if "session_not_found" in str(structured.get("error")):
+        return None
+    # A failed lookup is not "no saved chat": it must not open the curation path.
+    raise TypedToolFailure("lesson_session_unavailable")
 
 
 def _refuse_archived(session: dict) -> None:
@@ -66,14 +74,31 @@ async def verify_session(thread_id: str, context: dict[str, Any]) -> None:
     _refuse_archived(session)
 
 
+def _owner_acting_directly() -> bool:
+    """The dashboard, never an agent or workflow: those carry the owner's identity too."""
+    envelope = get_envelope() or {}
+    if not (envelope.get("tenant_id") and envelope.get("principal_id")):
+        return False
+    return call_origin(
+        run_id=envelope.get("workflow_run_id") or envelope.get("run_id"),
+        session_id=envelope.get("session_id"), agent_id=envelope.get("agent_id"),
+    ) == "direct"
+
+
 async def curation_authority(explicit: dict[str, Any] | None) -> tuple[str, str]:
-    """Ownership is enough to curate; a supplied archived chat is still refused."""
+    """The owner curates with no saved chat; every other caller still needs one."""
+    if not _owner_acting_directly():
+        tenant, owner, thread, context = authority(explicit)
+        await verify_session(thread, context)
+        return tenant, owner
     tenant, owner, context = owner_authority(explicit)
-    thread = context.get("thread_id") or context.get("session_id")
-    if isinstance(thread, str) and thread:
-        session = await _resolve_session(thread, context)
-        if session is not None:
-            _refuse_archived(session)
+    # Every supplied id is checked, so a second made-up one cannot hide an archived chat.
+    for key in ("thread_id", "session_id"):
+        thread = context.get(key)
+        if isinstance(thread, str) and thread:
+            session = await _resolve_session(thread, context)
+            if session is not None:
+                _refuse_archived(session)
     return tenant, owner
 
 
