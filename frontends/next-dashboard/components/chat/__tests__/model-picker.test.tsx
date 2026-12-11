@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
   },
   preferences: { plainDiffs: false, hiddenModels: [] as string[], revision: 0 },
   sessions: [] as (typeof SESSION)[],
-  refresh: vi.fn(),
+  sessionsChanged: vi.fn(),
   callTool: vi.fn(),
 }));
 
@@ -42,7 +42,8 @@ vi.mock("@/lib/hooks/use-model-catalog", () => ({ useModelCatalog: () => mocks.c
 vi.mock("@/components/settings/use-chat-preferences", () => ({
   useChatPreferences: () => ({ preferences: mocks.preferences, loading: false, error: null, refresh: vi.fn() }),
 }));
-vi.mock("@/lib/hooks/use-session-list", () => ({ useSessionList: () => ({ sessions: mocks.sessions, loading: false, error: null, refresh: mocks.refresh }) }));
+vi.mock("@/lib/hooks/use-session-list", () => ({ useSessionList: () => ({ sessions: mocks.sessions, loading: false, error: null, refresh: vi.fn() }) }));
+vi.mock("@/lib/session-changes", () => ({ sessionsChanged: mocks.sessionsChanged }));
 vi.mock("@/lib/api", () => ({ callTool: (...args: unknown[]) => mocks.callTool(...args) }));
 
 import { ModelPicker } from "../model-picker";
@@ -51,7 +52,7 @@ beforeEach(() => {
   mocks.core.properties = {};
   mocks.core.setProperties.mockReset();
   mocks.callTool.mockReset().mockResolvedValue({});
-  mocks.refresh.mockReset();
+  mocks.sessionsChanged.mockReset();
   mocks.catalog.error = null;
   mocks.catalog.loading = false;
   mocks.catalog.refresh.mockReset();
@@ -131,7 +132,7 @@ describe("ModelPicker", () => {
       session_id: "s1", model: "openrouter", expected_revision: 4,
     }));
     expect(mocks.core.setProperties).toHaveBeenCalledWith({ existing: "keep", companion_x_model: "openrouter" });
-    expect(mocks.refresh).toHaveBeenCalled();
+    expect(mocks.sessionsChanged).toHaveBeenCalled();
   });
 
   it("only sets the next-session hint when there is no persisted session", async () => {

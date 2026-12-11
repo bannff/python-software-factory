@@ -9,6 +9,7 @@ import { callTool } from "@/lib/api";
 import { effectiveLabel } from "@/lib/model-catalog";
 import { useModelCatalog } from "@/lib/hooks/use-model-catalog";
 import { useSessionList } from "@/lib/hooks/use-session-list";
+import { sessionsChanged } from "@/lib/session-changes";
 import { useChatPreferences } from "@/components/settings/use-chat-preferences";
 import { cn } from "@/lib/utils";
 import { ModelGroupList } from "./model-group-list";
@@ -36,7 +37,7 @@ export function ModelPicker({ agentId }: { agentId: string }) {
   const { copilotkit } = useCopilotKit();
   const { agent } = useAgent({ agentId });
   const { preferences } = useChatPreferences();
-  const { sessions, refresh } = useSessionList(false);
+  const { sessions } = useSessionList(false);
   const [activeModel, setActiveModel] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -65,7 +66,7 @@ export function ModelPicker({ agentId }: { agentId: string }) {
         });
         copilotkit?.setProperties({ ...current, companion_x_model: modelId });
         setActiveModel(modelId);
-        refresh();
+        sessionsChanged();
       } catch {
         setStatus("Couldn’t switch model — this session may have changed. Reopen it and retry.");
       } finally {
@@ -76,7 +77,7 @@ export function ModelPicker({ agentId }: { agentId: string }) {
       setActiveModel(modelId);
       setStatus("Applies to your next session.");
     }
-  }, [active, copilotkit, refresh]);
+  }, [active, copilotkit]);
 
   const selectedModelId = activeModel ?? active?.model ?? null;
   // Resolution is impossible while the catalog is in flight or unavailable, so

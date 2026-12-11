@@ -1,4 +1,5 @@
 import { callTool } from "@/lib/api";
+import { sessionsChanged } from "@/lib/session-changes";
 import { unwrapToolData } from "@/lib/tool-result-data";
 import { parseSession, type SessionSummary } from "@/lib/hooks/use-session-list";
 
@@ -19,7 +20,9 @@ async function mutate(
   tool: string, args: Record<string, unknown>, failure: string, caller: Caller,
 ): Promise<SessionSummary> {
   try {
-    return parseSession(await caller(tool, args));
+    const session = parseSession(await caller(tool, args));
+    sessionsChanged();
+    return session;
   } catch {
     throw new Error(failure);
   }
@@ -106,6 +109,7 @@ export async function deleteSession(
     });
     const data = unwrapToolData(raw) as { deleted?: boolean } | null;
     if (!data?.deleted) throw new Error("not deleted");
+    sessionsChanged();
   } catch {
     throw new Error("Couldn’t delete this session. It may have changed elsewhere — refresh and retry.");
   }
@@ -139,6 +143,7 @@ export async function forkSession(
     // means the fork starts empty instead of matching the source. Not
     // thrown, so the caller still gets the (degraded) fork it asked for.
   }
+  sessionsChanged();
   return forked;
 }
 
@@ -161,6 +166,7 @@ export async function clearArchivedSessions(caller: Caller = callTool): Promise<
   try {
     const raw = await caller("session_clear_archived", {});
     const data = unwrapToolData(raw) as { deleted_count?: number } | null;
+    sessionsChanged();
     return typeof data?.deleted_count === "number" ? data.deleted_count : 0;
   } catch {
     throw new Error("Couldn’t clear archived sessions. Refresh and retry.");
