@@ -59,15 +59,28 @@ describe("EmbeddingsCard", () => {
     expect(screen.getByText("neo4j")).toBeTruthy();
   });
 
-  it("still explains how to enable embeddings when they are not semantic", async () => {
+  it("tells an unreachable model apart from embeddings that were never set up", async () => {
     mocks.callTool.mockResolvedValueOnce(ok({
-      backend: "neo4j", is_graph_backend: true, embedder_configured: false,
-      is_semantic: false, load_error: "embedding provider unreachable", model_path: "", dimensions: 0,
+      backend: "neo4j", is_graph_backend: true, embedder_configured: true,
+      is_semantic: false, load_error: "embedding provider unreachable", model_path: "ollama/nomic-embed-text",
+      dimensions: 0, change_hint: CHANGE_HINT,
+    }));
+    render(<EmbeddingsCard />);
+    expect(await screen.findByText("Keyword search only (model not answering)")).toBeTruthy();
+    expect(screen.getByText(/Start the model server, then restart Companion X/)).toBeTruthy();
+    expect(screen.queryByText(/To change:|Reason:|MEMORY_BACKEND/)).toBeNull();
+  });
+
+  it("still explains how to enable embeddings that are off", async () => {
+    mocks.callTool.mockResolvedValueOnce(ok({
+      backend: "Neo4jMemoryStore", is_graph_backend: true, embedder_configured: false,
+      is_semantic: false, load_error: "embeddings_not_enabled", model_path: "", dimensions: 0,
       change_hint: CHANGE_HINT,
     }));
     render(<EmbeddingsCard />);
     await screen.findByText("Keyword fallback (no model loaded)");
     expect(screen.getByText(/To change:/)).toBeTruthy();
+    expect(screen.queryByText(/embeddings_not_enabled/)).toBeNull();
   });
 
   it("shows retry-safe error copy without a raw exception", async () => {

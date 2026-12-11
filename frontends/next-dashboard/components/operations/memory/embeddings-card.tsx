@@ -24,6 +24,11 @@ function statusFrom(raw: unknown): EmbeddingStatus {
   };
 }
 
+/** Set up but not answering: the env-var hint would be the wrong fix. */
+const UNREACHABLE = "embedding provider unreachable";
+/** Reasons the label and hint already say in plain words. */
+const IMPLIED_REASONS = new Set(["not_graph_backend", "embeddings_not_enabled", UNREACHABLE]);
+
 /**
  * Memory browser → Embeddings card (feature-map row 50). The embedder is a
  * process-wide composition choice (`MEMORY_BACKEND`/`MEMORY_LOCAL_EMBED_MODEL`),
@@ -48,7 +53,9 @@ export default function EmbeddingsCard() {
   if (error) return <p role="alert" className="text-xs text-destructive">{error}</p>;
   if (!status) return null;
 
+  const unreachable = !status.isSemantic && status.loadError === UNREACHABLE;
   const label = status.isSemantic ? "Semantic (local model)"
+    : unreachable ? "Keyword search only (model not answering)"
     : status.isGraphBackend ? "Keyword fallback (no model loaded)"
     : "Not enabled — using a non-graph backend";
 
@@ -75,10 +82,13 @@ export default function EmbeddingsCard() {
           </div>
         </dl>
       )}
-      {status.loadError && status.loadError !== "not_graph_backend" && (
+      {status.loadError && !IMPLIED_REASONS.has(status.loadError) && (
         <p className="mt-2 text-[11px] text-muted-foreground">Reason: {status.loadError}</p>
       )}
-      {!status.isSemantic && status.changeHint && (
+      {unreachable && (
+        <p className="mt-3 text-[11px] text-muted-foreground">Start the model server, then restart Companion X.</p>
+      )}
+      {!status.isSemantic && !unreachable && status.changeHint && (
         <p className="mt-3 text-[11px] text-muted-foreground">To change: {status.changeHint}</p>
       )}
     </section>

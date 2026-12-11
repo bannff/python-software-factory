@@ -2,13 +2,11 @@
 
 import { useState, type ChangeEvent } from "react";
 import { Loader2, Search, Trash2 } from "lucide-react";
-import type { MemoryScopeFilter, MemoryType } from "./memory-types";
+import { MEMORY_TYPE_LABELS, type MemoryScopeFilter, type MemoryType } from "./memory-types";
 
 const TYPE_OPTIONS: Array<{ value: MemoryType | "all"; label: string }> = [
   { value: "all", label: "All types" },
-  { value: "short_term", label: "Short-term" },
-  { value: "long_term", label: "Long-term" },
-  { value: "episodic", label: "Episodic" },
+  ...Object.entries(MEMORY_TYPE_LABELS).map(([value, label]) => ({ value: value as MemoryType, label })),
 ];
 
 const SCOPE_OPTIONS: Array<{ value: MemoryScopeFilter; label: string }> = [

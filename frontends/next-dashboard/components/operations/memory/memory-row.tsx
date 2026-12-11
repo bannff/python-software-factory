@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, GitBranch, History, Loader2, Pencil, Trash2, X } from "lucide-react";
 import RecallInspectPanel from "./recall-inspect-panel";
 import MemoryHistoryPanel from "./history-panel";
-import type { MemoryRecord } from "./memory-types";
+import { MEMORY_TYPE_LABELS, type MemoryRecord } from "./memory-types";
 
 /** One memory: its badges and content, inline correction (only when `correct` is given), recall inspection, history and delete. */
 export default function MemoryRow({ memory, remove, correct }: {
@@ -55,8 +55,8 @@ export default function MemoryRow({ memory, remove, correct }: {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-violet-300">{memory.memoryType.replace("_", " ")}</span>
-            <span>{memory.category}</span>
+            <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-violet-300">{MEMORY_TYPE_LABELS[memory.memoryType]}</span>
+            {memory.category !== "custom" && <span>{memory.category}</span>}
             {typeof memory.metadata.scope === "string" && (
               <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-sky-300">{memory.metadata.scope}</span>
             )}
