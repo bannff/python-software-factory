@@ -19,7 +19,7 @@ export function ScheduleCard({ schedule, selected, onOpen }: {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Open schedule ${schedule.scheduleId}`}
+      aria-label={`Open schedule ${schedule.task}`}
       aria-current={selected ? "true" : undefined}
       className={`group flex w-full min-w-0 flex-col gap-2 rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:border-violet-500/40 hover:bg-card/60 ${
         selected ? "border-violet-500/50 bg-card/60" : "border-border/60 bg-card/30"
@@ -32,7 +32,6 @@ export function ScheduleCard({ schedule, selected, onOpen }: {
           </span>
           <div className="min-w-0">
             <h3 className="truncate font-medium" title={schedule.agentId}>{schedule.agentId}</h3>
-            <p className="truncate text-xs text-muted-foreground">{schedule.scheduleId}</p>
           </div>
         </div>
         <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${STATE_TONE[schedule.state]}`}>

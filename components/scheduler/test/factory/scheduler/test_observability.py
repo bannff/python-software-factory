@@ -8,6 +8,7 @@ from factory.scheduler.runtime.observability import project_outcome
 
 def _schedule():
     return SimpleNamespace(
+        task="Nightly check",
         tenant_id="tenant", owner_id="owner", schedule_id="nightly",
         origin_thread_id="thread",
     )

@@ -69,7 +69,7 @@ describe("SchedulesView", () => {
 
   it("pauses an active schedule with exact revision fencing and no identity args", async () => {
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_daily" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" }));
     fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
     await waitFor(() => expect(mocks.callTool).toHaveBeenCalledWith(
       "scheduler_pause", { schedule_id: "sch_daily", expected_revision: 2 },
@@ -84,7 +84,7 @@ describe("SchedulesView", () => {
       return defaultImpl(name);
     });
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_daily" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" }));
     fireEvent.click(await screen.findByRole("button", { name: "Delete schedule" }));
     expect(mocks.callTool).not.toHaveBeenCalledWith("scheduler_remove", expect.anything());
 
@@ -92,13 +92,13 @@ describe("SchedulesView", () => {
     await waitFor(() => expect(mocks.callTool).toHaveBeenCalledWith(
       "scheduler_remove", { schedule_id: "sch_daily", expected_revision: 2 },
     ));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Open schedule sch_daily" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Open schedule Summarize overnight activity" })).toBeNull());
     expect(screen.queryByText(/no longer exists/i)).toBeNull();
   });
 
   it("triggers a run-now with the record revision", async () => {
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_daily" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" }));
     fireEvent.click(await screen.findByRole("button", { name: "Run now" }));
     await waitFor(() => expect(mocks.callTool).toHaveBeenCalledWith(
       "scheduler_trigger", { schedule_id: "sch_daily", expected_revision: 2 },
@@ -107,7 +107,7 @@ describe("SchedulesView", () => {
 
   it("resumes an auto-paused schedule", async () => {
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_report" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Weekly report" }));
     fireEvent.click(await screen.findByRole("button", { name: "Resume" }));
     await waitFor(() => expect(mocks.callTool).toHaveBeenCalledWith(
       "scheduler_resume", { schedule_id: "sch_report", expected_revision: 7 },
@@ -120,7 +120,7 @@ describe("SchedulesView", () => {
         ? Promise.resolve({ ok: false, error: { message: "schedule_revision_conflict" } })
         : defaultImpl(name));
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_daily" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" }));
     const listCalls = () => mocks.callTool.mock.calls.filter((c) => c[0] === "scheduler_list").length;
     const before = listCalls();
     fireEvent.click(await screen.findByRole("button", { name: "Pause" }));
@@ -134,7 +134,7 @@ describe("SchedulesView", () => {
         ? Promise.resolve({ ok: false, error: { message: "schedule_trigger_failed" } })
         : defaultImpl(name));
     render(<SchedulesView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Open schedule sch_daily" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" }));
     fireEvent.click(await screen.findByRole("button", { name: "Run now" }));
     expect(await screen.findByText(/didn't go through.*schedule_trigger_failed/)).toBeTruthy();
   });
@@ -150,10 +150,10 @@ describe("SchedulesView", () => {
 
   it("marks the selected card with aria-current", async () => {
     render(<SchedulesView />);
-    const card = await screen.findByRole("button", { name: "Open schedule sch_daily" });
+    const card = await screen.findByRole("button", { name: "Open schedule Summarize overnight activity" });
     fireEvent.click(card);
     await waitFor(() => expect(
-      screen.getByRole("button", { name: "Open schedule sch_daily" }).getAttribute("aria-current"),
+      screen.getByRole("button", { name: "Open schedule Summarize overnight activity" }).getAttribute("aria-current"),
     ).toBe("true"));
   });
 });
