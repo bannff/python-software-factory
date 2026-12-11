@@ -48,3 +48,27 @@ describe("Memory Edit follows the backend's supports_update", () => {
     expect(screen.queryByRole("button", { name: "Edit memory mem_1" })).toBeNull();
   });
 });
+
+describe("Recall and history follow the backend's support flags", () => {
+  const flags = (recall: boolean, history: boolean) => () => Promise.resolve(wrap({
+    supports_recall_path: recall, supports_history: history,
+  }));
+  const recall = { name: "Inspect recall for memory mem_1" };
+  const past = { name: "View history for memory mem_1" };
+
+  it("offers each button only when its flag is true", async () => {
+    serve(flags(true, false));
+    render(<MemoryView />);
+    expect(await screen.findByRole("button", recall)).toBeTruthy();
+    expect(screen.queryByRole("button", past)).toBeNull();
+  });
+
+  it("offers neither when the backend supports neither", async () => {
+    serve(flags(false, false));
+    render(<MemoryView />);
+    await screen.findByRole("button", { name: "Delete memory mem_1" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByRole("button", recall)).toBeNull();
+    expect(screen.queryByRole("button", past)).toBeNull();
+  });
+});

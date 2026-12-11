@@ -23,7 +23,7 @@ const DEFAULT_EMBEDDING_STATUS = wrap({
   backend: "InMemoryStore", is_graph_backend: false, embedder_configured: false,
   is_semantic: false, load_error: "not_graph_backend", model_path: "", dimensions: 0,
   change_hint: "Set MEMORY_BACKEND=graph and MEMORY_LOCAL_EMBED_MODEL=... and restart.",
-  supports_update: true,
+  supports_update: true, supports_recall_path: true, supports_history: true,
 });
 function route(handlers: Handlers) {
   mocks.callTool.mockImplementation((name: string, args: unknown) =>
@@ -82,7 +82,7 @@ describe("MemoryView states", () => {
     });
     render(<MemoryView />);
     await screen.findByText("Prefers dark mode");
-    fireEvent.click(screen.getByLabelText("Inspect recall for memory mem_1"));
+    fireEvent.click(await screen.findByLabelText("Inspect recall for memory mem_1"));
     await screen.findByText("Why this surfaced");
     expect(screen.getByText(/0\.91/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Close recall inspection"));
@@ -100,7 +100,7 @@ describe("MemoryView states", () => {
     });
     render(<MemoryView />);
     await screen.findByText("Prefers dark mode");
-    fireEvent.click(screen.getByLabelText("View history for memory mem_1"));
+    fireEvent.click(await screen.findByLabelText("View history for memory mem_1"));
     await screen.findByText("Replaced experiences");
     expect(screen.getByText("Ran the deploy at noon")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /restore/i })).toBeNull();
@@ -116,7 +116,7 @@ describe("MemoryView states", () => {
     });
     render(<MemoryView />);
     await screen.findByText("Prefers dark mode");
-    fireEvent.click(screen.getByLabelText("Inspect recall for memory mem_1"));
+    fireEvent.click(await screen.findByLabelText("Inspect recall for memory mem_1"));
     await screen.findByText(/no graph to inspect/i);
   });
 

@@ -6,11 +6,13 @@ import RecallInspectPanel from "./recall-inspect-panel";
 import MemoryHistoryPanel from "./history-panel";
 import { MEMORY_TYPE_LABELS, type MemoryRecord } from "./memory-types";
 
-/** One memory: its badges and content, inline correction (only when `correct` is given), recall inspection, history and delete. */
-export default function MemoryRow({ memory, remove, correct }: {
+/** One memory: badges, content and delete, plus whichever of correction, recall inspection and history the backend supports. */
+export default function MemoryRow({ memory, remove, correct, canInspect, canViewHistory }: {
   memory: MemoryRecord;
   remove: (memoryId: string) => Promise<boolean>;
   correct?: (memoryId: string, content: string) => Promise<string | null>;
+  canInspect?: boolean;
+  canViewHistory?: boolean;
 }) {
   const [deleting, setDeleting] = useState(false);
   const [inspecting, setInspecting] = useState(false);
@@ -115,24 +117,28 @@ export default function MemoryRow({ memory, remove, correct }: {
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => setInspecting((v) => !v)}
-                aria-label={`Inspect recall for memory ${memory.id}`}
-                aria-pressed={inspecting}
-                className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-violet-400/50 hover:text-violet-300"
-              >
-                <GitBranch className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewingHistory((v) => !v)}
-                aria-label={`View history for memory ${memory.id}`}
-                aria-pressed={viewingHistory}
-                className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-sky-400/50 hover:text-sky-300"
-              >
-                <History className="h-3.5 w-3.5" />
-              </button>
+              {canInspect && (
+                <button
+                  type="button"
+                  onClick={() => setInspecting((v) => !v)}
+                  aria-label={`Inspect recall for memory ${memory.id}`}
+                  aria-pressed={inspecting}
+                  className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-violet-400/50 hover:text-violet-300"
+                >
+                  <GitBranch className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {canViewHistory && (
+                <button
+                  type="button"
+                  onClick={() => setViewingHistory((v) => !v)}
+                  aria-label={`View history for memory ${memory.id}`}
+                  aria-pressed={viewingHistory}
+                  className="rounded-md border border-border/60 p-1.5 text-muted-foreground transition-colors hover:border-sky-400/50 hover:text-sky-300"
+                >
+                  <History className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onDelete}
