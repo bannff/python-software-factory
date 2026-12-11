@@ -1,5 +1,6 @@
 "use client";
 
+import { versionByline } from "./artifact-labels";
 import { History, Loader2, RotateCcw } from "lucide-react";
 import type { ArtifactVersion } from "./artifact-types";
 
@@ -15,7 +16,7 @@ export function ArtifactHistory({
       {loading && versions.length === 0 ? <p className="text-xs text-muted-foreground">Loading versions…</p> : (
         <ol className="space-y-2">{versions.map((version) => {
           const current = version.version === currentVersion;
-          return <li key={version.version} className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/10 px-3 py-2"><div><p className="text-xs font-medium">v{version.version}{current ? " · current" : ""}</p><p className="text-[11px] text-muted-foreground">{version.event_type} by {version.actor_kind}</p></div><button type="button" disabled={current || reverting !== null} onClick={() => onRevert(version.version)} aria-label={`Restore version ${version.version}`} className="inline-flex items-center gap-1 rounded-md border border-border/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30">{reverting === version.version ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />} Restore</button></li>;
+          return <li key={version.version} className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-muted/10 px-3 py-2"><div><p className="text-xs font-medium">v{version.version}{current ? " · current" : ""}</p><p className="text-[11px] text-muted-foreground">{versionByline(version)}</p></div><button type="button" disabled={current || reverting !== null} onClick={() => onRevert(version.version)} aria-label={`Restore version ${version.version}`} className="inline-flex items-center gap-1 rounded-md border border-border/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-30">{reverting === version.version ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />} Restore</button></li>;
         })}</ol>
       )}
     </section>
