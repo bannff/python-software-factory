@@ -7,6 +7,7 @@ import { agentLabel, isArchived, relativeTime } from "./session-format";
 import { DeleteSessionControl } from "./delete-session-control";
 import { ForkSessionControl } from "./fork-session-control";
 import { Field } from "./session-detail-field";
+import { SessionModelField } from "./session-model-field";
 import { SessionCrewField } from "./session-crew-field";
 import type { Crew } from "@/components/crews/crew-types";
 import { useSessionDetailActions } from "./use-session-detail-actions";
@@ -101,7 +102,7 @@ export function SessionDetail({ session, agentName, crews, active, focusHeading,
       </div>
 
       <dl className="grid gap-2 border-t border-border/40 pt-4 text-sm sm:grid-cols-2">
-        <Field label="Model" value={session.model} />
+        <SessionModelField selector={session.model} />
         <SessionCrewField crewId={session.crew_id ?? ""} crews={crews} />
         <Field label="Memory scope" value={session.memory_scope || "—"} />
       </dl>
