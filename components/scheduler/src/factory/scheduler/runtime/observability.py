@@ -38,6 +38,7 @@ async def project_outcome(schedule: Any, fire: Any, state: str, auto_paused: boo
         projection = AutoPauseProjection(
             tenant_id=schedule.tenant_id, owner_id=schedule.owner_id,
             schedule_id=schedule.schedule_id, fire_sequence=fire.fire_sequence,
+            task=schedule.task,
         )
         await _invoke(
             "notification", "inbox_publish", envelope,

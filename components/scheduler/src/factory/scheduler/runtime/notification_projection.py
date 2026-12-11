@@ -28,6 +28,7 @@ class AutoPauseProjection(BaseModel):
     owner_id: str = Field(min_length=1, max_length=256)
     schedule_id: str = Field(min_length=1, max_length=96, pattern=r"^[A-Za-z0-9_-]+$")
     fire_sequence: int = Field(ge=0)
+    task: str = Field(min_length=1, max_length=100_000)
 
     @property
     def dedupe_key(self) -> str:
@@ -35,8 +36,10 @@ class AutoPauseProjection(BaseModel):
 
     @property
     def body(self) -> str:
-        return (f"Schedule {self.schedule_id} was auto-paused after five "
-                "consecutive failed runs.")
+        # People know a schedule by what it does, not by its id.
+        first = (self.task.strip().splitlines() or ["Schedule"])[0]
+        name = first if len(first) <= 80 else f"{first[:79].rstrip()}…"
+        return f'"{name}" was auto-paused after five consecutive failed runs.'
 
     def _digest(self) -> str:
         canonical = protected_canonical_json({

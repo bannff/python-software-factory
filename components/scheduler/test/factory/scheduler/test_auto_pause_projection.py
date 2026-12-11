@@ -25,7 +25,8 @@ _T, _OWNER, _SID = "tenant", "owner", "nightly"
 
 def _schedule():
     return SimpleNamespace(tenant_id=_T, owner_id=_OWNER, schedule_id=_SID,
-                           origin_thread_id="thread")
+                           origin_thread_id="thread",
+                           task="  Summarise overnight alerts\nand file them")
 
 
 def _fire():
@@ -51,6 +52,8 @@ async def test_scheduler_auto_pause_persists_through_protected_notification(tmp_
     record = records[0]
     assert record.dedupe_key == "scheduler-auto-pause:nightly:5"
     assert record.title == "Schedule auto-paused"
+    assert record.body == ('"Summarise overnight alerts" was auto-paused after '
+                           "five consecutive failed runs.")
 
 
 @pytest.mark.asyncio
