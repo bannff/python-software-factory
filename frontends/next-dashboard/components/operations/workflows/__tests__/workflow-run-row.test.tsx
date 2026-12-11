@@ -5,6 +5,7 @@ const workbench = { activeView: "capabilities", focusRun: vi.fn(), switchView: v
 vi.mock("@/lib/workbench-context", () => ({ useOptionalWorkbenchContext: () => workbench }));
 vi.mock("@/lib/api", () => ({ callTool: vi.fn(() => new Promise(() => {})) }));
 
+import { formatWhen } from "@/lib/format-when";
 import { WorkflowRunRow } from "../workflow-run-row";
 import type { WorkflowRun } from "../workflow-library-types";
 
@@ -25,6 +26,11 @@ describe("WorkflowRunRow", () => {
     const short = screen.getByText("c8d807ab");
     expect(short.getAttribute("title")).toBe(RUN_ID);
     expect(screen.queryByText(RUN_ID)).toBeNull();
+  });
+
+  it("says when the run started without being expanded", () => {
+    row();
+    expect(screen.getByText(formatWhen("2026-12-03T00:00:00Z"))).toBeTruthy();
   });
 
   it("uses icon buttons for details and cancel, keeping their names", () => {
