@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "companion_x"
 version = "0.1.0"
 description = "Companion-X recreated as a factory project — agentic security platform with full brick coverage"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 
 dependencies = [
     # --- Core runtime (always needed) ---
@@ -50,7 +50,7 @@ dependencies = [
     "neo4j-graphrag>=1.0.0",
     "networkx>=3.6.1",
     "opentelemetry-api>=1.20.0",
-    "opentelemetry-instrumentation==0.62b0",
+    "opentelemetry-instrumentation==0.66b2",
     "pydantic-settings>=2.12.0",
     "pydantic>=2.0.0",
     "pyjwt[crypto]>=2.8.0",
