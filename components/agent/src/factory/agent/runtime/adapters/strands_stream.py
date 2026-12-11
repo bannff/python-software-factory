@@ -73,8 +73,8 @@ def strands_event_tuples(event: dict[str, Any]) -> list[tuple[str, dict[str, Any
         return _message_tuples(event["message"])
     if "delta" in event and isinstance(event.get("delta"), dict):
         return _delta_tuples(event)
-    if "force_stop" in event:
-        return [("error", {"message": str(event.get("force_stop_reason", "forced stop"))})]
+    # "force_stop" is skipped on purpose: Strands raises the real exception right
+    # after it, which keeps the provider status for the message the person sees.
     return []
 
 
