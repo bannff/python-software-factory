@@ -32,8 +32,8 @@ class _Port:
         return "s_1"
 
 
-class _Stop(Exception):
-    pass
+class _Stop(BaseException):
+    """Halts the turn at the build; not an Exception, which the adapter reports as a run error."""
 
 
 def _chat(port: _Port) -> StrandsChatAgent:

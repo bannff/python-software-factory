@@ -59,7 +59,9 @@ async def merged_chat_stream(
                 queue.put_nowait({"kind": "chat", "event": ev})
         except Exception as exc:  # noqa: BLE001 — surface to UI
             logger.error("chat stream drain error: %s", exc)
-            queue.put_nowait({"kind": "chat_error", "message": str(exc)})
+            # The dashboard shows this text to the person; the cause stays in the log.
+            queue.put_nowait({"kind": "chat_error",
+                              "message": "Chat is temporarily unavailable. Please retry."})
         finally:
             # Flush call_soon_threadsafe publish -> bus subscriber -> merged queue.
             await asyncio.sleep(0)

@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from factory.llm_gateway.interface import credential_gate, resolve_chat_profile
+from factory.llm_gateway.interface import (
+    AgentCredentialError, credential_gate, resolve_chat_profile,
+)
 
 
 def build_langchain_chat_model(model_id: str) -> Any:
@@ -26,7 +28,7 @@ def build_langchain_chat_model(model_id: str) -> Any:
     if profile.provider == "openai-compat":
         api_key = profile.api_key()
         if not api_key:
-            raise ValueError("chat profile unavailable")
+            raise AgentCredentialError(f"no API key for {profile.provider}")
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(
             model=profile.model,

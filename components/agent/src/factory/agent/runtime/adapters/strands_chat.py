@@ -12,7 +12,7 @@ from factory.mcp_utils.interface import ScopedCapabilityClientPort
 
 from ..approval_policy import ApprovalPolicyStore
 from ..models import (
-    ChatStreamEvent, DoneEvent, ErrorEvent, FrontendToolSpec, ReasoningTextEvent,
+    ChatStreamEvent, DoneEvent, FrontendToolSpec, ReasoningTextEvent,
     StateDeltaEvent, TextDeltaEvent, ToolCallDeltaEvent, ToolResultEvent,
 )
 from ..ports import AgentResult
@@ -23,6 +23,7 @@ from .strands_approval_rail import StrandsApprovalRail
 from .strands_frontend_stub import register_frontend_stubs, unregister_frontend_stubs
 from .strands_resume import resume_responses
 from .strands_session_manager import build_session_manager
+from .provider_errors import failed_event
 from .session_registration import SessionRegistrar
 from .strands_session_admin import StrandsSessionAdmin
 from .strands_steer_rail import StrandsSteerHook
@@ -132,7 +133,11 @@ class StrandsChatAgent:
             model_id=model_id, tenant_id=tenant_id, owner_id=owner_id, memory_mode=memory_mode,
         )
         await self._registrar.register(request, messages)
-        agent = await self._agent_for(thread_id, request.agent_id)
+        try:
+            agent = await self._agent_for(thread_id, request.agent_id)
+        except Exception as exc:  # noqa: BLE001 - a model that cannot be built is a run error too
+            yield failed_event(exc)
+            return
         resume = resume_responses(agent, messages)
         self._threads.track(request.invocation_id, thread_id)
         stubs = register_frontend_stubs(agent, fe_tools)
@@ -150,9 +155,7 @@ class StrandsChatAgent:
                             yield event
                     yield _EVENTS[kind](**payload)
         except Exception as exc:
-            from .provider_errors import log_stream_failure, provider_error_message
-            log_stream_failure(exc)
-            yield ErrorEvent(message=provider_error_message(exc))
+            yield failed_event(exc)
         finally:
             reset_invocation(token)
             unregister_frontend_stubs(agent, stubs)

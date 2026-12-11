@@ -14,12 +14,12 @@ beforeEach(() => { toast.error.mockReset(); });
 describe("chatRunErrorNotice", () => {
   it("recognises the typed code", () => {
     expect(chatRunErrorNotice(event("anything", { runtimeErrorCode: "model_not_configured" })))
-      .toMatch(/no chat model is set up/i);
+      .toMatch(/no chat model is ready/i);
   });
 
   it("falls back to the message text when the stream carries no code", () => {
     const notice = chatRunErrorNotice(event("No chat model configured yet: set COMPANION_X_CHAT_MODEL (or an openai-compat profile)"));
-    expect(notice).toMatch(/no chat model is set up/i);
+    expect(notice).toMatch(/no chat model is ready/i);
   });
 
   it("never leaks the env var name into the notice", () => {
@@ -27,8 +27,18 @@ describe("chatRunErrorNotice", () => {
     expect(notice).not.toContain("COMPANION_X_CHAT_MODEL");
   });
 
-  it("leaves other errors to CopilotKit's default handling", () => {
-    expect(chatRunErrorNotice(event("something else", { runtimeErrorCode: "other" }))).toBeNull();
+  it("points at the screen that fixes it", () => {
+    expect(chatRunErrorNotice(event("x", { runtimeErrorCode: "model_not_configured" })))
+      .toContain("Settings → Model");
+  });
+
+  it("passes on what the server said about a failed run", () => {
+    expect(chatRunErrorNotice(event("LLM provider rate limit reached — wait a moment and try again.")))
+      .toBe("LLM provider rate limit reached — wait a moment and try again.");
+  });
+
+  it("leaves errors that are not a failed run to CopilotKit", () => {
+    expect(chatRunErrorNotice({ ...event("socket closed"), code: "runtime_info_fetch_failed" })).toBeNull();
   });
 });
 
@@ -38,8 +48,8 @@ describe("handleCopilotError", () => {
     expect(toast.error).toHaveBeenCalledOnce();
   });
 
-  it("stays quiet for unknown errors", () => {
-    handleCopilotError(event("boom"));
+  it("stays quiet for errors that are not a failed run", () => {
+    handleCopilotError({ ...event("boom"), code: "tool_handler_failed" });
     expect(toast.error).not.toHaveBeenCalled();
   });
 });
