@@ -7,7 +7,7 @@ import EmbeddingsCard from "./embeddings-card";
 import BackupCard from "./backup-card";
 import MemoryFilterBar from "./memory-filter-bar";
 import MemoryRow from "./memory-row";
-import { useCanCorrect } from "./use-can-correct";
+import { useMemorySupport } from "./use-memory-support";
 import { MEMORY_TYPE_LABELS, type MemoryType } from "./memory-types";
 
 /**
@@ -26,7 +26,7 @@ export default function MemoryView() {
     search, filterByType, filterByScope, remove, correct,
     previewBulkDelete, bulkDelete, refresh,
   } = useMemory();
-  const canCorrect = useCanCorrect();
+  const support = useMemorySupport();
   return (
     <section className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-5 p-6" aria-labelledby="memory-title">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -87,7 +87,8 @@ export default function MemoryView() {
       {!error && memories.length > 0 && (
         <ul className="flex flex-col gap-2" role="list" aria-label="Memories">
           {memories.map((memory) => (
-            <MemoryRow key={memory.id} memory={memory} remove={remove} correct={canCorrect ? correct : undefined} />
+            <MemoryRow key={memory.id} memory={memory} remove={remove} correct={support.correct ? correct : undefined}
+              canInspect={support.recallPath} canViewHistory={support.history} />
           ))}
         </ul>
       )}
