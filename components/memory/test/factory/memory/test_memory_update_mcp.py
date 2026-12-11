@@ -92,3 +92,13 @@ def test_update_preserves_the_same_protected_persistence_guard_as_store() -> Non
 def test_embedding_status_reports_whether_the_backend_supports_update() -> None:
     assert _tools(MemoryRuntime(InMemoryStore()))["memory_get_embedding_status"]().data.supports_update is True
     assert _tools(MemoryRuntime(_NoUpdateStore()))["memory_get_embedding_status"]().data.supports_update is False
+
+
+def test_embedding_status_reports_graph_inspection_support() -> None:
+    class _Inspectable(InMemoryStore):
+        def recall_path(self, memory_id: str) -> dict: return {}
+        def history(self, memory_id: str) -> list: return []
+
+    for store, expected in ((InMemoryStore(), False), (_Inspectable(), True)):
+        status = _tools(MemoryRuntime(store))["memory_get_embedding_status"]().data
+        assert (status.supports_recall_path, status.supports_history) == (expected, expected)
