@@ -30,11 +30,22 @@ _NO_MODEL = (
 _RATE = (
     "LLM provider rate limit reached — wait a moment and try again."
 )
+_UNREACHABLE = (
+    "Could not reach the model endpoint — check that it is running, then try again."
+)
+# openai's connection errors by name (not a hard dependency here); ollama raises the builtin.
+_CONNECTION_ERRORS = {"APIConnectionError", "APITimeoutError", "ConnectError", "ConnectionError"}
+
+
+def _cause(exc: Exception) -> Exception:
+    """The provider's own error: Strands wraps it in ``EventLoopException``."""
+    return getattr(exc, "original_exception", exc)
 
 
 def provider_error_message(exc: Exception) -> str:
     """Return a user-facing message, specific when the status code is known."""
     from factory.llm_gateway.interface import AgentCredentialError
+    exc = _cause(exc)
     if isinstance(exc, AgentCredentialError):
         return _NO_MODEL
     status = getattr(exc, "status_code", None)
@@ -44,11 +55,14 @@ def provider_error_message(exc: Exception) -> str:
         return _AUTH
     if status == 429:
         return _RATE
+    if type(exc).__name__ in _CONNECTION_ERRORS:
+        return _UNREACHABLE
     return _GENERIC
 
 
 def log_stream_failure(exc: Exception) -> None:
     """Log the underlying provider failure (status first when present)."""
+    exc = _cause(exc)
     status = getattr(exc, "status_code", None)
     if status is not None:
         logger.warning(
