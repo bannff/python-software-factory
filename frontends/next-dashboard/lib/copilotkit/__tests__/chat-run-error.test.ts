@@ -37,6 +37,11 @@ describe("chatRunErrorNotice", () => {
       .toBe("LLM provider rate limit reached — wait a moment and try again.");
   });
 
+  it("replaces request-validation detail with plain words", () => {
+    expect(chatRunErrorNotice(event("Invalid tools[]: tools.0.name: field required")))
+      .toBe("Chat couldn’t run that request. Please retry.");
+  });
+
   it("leaves errors that are not a failed run to CopilotKit", () => {
     expect(chatRunErrorNotice({ ...event("socket closed"), code: "runtime_info_fetch_failed" })).toBeNull();
   });
