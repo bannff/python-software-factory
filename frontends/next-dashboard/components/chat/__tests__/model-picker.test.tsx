@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, within, render, screen, waitFor } from "@testing-library/react";
 import type { ModelChoice, ProviderGroup } from "@/lib/model-catalog";
 
 const SESSION = {
@@ -75,15 +75,17 @@ describe("ModelPicker", () => {
     fireEvent.click(screen.getByTitle("Choose the chat model"));
     expect(screen.getByText("bedrock")).toBeTruthy();
     expect(screen.getByText("openrouter")).toBeTruthy();
-    expect(screen.getByText("claude")).toBeTruthy();
-    expect(screen.getByText("claude").closest("button")?.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText("deepseek/deepseek-v4.1-flash").closest("button")?.getAttribute("aria-selected")).toBe("false");
+    const list = within(screen.getByRole("listbox", { name: "Chat models" }));
+    expect(list.getByText("claude").closest("button")?.getAttribute("aria-selected")).toBe("true");
+    expect(list.getByText("deepseek/deepseek-v4.1-flash").closest("button")?.getAttribute("aria-selected")).toBe("false");
   });
 
   it("prints the EFFECTIVE model of the stored selector, never the raw selector (#136)", () => {
     mocks.sessions = [{ ...SESSION, model: "openrouter" }];
     render(<ModelPicker agentId="companion_x" />);
-    expect(screen.getByText("openrouter/deepseek/deepseek-v4.1-flash")).toBeTruthy();
+    // The provider prefix is noise in a 110px pill; the full id stays in the tooltip.
+    const pill = screen.getByText("deepseek/deepseek-v4.1-flash");
+    expect(pill.getAttribute("title")).toBe("openrouter/deepseek/deepseek-v4.1-flash");
     expect(screen.queryByText("openrouter")).toBeNull();
   });
 
@@ -149,8 +151,9 @@ describe("ModelPicker", () => {
     mocks.preferences.hiddenModels = ["openrouter"];
     render(<ModelPicker agentId="companion_x" />);
     fireEvent.click(screen.getByTitle("Choose the chat model"));
-    expect(screen.getByText("claude")).toBeTruthy();
-    expect(screen.queryByText("deepseek/deepseek-v4.1-flash")).toBeNull();
+    const list = within(screen.getByRole("listbox", { name: "Chat models" }));
+    expect(list.getByText("claude")).toBeTruthy();
+    expect(list.queryByText("deepseek/deepseek-v4.1-flash")).toBeNull();
     expect(screen.queryByText("openrouter")).toBeNull();
   });
 

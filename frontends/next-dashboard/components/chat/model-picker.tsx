@@ -85,10 +85,10 @@ export function ModelPicker({ agentId }: { agentId: string }) {
   const resolved = effectiveLabel(models, selectedModelId);
   const unresolvable = selectedModelId !== null && !loading && !error && resolved === null;
   const storedSelector = selectedModelId ?? "";
-  const label = resolved?.effectiveModelId ?? (unresolvable ? "Unavailable" : selectedModelId ?? "Model");
+  const label = resolved?.model ?? (unresolvable ? "Unavailable" : selectedModelId ?? "Model");
   const pillTitle = unresolvable
     ? `${storedSelector} is not a resolvable model`
-    : error && selectedModelId ? `${error} — showing ${storedSelector}` : "";
+    : error && selectedModelId ? `${error} — showing ${storedSelector}` : resolved?.effectiveModelId ?? "";
   const total = visibleGroups.reduce((sum, group) => sum + group.models.length, 0);
   // A deployment that pins the scope serves "configured" even after a reveal
   // request; saying so beats a button that looks live and does nothing.
