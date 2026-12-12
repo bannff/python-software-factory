@@ -61,12 +61,12 @@ describe("Model settings", () => {
     expect(screen.getByLabelText("Endpoint")).toBeTruthy();
   });
 
-  it("names the model in use without internal ids, and labels whose key is missing", async () => {
+  it("names the model in use without internal ids, and labels whose key is missing for the chosen provider", async () => {
     mocks.call.mockResolvedValue(status({ chat_model: "openai-compat/localollama" }));
     render(<InferenceSettingsPanel />);
     expect(await screen.findByText("Using the localollama OpenAI-compatible endpoint.")).toBeTruthy();
     expect(screen.queryByText(/openai-compat\//)).toBeNull();
-    expect(screen.getByText("OpenRouter key: not set.")).toBeTruthy();
+    expect(screen.getByText("Endpoint key: not set.")).toBeTruthy();
   });
 
   it("explains an owner refusal instead of printing its code", async () => {
@@ -78,5 +78,48 @@ describe("Model settings", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("only be changed by you");
     expect(alert.textContent).not.toContain("inference_owner_required");
+  });
+
+  it("saves an OpenAI-compatible endpoint under its own name and shows its key state", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByLabelText("Provider");
+    fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "openai-compat" } });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "opencode" } });
+    fireEvent.change(screen.getByLabelText("Endpoint"), { target: { value: "http://localhost:4096/v1" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Model" }), { target: { value: "big-pickle" } });
+    fireEvent.change(screen.getByLabelText("API key"), { target: { value: "sk-test" } });
+    mocks.call.mockResolvedValueOnce(status({
+      chat_model: "openai-compat/opencode", compat_profile: "opencode", compat_model: "big-pickle",
+      compat_base_url: "http://localhost:4096/v1",
+      credentials: [{ provider: "openai-compat", env_name: "OPENCODE_API_KEY", source: "keychain" }],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(mocks.call).toHaveBeenCalledWith("inference_configure", {
+      provider: "openai-compat", model: "big-pickle", api_key: "sk-test",
+      base_url: "http://localhost:4096/v1", profile: "opencode",
+    }));
+    expect(await screen.findByText("Endpoint key: saved on this machine.")).toBeTruthy();
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("opencode");
+    expect(screen.queryByDisplayValue("sk-test")).toBeNull();
+  });
+
+  it("cannot save an endpoint without a name and address", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByLabelText("Provider");
+    fireEvent.change(screen.getByLabelText("Provider"), { target: { value: "openai-compat" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Model" }), { target: { value: "m" } });
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("does not claim a key for an endpoint name that has none saved", async () => {
+    mocks.call.mockResolvedValue(status({
+      chat_model: "openai-compat/opencode", compat_profile: "opencode", compat_model: "m",
+      credentials: [{ provider: "openai-compat", env_name: "OPENCODE_API_KEY", source: "keychain" }],
+    }));
+    render(<InferenceSettingsPanel />);
+    expect(await screen.findByText("Endpoint key: saved on this machine.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "other" } });
+    expect(screen.getByText("Endpoint key: not set.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove saved key" })).toBeNull();
   });
 });
