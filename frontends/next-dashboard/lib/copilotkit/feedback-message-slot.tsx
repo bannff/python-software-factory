@@ -26,6 +26,15 @@ import {
 
 type AssistantMessageSlotProps = CopilotChatAssistantMessageProps;
 
+/**
+ * Whether a step has anything to act on. The SDK also shows the toolbar for
+ * a text-less step whenever the dev inspector shortcut is on, which stacked a
+ * second icon row under every tool card.
+ */
+export function hasReplyText(message: Pick<AssistantMessage, "content">): boolean {
+  return Boolean(message.content?.trim());
+}
+
 export interface AssistantMessageCallbacks {
   onThumbsUp?: (m: AssistantMessage) => void;
   onThumbsDown?: (m: AssistantMessage) => void;
@@ -65,6 +74,7 @@ export function makeAssistantMessageSlot(callbacks: AssistantMessageCallbacks) {
       <CopilotChatAssistantMessage
         {...props}
         markdownRenderer={callbacks.markdownRenderer ?? props.markdownRenderer}
+        toolbarVisible={props.toolbarVisible !== false && hasReplyText(m)}
         onThumbsUp={callbacks.onThumbsUp ? () => callbacks.onThumbsUp!(m) : undefined}
         onThumbsDown={callbacks.onThumbsDown ? () => callbacks.onThumbsDown!(m) : undefined}
         onRegenerate={callbacks.onRegenerate ? () => callbacks.onRegenerate!(m) : undefined}
