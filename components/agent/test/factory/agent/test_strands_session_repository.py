@@ -102,9 +102,11 @@ def test_history_rows_are_agui_shaped(tmp_path: Any) -> None:
     }))
     rows_in = [
         {"role": "user", "content": [{"text": "hi"}]},
-        {"role": "assistant", "content": [{"text": "calling"}],
-         "toolUses": [{"toolUseId": "tu1", "name": "demo_tool", "input": {"a": 1}}]},
-        {"role": "tool", "content": [{"text": "r"}], "toolUseId": "tu1"},
+        {"role": "assistant", "content": [
+            {"text": "calling"},
+            {"toolUse": {"toolUseId": "tu1", "name": "demo_tool", "input": {"a": 1}}}]},
+        {"role": "user", "content": [{"toolResult": {
+            "toolUseId": "tu1", "status": "success", "content": [{"text": "r"}]}}]},
     ]
     for i, message in enumerate(rows_in):
         repo.create_message(session_id, _PERSONA, SessionMessage.from_message(message, i))
@@ -116,3 +118,20 @@ def test_history_rows_are_agui_shaped(tmp_path: Any) -> None:
     assert parsed[1].tool_calls[0].function.name == "demo_tool"
     assert parsed[1].tool_calls[0].function.arguments == '{"a":1}'
     assert parsed[2].tool_call_id == "tu1"
+    assert parsed[0].content == "hi"
+    assert parsed[2].content == "r"
+
+
+def test_history_drops_canvas_preamble_and_keeps_user_text(tmp_path: Any) -> None:
+    repo = _repo(tmp_path)
+    session_id = f"{_PERSONA}-canvas"
+    repo.create_session(Session(session_id=session_id, session_type=SessionType.AGENT))
+    repo.create_agent(session_id, SessionAgent.from_dict({
+        "agent_id": _PERSONA, "state": {}, "conversation_manager_state": {},
+    }))
+    header = "Canvas context (system-supplied, FE-pushed):\n- page: /crews"
+    for i, text in enumerate([f"{header}\n\nList my crews", header]):
+        repo.create_message(session_id, _PERSONA, SessionMessage.from_message(
+            {"role": "user", "content": [{"text": text}]}, i))
+    rows = session_messages_to_agui(repo, session_id)
+    assert [r["content"] for r in rows] == ["List my crews"]
