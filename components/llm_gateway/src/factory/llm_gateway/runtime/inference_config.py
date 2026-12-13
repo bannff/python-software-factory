@@ -6,13 +6,16 @@ Ollama (endpoint + model) and one named OpenAI-compatible endpoint (endpoint
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import Field
 
 from ..mcp.contracts.base import OutputModel
 from .chat_catalog import configured_chat_model_id
-from .credential_store import CredentialStore, default_store, resolve_credential
+from .credential_store import (
+    CredentialStore, MacKeychainStore, default_store, read_keychain_item, resolve_credential,
+)
 from .inference_settings import InferenceSettings, saved_or_env
 from .openai_compat_policy import credential_clean_profile_name, profile_env_stem, validate_base_url
 
@@ -34,6 +37,7 @@ class InferenceStatus(OutputModel):
     compat_profile: str = Field(default="", max_length=32)
     compat_base_url: str = Field(default="", max_length=512)
     compat_model: str = Field(default="", max_length=512)
+    keychain_import: bool = False
     store: str = Field(max_length=64)
 
 
@@ -52,6 +56,7 @@ def status(*, store: CredentialStore | None = None, settings: InferenceSettings 
         compat_model=saved.get("compat_model", ""),
         ollama_base_url=(settings.read().get("ollama_base_url") if settings else None)
         or saved_or_env("ollama_base_url", "OLLAMA_BASE_URL") or _DEFAULT_OLLAMA,
+        keychain_import=isinstance(active, MacKeychainStore),
         store=active.label,
     )
 
@@ -89,6 +94,29 @@ def clear_key(provider: Provider, profile: str | None = None, *, store: Credenti
     key_env = _compat_key_env(_profile_name(profile)) if provider == "openai-compat" else _KEY_ENV.get(provider)
     if key_env:
         active.delete(key_env)
+    return status(store=active)
+
+
+def import_key(
+    provider: Provider, service: str, account: str, profile: str | None = None,
+    *, store: CredentialStore | None = None, reader: Callable[[str, str], str | None] = read_keychain_item,
+) -> InferenceStatus:
+    """Copy a key the person already keeps in their Keychain under names they gave.
+
+    The value goes straight into our own store and is never returned. Nothing is
+    written unless the item is found and storable.
+    """
+    active = store or default_store()
+    key_env = _compat_key_env(_profile_name(profile)) if provider == "openai-compat" else _KEY_ENV.get(provider)
+    if not key_env:
+        raise ValueError("That provider does not use an API key.")
+    names = (service.strip(), account.strip())
+    if not all(names) or any(len(n) > 256 or not n.isprintable() for n in names):
+        raise ValueError("Give the Keychain item's service and account names.")
+    found = reader(*names)
+    if found is None:
+        raise ValueError("No Keychain item with that service and account was found, or access was denied.")
+    active.set(key_env, _clean_key(found))
     return status(store=active)
 
 

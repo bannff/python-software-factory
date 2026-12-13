@@ -19,3 +19,10 @@ class ConfigureInferenceInput(StrictModel):
 class ClearKeyInput(StrictModel):
     provider: Literal["openrouter", "ollama", "openai-compat"]
     profile: str | None = Field(default=None, max_length=32)
+
+
+class ImportKeyInput(StrictModel):
+    provider: Literal["openrouter", "openai-compat"]
+    service: str = Field(min_length=1, max_length=256)
+    account: str = Field(min_length=1, max_length=256)
+    profile: str | None = Field(default=None, max_length=32)

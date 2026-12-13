@@ -36,6 +36,7 @@ def test_agent_and_workflow_calls_are_refused(tool, extra) -> None:
     caller = {"tenant_id": "t", "principal_id": "p", **extra}
     with patch.object(inference, "get_envelope", return_value=caller):
         for name, args in (("inference_configure", {"provider": "ollama", "model": "llama3"}),
-                           ("inference_clear_key", {"provider": "openrouter"})):
+                           ("inference_clear_key", {"provider": "openrouter"}),
+                           ("inference_import_key", {"provider": "openrouter", "service": "s", "account": "a"})):
             result = tool(name)(**args)
             assert not result.ok and "owner" in str(result.error)

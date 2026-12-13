@@ -14,7 +14,7 @@ from factory.mcp_utils.registration import typed_tool
 from ..runtime import inference_config
 from ..runtime.inference_config import InferenceStatus
 from .contracts import EmptyInput
-from .contracts.inference import ClearKeyInput, ConfigureInferenceInput
+from .contracts.inference import ClearKeyInput, ConfigureInferenceInput, ImportKeyInput
 
 _DENIED = "inference_owner_required"
 
@@ -66,6 +66,21 @@ def register(mcp: Any, _get_runtime: Any = None) -> None:
             return fail(_DENIED)
         try:
             return ok(inference_config.clear_key(provider, profile))  # type: ignore[arg-type]
+        except ValueError as exc:
+            return fail(str(exc))
+        except OSError:
+            return fail("The credential store refused the write.")
+
+    @typed_tool(mcp)
+    @operational(input_model=ImportKeyInput, output_model=InferenceStatus, idempotent=True)
+    def inference_import_key(
+        provider: str, service: str, account: str, profile: str | None = None,
+    ) -> ToolResult[InferenceStatus]:
+        """Copy a key you already keep in your Keychain (named by you) into this app's own item."""
+        if not _owner_present():
+            return fail(_DENIED)
+        try:
+            return ok(inference_config.import_key(provider, service, account, profile))  # type: ignore[arg-type]
         except ValueError as exc:
             return fail(str(exc))
         except OSError:

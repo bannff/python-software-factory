@@ -7,6 +7,7 @@ export interface InferenceStatus {
   chatModel: string;
   store: string;
   ollamaBaseUrl: string;
+  keychainImport: boolean;
   compat: { profile: string; baseUrl: string; model: string };
   /** Where each provider's key comes from, by provider. */
   keySources: Partial<Record<InferenceProvider, CredentialSource>>;
@@ -23,6 +24,7 @@ function parse(raw: unknown): InferenceStatus {
   return {
     chatModel: value.chat_model, store: value.store,
     ollamaBaseUrl: text(value.ollama_base_url),
+    keychainImport: value.keychain_import === true,
     compat: { profile: text(value.compat_profile), baseUrl: text(value.compat_base_url), model: text(value.compat_model) },
     keySources: Object.fromEntries((credentials as { provider?: unknown; source?: unknown }[]).map(
       ({ provider, source }) => [provider, source === "keychain" || source === "env" ? source : "none"])),
@@ -45,4 +47,11 @@ export async function configureInference(input: {
 
 export async function clearInferenceKey(provider: InferenceProvider, profile?: string): Promise<InferenceStatus> {
   return parse(unwrapToolData(await callTool("inference_clear_key", profile ? { provider, profile } : { provider })));
+}
+
+export async function importInferenceKey(input: {
+  provider: InferenceProvider; service: string; account: string; profile?: string;
+}): Promise<InferenceStatus> {
+  const { profile, ...rest } = input;
+  return parse(unwrapToolData(await callTool("inference_import_key", profile ? { ...rest, profile } : rest)));
 }

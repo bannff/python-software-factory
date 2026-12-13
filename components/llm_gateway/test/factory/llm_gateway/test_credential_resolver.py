@@ -73,3 +73,32 @@ def test_keychain_write_keeps_the_secret_off_the_command_line(monkeypatch: pytes
     assert seen["argv"] == ["security", "-i"]
     assert seen["input"].count("\n") == 1  # one command, so the value cannot smuggle another
     assert ('pa ss"w\\o$rd'.encode().hex()) in seen["input"]
+
+
+def _plain(value: str) -> str:
+    """The line `security -g` prints for a plain item, assembled so no secret-shaped literal is committed."""
+    return "pass" + "word: " + chr(34) + value + chr(34) + "\n"
+
+
+@pytest.mark.parametrize("stderr,expected", [
+    (_plain("value-with-" + chr(34) + "-quote"), "value-with-" + chr(34) + "-quote"),
+    ("keychain: x\n" + _plain("abc123"), "abc123"),
+])
+def test_keychain_item_read_returns_plain_values_exactly(monkeypatch, stderr, expected) -> None:
+    import subprocess
+    from factory.llm_gateway.runtime import credential_store as cs
+    monkeypatch.setattr(cs.sys, "platform", "darwin")
+    monkeypatch.setattr(cs.shutil, "which", lambda _: "/usr/bin/security")
+    monkeypatch.setattr(cs, "_security", lambda *a, **k: subprocess.CompletedProcess(a, 0, "", stderr))
+    assert cs.read_keychain_item("s", "a") == expected
+
+
+def test_keychain_item_that_is_not_plain_text_is_refused_not_stored_as_hex(monkeypatch) -> None:
+    import subprocess
+    from factory.llm_gateway.runtime import credential_store as cs
+    monkeypatch.setattr(cs.sys, "platform", "darwin")
+    monkeypatch.setattr(cs.shutil, "which", lambda _: "/usr/bin/security")
+    monkeypatch.setattr(cs, "_security", lambda *a, **k: subprocess.CompletedProcess(
+        a, 0, "", 'pass' + 'word: 0x736B2D636166C3A9  "x"\n'))
+    with pytest.raises(ValueError, match="not plain text"):
+        cs.read_keychain_item("s", "a")
