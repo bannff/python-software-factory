@@ -120,3 +120,33 @@ def test_keys_the_keychain_cannot_hold_faithfully_are_refused_before_any_write(w
     with pytest.raises(ValueError, match="cannot be stored"):
         configure("openrouter", "a/b", bad, None, store=store, settings=settings)
     assert settings.read() == {} and store.get("OPENROUTER_API_KEY") is None
+
+
+def test_import_copies_a_named_keychain_item_without_returning_it(world) -> None:
+    from factory.llm_gateway.runtime.inference_config import import_key
+    store, _ = world
+    asked: list[tuple[str, str]] = []
+    result = import_key("openrouter", " openrouter ", "me", store=store,
+                        reader=lambda service, account: asked.append((service, account)) or SECRET)
+    assert asked == [("openrouter", "me")]
+    assert store.get("OPENROUTER_API_KEY") == SECRET and SECRET not in result.model_dump_json()
+
+
+def test_import_for_a_compat_profile_uses_that_profiles_key_name(world) -> None:
+    from factory.llm_gateway.runtime.inference_config import import_key
+    store, _ = world
+    import_key("openai-compat", "opencode", "me", "opencode", store=store, reader=lambda *_: SECRET)
+    assert store.get("OPENCODE_API_KEY") == SECRET
+
+
+@pytest.mark.parametrize("service,account,found", [
+    ("s", "a", None),            # absent or denied
+    ("", "a", SECRET),           # names required
+    ("s", "a", "two words"),     # not storable faithfully
+])
+def test_import_refusals_write_nothing(world, service, account, found) -> None:
+    from factory.llm_gateway.runtime.inference_config import import_key
+    store, _ = world
+    with pytest.raises(ValueError):
+        import_key("openrouter", service, account, store=store, reader=lambda *_: found)
+    assert store.get("OPENROUTER_API_KEY") is None

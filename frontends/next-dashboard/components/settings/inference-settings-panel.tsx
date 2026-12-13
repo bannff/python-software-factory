@@ -4,6 +4,7 @@ import {
   clearInferenceKey, configureInference, getInferenceStatus,
   type InferenceProvider, type InferenceStatus,
 } from "./inference-settings-api";
+import KeychainImport from "./keychain-import";
 import { chatModelLabel, inferenceFailure } from "./inference-settings-copy";
 
 const FIELD = "w-full rounded-md border border-border/60 bg-background/50 px-3 py-2 text-xs outline-none";
@@ -86,6 +87,9 @@ export default function InferenceSettingsPanel() {
           className={FIELD} placeholder={keySource === "none" ? choice.keyHint : "Leave blank to keep the current key"}
           onChange={(event) => setApiKey(event.target.value)} />
         {status && <span className="text-[11px] text-muted-foreground">{choice.keyName} key: {KEY_NOTE[keySource]}.</span>}</label>}
+      {choice.keyHint && status?.keychainImport && (provider !== "openai-compat" || profile.trim()) &&
+        <KeychainImport provider={provider} profile={provider === "openai-compat" ? profile : ""} disabled={busy}
+          onImported={adopt} />}
       <div className="flex gap-2">
         <button type="button" onClick={() => void save()} disabled={busy || !ready}
           className="rounded-md bg-violet-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">Save</button>

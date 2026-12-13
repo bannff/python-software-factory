@@ -122,4 +122,27 @@ describe("Model settings", () => {
     expect(screen.getByText("Endpoint key: not set.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove saved key" })).toBeNull();
   });
+
+  it("imports a key from a Keychain item the person names, and never shows it", async () => {
+    mocks.call.mockResolvedValue(status({ keychain_import: true }));
+    render(<InferenceSettingsPanel />);
+    await screen.findByLabelText("Provider");
+    fireEvent.click(screen.getByText("Use a key already in your Keychain"));
+    fireEvent.change(screen.getByLabelText("Keychain service"), { target: { value: "openrouter" } });
+    fireEvent.change(screen.getByLabelText("Keychain account"), { target: { value: "me" } });
+    mocks.call.mockResolvedValueOnce(status({
+      keychain_import: true,
+      credentials: [{ provider: "openrouter", env_name: "OPENROUTER_API_KEY", source: "keychain" }],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Import key" }));
+    await waitFor(() => expect(mocks.call).toHaveBeenCalledWith("inference_import_key",
+      { provider: "openrouter", service: "openrouter", account: "me" }));
+    expect(await screen.findByText("OpenRouter key: saved on this machine.")).toBeTruthy();
+  });
+
+  it("offers the import only where the store is the macOS Keychain", async () => {
+    render(<InferenceSettingsPanel />);
+    await screen.findByLabelText("Provider");
+    expect(screen.queryByText("Use a key already in your Keychain")).toBeNull();
+  });
 });

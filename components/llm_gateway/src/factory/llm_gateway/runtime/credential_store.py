@@ -126,6 +126,25 @@ def _security(*args: str, stdin: str | None = None) -> subprocess.CompletedProce
     )
 
 
+def read_keychain_item(service: str, account: str) -> str | None:
+    """One item the person named, from their Keychain; None if absent or access is denied.
+
+    Only for an explicit import: the names are not secret, the value is returned to
+    the caller and never logged. macOS asks the person to allow the read. ``-g`` is
+    used because ``-w`` silently prints hex for non-plain items, which would be
+    indistinguishable from a real hex key; ``-g`` marks that form with ``0x``.
+    """
+    if not (sys.platform == "darwin" and shutil.which("security")):
+        return None
+    done = _security("find-generic-password", "-s", service, "-a", account, "-g")
+    if done.returncode != 0:
+        return None
+    line = next((ln for ln in done.stderr.splitlines() if ln.startswith("password: ")), "")
+    if not line.startswith('password: "'):
+        raise ValueError("That Keychain item is not plain text, so it cannot be imported.")
+    return line[len('password: "'):line.rindex('"')]
+
+
 def default_store() -> CredentialStore:
     """Keychain on macOS, owner-only file elsewhere; ``COMPANION_X_CREDENTIAL_STORE`` overrides."""
     choice = os.getenv("COMPANION_X_CREDENTIAL_STORE", "").strip().lower()
