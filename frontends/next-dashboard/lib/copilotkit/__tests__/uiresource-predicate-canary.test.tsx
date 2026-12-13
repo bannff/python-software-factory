@@ -124,8 +124,8 @@ describe("wildcard UIResource predicate canary (bd:python-factory-r6kki)", () =>
 
     const { queryByTestId, container } = renderWildcard(payload);
     expect(queryByTestId("mcp-ui-chrome-bar")).toBeNull();
-    // The ToolCallCard chrome renders the tool name in its header.
-    expect(container.textContent).toContain(TOOL_NAME);
+    // The ToolCallCard chrome titles itself in plain words.
+    expect(container.textContent).toContain("Any Tool");
   });
 
   it("Case 5 — predicate ordering: payload with BOTH components AND a ui:// resource routes to mcp-ui", () => {
