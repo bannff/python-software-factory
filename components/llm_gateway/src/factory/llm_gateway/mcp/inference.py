@@ -46,12 +46,13 @@ def register(mcp: Any, _get_runtime: Any = None) -> None:
     @operational(input_model=ConfigureInferenceInput, output_model=InferenceStatus, idempotent=False)
     def inference_configure(
         provider: str, model: str, api_key: str | None = None, base_url: str | None = None,
+        profile: str | None = None,
     ) -> ToolResult[InferenceStatus]:
         """Choose the provider and model; store the key in the OS keychain (write-only)."""
         if not _owner_present():
             return fail(_DENIED)
         try:
-            return ok(inference_config.configure(provider, model, api_key, base_url))  # type: ignore[arg-type]
+            return ok(inference_config.configure(provider, model, api_key, base_url, profile))  # type: ignore[arg-type]
         except ValueError as exc:
             return fail(str(exc))
         except OSError:
@@ -59,11 +60,13 @@ def register(mcp: Any, _get_runtime: Any = None) -> None:
 
     @typed_tool(mcp)
     @operational(input_model=ClearKeyInput, output_model=InferenceStatus, idempotent=True)
-    def inference_clear_key(provider: str) -> ToolResult[InferenceStatus]:
+    def inference_clear_key(provider: str, profile: str | None = None) -> ToolResult[InferenceStatus]:
         """Remove the stored key for a provider; an environment key, if any, still applies."""
         if not _owner_present():
             return fail(_DENIED)
         try:
-            return ok(inference_config.clear_key(provider))  # type: ignore[arg-type]
+            return ok(inference_config.clear_key(provider, profile))  # type: ignore[arg-type]
+        except ValueError as exc:
+            return fail(str(exc))
         except OSError:
             return fail("The credential store refused the write.")

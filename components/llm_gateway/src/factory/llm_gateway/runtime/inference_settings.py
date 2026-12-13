@@ -11,7 +11,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-_KEYS = ("chat_model", "ollama_base_url")
+_KEYS = ("chat_model", "ollama_base_url", "compat_profile", "compat_base_url", "compat_model")
 
 
 def config_dir() -> Path:

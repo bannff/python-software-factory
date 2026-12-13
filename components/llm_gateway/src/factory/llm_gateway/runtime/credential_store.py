@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -98,8 +99,9 @@ class FileCredentialStore:
 class MacKeychainStore:
     """macOS Keychain through the system ``security`` tool (no new dependency).
 
-    The value is passed on argv for the instant the command runs, which is how
-    ``security`` accepts it; it is never logged or echoed back.
+    The value travels hex-encoded on the tool's stdin (``security -i``), never
+    on argv where any local process could read it with ``ps``; it is never
+    logged or echoed back.
     """
 
     label = "the macOS Keychain"
@@ -109,7 +111,8 @@ class MacKeychainStore:
         return done.stdout.rstrip("\n") if done.returncode == 0 else None
 
     def set(self, name: str, value: str) -> None:
-        done = _security("add-generic-password", "-U", "-s", _SERVICE, "-a", name, "-w", value)
+        command = f"add-generic-password -U -s {_SERVICE} -a {shlex.quote(name)} -X {value.encode().hex()}\n"
+        done = _security("-i", stdin=command)
         if done.returncode != 0:
             raise OSError("The macOS Keychain refused the write.")
 
@@ -117,9 +120,9 @@ class MacKeychainStore:
         _security("delete-generic-password", "-s", _SERVICE, "-a", name)
 
 
-def _security(*args: str) -> subprocess.CompletedProcess[str]:
+def _security(*args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["security", *args], capture_output=True, text=True, timeout=_TIMEOUT_S, check=False,
+        ["security", *args], input=stdin, capture_output=True, text=True, timeout=_TIMEOUT_S, check=False,
     )
 
 

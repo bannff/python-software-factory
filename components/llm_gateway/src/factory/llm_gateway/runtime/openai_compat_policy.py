@@ -9,6 +9,7 @@ import socket
 from urllib.parse import urlsplit
 
 from .credential_store import resolve_credential
+from .inference_settings import InferenceSettings
 
 _PROFILE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 # Session headers are new-style, non-credential names only: the x- prefix plus
@@ -35,7 +36,22 @@ def configured_profile_names() -> tuple[str, ...]:
     )))
     if any(not credential_clean_profile_name(item) for item in values):
         raise ValueError(SAFE_PROFILE_ERROR)
-    return tuple(dict.fromkeys(values))
+    saved = _saved_profile()
+    return tuple(dict.fromkeys((*values, *((saved,) if saved else ()))))
+
+
+def _saved_profile() -> str | None:
+    """The one profile chosen in Settings → Model, if its name is clean."""
+    name = InferenceSettings.at().read().get("compat_profile", "")
+    return name if credential_clean_profile_name(name) else None
+
+
+def _field(name: str, saved_key: str, env_suffix: str) -> str:
+    """A saved machine choice for the Settings profile leads the environment."""
+    if name == _saved_profile():
+        if value := InferenceSettings.at().read().get(saved_key):
+            return value
+    return os.getenv(f"{profile_env_stem(name)}_{env_suffix}", "").strip()
 
 
 def credential_clean_profile_name(value: str) -> bool:
@@ -77,10 +93,10 @@ def resolve_profile_inputs(name: str) -> tuple[str, str, str, str | None]:
     if name not in configured_profile_names():
         raise ValueError(SAFE_PROFILE_ERROR)
     stem = profile_env_stem(name)
-    base_url = os.getenv(f"{stem}_BASE_URL", "").strip()
+    base_url = _field(name, "compat_base_url", "BASE_URL")
     api_key_env = f"{stem}_API_KEY"
     api_key = resolve_credential(api_key_env).value
-    model = os.getenv(f"{stem}_MODEL", "").strip()
+    model = _field(name, "compat_model", "MODEL")
     if not base_url or not api_key or not model:
         raise ValueError(SAFE_PROFILE_ERROR)
     try:

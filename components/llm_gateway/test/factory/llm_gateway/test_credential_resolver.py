@@ -55,3 +55,21 @@ def test_chat_profile_resolves_key_through_the_resolver(
     monkeypatch.setattr(credential_store, "default_store",
                         lambda: MemoryCredentialStore({NAME: "stored"}))
     assert resolve_chat_profile("openrouter/x/y").api_key() == "stored"
+
+
+def test_keychain_write_keeps_the_secret_off_the_command_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+    from factory.llm_gateway.runtime import credential_store
+
+    seen: dict[str, object] = {}
+
+    def fake_run(argv, **kwargs):
+        seen.update(argv=argv, input=kwargs.get("input"))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(credential_store.subprocess, "run", fake_run)
+    credential_store.MacKeychainStore().set(NAME, 'pa ss"w\\o$rd')
+    assert 'pa ss"w\\o$rd' not in " ".join(seen["argv"])
+    assert seen["argv"] == ["security", "-i"]
+    assert seen["input"].count("\n") == 1  # one command, so the value cannot smuggle another
+    assert ('pa ss"w\\o$rd'.encode().hex()) in seen["input"]

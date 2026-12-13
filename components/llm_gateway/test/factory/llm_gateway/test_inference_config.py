@@ -68,3 +68,55 @@ def test_clear_key_removes_only_the_stored_copy(world, monkeypatch: pytest.Monke
     store.set("OPENROUTER_API_KEY", SECRET)
     monkeypatch.setenv("OPENROUTER_API_KEY", "ci-key")
     assert clear_key("openrouter", store=store).credentials[0].source == "env"
+
+
+def test_openai_compat_saves_choice_and_resolves_through_the_normal_profile_path(
+    world, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from factory.llm_gateway.runtime import credential_store
+    from factory.llm_gateway.runtime.chat_profile import resolve_chat_profile
+
+    store, settings = world
+    monkeypatch.setenv("COMPANION_X_INFERENCE_SETTINGS", str(settings.path))
+    monkeypatch.delenv("COMPANION_X_OPENAI_COMPAT_PROFILES", raising=False)
+    monkeypatch.delenv("OPENCODE_API_KEY", raising=False)
+    monkeypatch.setattr(credential_store, "default_store", lambda: store)
+    result = configure("openai-compat", "big-pickle", SECRET, "http://localhost:4096/v1",
+                       "opencode", store=store, settings=settings)
+    assert store.get("OPENCODE_API_KEY") == SECRET
+    assert (result.chat_model, result.compat_profile, result.compat_model) == (
+        "openai-compat/opencode", "opencode", "big-pickle")
+    assert SECRET not in result.model_dump_json()
+    profile = resolve_chat_profile(result.chat_model)
+    assert (profile.model, profile.base_url, profile.api_key()) == (
+        "big-pickle", "http://localhost:4096/v1", SECRET)
+
+
+@pytest.mark.parametrize("profile,base_url,key", [
+    ("Not Clean", "http://localhost:1/v1", SECRET),   # profile name
+    ("opencode", None, SECRET),                       # endpoint required
+    ("opencode", "http://localhost:1/v1", None),      # key required
+    ("opencode", "https://not-allowlisted.example/v1", SECRET),  # remote needs the operator allowlist
+])
+def test_openai_compat_refusals_change_nothing(world, monkeypatch, profile, base_url, key) -> None:
+    store, settings = world
+    monkeypatch.delenv("OPENCODE_API_KEY", raising=False)
+    with pytest.raises(ValueError):
+        configure("openai-compat", "m", key, base_url, profile, store=store, settings=settings)
+    assert settings.read() == {} and store.get("OPENCODE_API_KEY") is None
+
+
+def test_clear_openai_compat_key_only_touches_that_profile(world) -> None:
+    store, _ = world
+    store.set("OPENCODE_API_KEY", SECRET)
+    store.set("OPENROUTER_API_KEY", "other")
+    clear_key("openai-compat", "opencode", store=store)
+    assert (store.get("OPENCODE_API_KEY"), store.get("OPENROUTER_API_KEY")) == (None, "other")
+
+
+@pytest.mark.parametrize("bad", ["k" * 1001, "pässword", "two words", "line\nbreak"])
+def test_keys_the_keychain_cannot_hold_faithfully_are_refused_before_any_write(world, bad) -> None:
+    store, settings = world
+    with pytest.raises(ValueError, match="cannot be stored"):
+        configure("openrouter", "a/b", bad, None, store=store, settings=settings)
+    assert settings.read() == {} and store.get("OPENROUTER_API_KEY") is None
