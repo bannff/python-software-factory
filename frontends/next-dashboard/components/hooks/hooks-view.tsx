@@ -129,7 +129,7 @@ export default function HooksView() {
                 </>}
             </div>
           </div>
-          <p className="mt-3 font-mono text-xs" title={hook.tool}>Runs: {toolLabel(hook.tool)}</p>
+          <p className="mt-3 text-xs" title={hook.tool}>Runs: {toolLabel(hook.tool)}</p>
           {hook.description && <p className="mt-2 text-xs text-muted-foreground">{hookDescription(hook.description)}</p>}
           {history && <p className="mt-3 text-[11px] text-muted-foreground">{history}</p>}
         </article>;

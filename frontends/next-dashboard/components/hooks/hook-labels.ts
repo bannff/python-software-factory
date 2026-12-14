@@ -1,3 +1,4 @@
+import { describeTool } from "@/lib/copilotkit/tool-friendly-names";
 import { AGENT_LIFECYCLE_EVENTS } from "./hooks-api";
 
 function sentence(code: string): string {
@@ -15,9 +16,10 @@ export function eventLabel(eventType: string): string {
 }
 
 /** Platform subscriptions store handlers as `mcp:<tool>`; the prefix is
- * transport detail, so authored and platform rows read the same. */
+ * transport detail, so authored and platform rows read the same. The tool id
+ * is shown as words; callers keep the raw handler in a tooltip. */
 export function toolLabel(handler: string): string {
-  return handler.startsWith("mcp:") ? handler.slice("mcp:".length) : handler;
+  return describeTool(handler.startsWith("mcp:") ? handler.slice("mcp:".length) : handler).label;
 }
 
 const TRACKER = String.raw`bd[: ]python-factory-[a-z0-9.]+(?: (?:slice \d+|S\d+))?`;

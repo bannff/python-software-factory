@@ -15,9 +15,12 @@ describe("eventLabel", () => {
 });
 
 describe("toolLabel", () => {
-  it("drops the internal mcp: transport prefix", () => {
-    expect(toolLabel("mcp:freshness_dispatch")).toBe("freshness_dispatch");
-    expect(toolLabel("memory_search")).toBe("memory_search");
+  it("drops the internal mcp: transport prefix and reads as words", () => {
+    expect(toolLabel("mcp:freshness_dispatch")).toBe("Freshness Dispatch");
+    expect(toolLabel("memory_search")).toBe("Memory Search");
+  });
+  it("uses the curated friendly label when one exists", () => {
+    expect(toolLabel("mcp:kb_search")).toBe("Knowledge search");
   });
 });
 
