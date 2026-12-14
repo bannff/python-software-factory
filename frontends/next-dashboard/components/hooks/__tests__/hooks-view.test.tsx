@@ -69,7 +69,7 @@ describe("HooksView", () => {
     render(<HooksView />);
     const when = await screen.findByText("When Reward computed");
     expect(when.getAttribute("title")).toBe("reward.computed");
-    const runs = screen.getByText("Runs: improvement_dispatch");
+    const runs = screen.getByText("Runs: Improvement Dispatch");
     expect(runs.getAttribute("title")).toBe("mcp:improvement_dispatch");
   });
 
