@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Loader2, Plus, RefreshCw } from "lucide-react";
+import { usePersonas } from "@/lib/hooks/use-personas";
 import { useSchedules } from "@/lib/hooks/use-schedules";
 import { ScheduleCard } from "./schedule-card";
 import { ScheduleCreateDialog } from "./schedule-create";
 import { ScheduleDetail } from "./schedule-detail";
+import { personaLabel } from "./schedule-presenters";
 import type { Schedule } from "./schedule-types";
 
 /**
@@ -24,6 +26,7 @@ export default function SchedulesView({ focusScheduleId, onFocusHandled }: {
   onFocusHandled?: () => void;
 } = {}) {
   const { schedules, loading, error, refresh, create, pause, resume, remove, trigger } = useSchedules();
+  const { personas } = usePersonas();
   const [selected, setSelected] = useState<string | null>(null);
   const [wantFocus, setWantFocus] = useState(false);
   const [gone, setGone] = useState(false);
@@ -117,6 +120,7 @@ export default function SchedulesView({ focusScheduleId, onFocusHandled }: {
               <li key={schedule.scheduleId} className="min-w-0">
                 <ScheduleCard
                   schedule={schedule}
+                  agentName={personaLabel(personas, schedule.agentId)}
                   selected={schedule.scheduleId === selected}
                   onOpen={() => { setSelected(schedule.scheduleId); setGone(false); }}
                 />
@@ -127,6 +131,7 @@ export default function SchedulesView({ focusScheduleId, onFocusHandled }: {
             <ScheduleDetail
               key={active.scheduleId}
               schedule={active}
+              agentName={personaLabel(personas, active.agentId)}
               focusOnMount={wantFocus}
               onFocusHandled={() => { setWantFocus(false); onFocusHandled?.(); }}
               onClose={() => setSelected(null)}

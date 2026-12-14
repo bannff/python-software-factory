@@ -22,9 +22,10 @@ type Pending = "pause" | "resume" | "remove" | "trigger" | null;
  * lands assistive tech on the right place.
  */
 export function ScheduleDetail({
-  schedule, focusOnMount, onFocusHandled, onClose, actions,
+  schedule, agentName, focusOnMount, onFocusHandled, onClose, actions,
 }: {
   schedule: Schedule;
+  agentName: string;
   focusOnMount: boolean;
   onFocusHandled: () => void;
   onClose: () => void;
@@ -70,9 +71,8 @@ export function ScheduleDetail({
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 ref={headingRef} tabIndex={-1} className="truncate font-medium outline-none">
-            {schedule.agentId}
+            {agentName}
           </h2>
-          <p className="truncate text-xs text-muted-foreground">{schedule.scheduleId}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${STATE_TONE[schedule.state]}`}>

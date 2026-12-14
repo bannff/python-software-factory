@@ -105,3 +105,8 @@ export function nextFireLabel(schedule: Schedule, now?: number): string {
   if (!schedule.nextFireAt) return "Not scheduled";
   return `${formatRelative(schedule.nextFireAt, now)} · ${formatWhen(schedule.nextFireAt)}`;
 }
+
+/** A persona's display name; the raw id only when the persona isn't known. */
+export function personaLabel(personas: ReadonlyArray<{ id: string; name?: string }>, agentId: string): string {
+  return personas.find((p) => p.id === agentId)?.name || agentId;
+}
