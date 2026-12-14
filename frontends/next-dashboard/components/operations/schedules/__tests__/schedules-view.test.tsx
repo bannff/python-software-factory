@@ -3,7 +3,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({ callTool: vi.fn() }));
 vi.mock("@copilotkit/react-core/v2", () => ({ useAgent: () => ({ agent: { threadId: "thread-1" } }) }));
-vi.mock("@/lib/api", () => ({ callTool: (...args: unknown[]) => mocks.callTool(...args) }));
+vi.mock("@/lib/api", () => ({
+  callTool: (...args: unknown[]) => mocks.callTool(...args),
+  listPersonas: () => Promise.resolve({ personas: [{ id: "companion-x-default", name: "Companion X (default)" }] }),
+}));
 
 import SchedulesView from "../schedules-view";
 
@@ -43,11 +46,19 @@ describe("SchedulesView", () => {
   it("shows the loading state first, then the schedule cards", async () => {
     render(<SchedulesView />);
     expect(screen.getByText(/Loading schedules/)).toBeTruthy();
-    expect(await screen.findByText("companion-x-default")).toBeTruthy();
+    expect(await screen.findByText("Companion X (default)")).toBeTruthy();
+    expect(screen.queryByText("companion-x-default")).toBeNull();
     expect(screen.getByText("reporter")).toBeTruthy();
     expect(screen.getByText("Auto-paused")).toBeTruthy();
     expect(screen.getByText("Every hour")).toBeTruthy();
     expect(screen.getByText("Needs attention")).toBeTruthy();
+  });
+
+  it("keeps raw schedule ids out of the detail panel", async () => {
+    render(<SchedulesView />);
+    fireEvent.click(await screen.findByRole("button", { name: /Open schedule Summarize/ }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Companion X (default)" })).toBeTruthy();
+    expect(screen.queryByText("sch_daily")).toBeNull();
   });
 
   it("renders the truthful empty state", async () => {
@@ -64,7 +75,7 @@ describe("SchedulesView", () => {
     expect(alert.textContent).toContain("Schedules unavailable");
     mocks.callTool.mockImplementation((name: string) => defaultImpl(name));
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByText("companion-x-default")).toBeTruthy();
+    expect(await screen.findByText("Companion X (default)")).toBeTruthy();
   });
 
   it("pauses an active schedule with exact revision fencing and no identity args", async () => {

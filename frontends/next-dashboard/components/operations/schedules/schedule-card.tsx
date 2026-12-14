@@ -11,8 +11,8 @@ import {
  * the schedule shape, the next fire, and a coarse last-outcome hint — all in
  * plain language, so a first-time user understands it without opening detail.
  */
-export function ScheduleCard({ schedule, selected, onOpen }: {
-  schedule: Schedule; selected: boolean; onOpen: () => void;
+export function ScheduleCard({ schedule, agentName, selected, onOpen }: {
+  schedule: Schedule; agentName: string; selected: boolean; onOpen: () => void;
 }) {
   const outcome = listOutcome(schedule);
   return (
@@ -31,7 +31,7 @@ export function ScheduleCard({ schedule, selected, onOpen }: {
             <CalendarClock className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <h3 className="truncate font-medium" title={schedule.agentId}>{schedule.agentId}</h3>
+            <h3 className="truncate font-medium">{agentName}</h3>
           </div>
         </div>
         <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${STATE_TONE[schedule.state]}`}>

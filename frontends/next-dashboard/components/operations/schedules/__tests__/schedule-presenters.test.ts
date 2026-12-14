@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Schedule } from "../schedule-types";
 import {
-  describeShape, listOutcome, nextFireLabel, outcomeLabel, STATE_LABEL,
+  describeShape, listOutcome, nextFireLabel, outcomeLabel, personaLabel, STATE_LABEL,
 } from "../schedule-presenters";
 
 const base: Schedule = {
@@ -55,5 +55,17 @@ describe("labels", () => {
     expect(STATE_LABEL.auto_paused).toBe("Auto-paused");
     expect(outcomeLabel("failed")).toBe("Last run failed");
     expect(outcomeLabel("running")).toBe("Running now");
+  });
+});
+
+describe("personaLabel", () => {
+  const personas = [{ id: "developer", name: "Developer" }, { id: "blank", name: "" }];
+  it("shows the persona's display name", () => {
+    expect(personaLabel(personas, "developer")).toBe("Developer");
+  });
+  it("falls back to the id when the persona is unknown or unnamed", () => {
+    expect(personaLabel(personas, "ghost")).toBe("ghost");
+    expect(personaLabel(personas, "blank")).toBe("blank");
+    expect(personaLabel([], "developer")).toBe("developer");
   });
 });
